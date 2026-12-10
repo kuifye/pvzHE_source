@@ -1,0 +1,13 @@
+/* 多节点候选：原始 fire 事件定位；运行时速度仍待实机确认。 */
+    {"PlantCatPumpkin", "plants_anim/CatPumpkin/Fire.png", PLANT_VISUAL_FIRE, 16, 9, 12.000000f},
+    {"PlantIceSpearPea", "plants_anim/IceSpearPea/Fire.png", PLANT_VISUAL_FIRE, 25, 12, 12.000000f},
+    {"PlantReCactus", "plants_anim/ReCactus/Fire.png", PLANT_VISUAL_FIRE, 25, 12, 12.000000f},
+    {"PlantSunPeashooter", "plants_anim/SunPeashooter/Fire.png", PLANT_VISUAL_FIRE, 25, 12, 12.000000f},
+    {"PlantSunflowerPea", "plants_anim/SunflowerPea/Fire.png", PLANT_VISUAL_FIRE, 25, 12, 12.000000f},
+    {"PlantWildPea", "plants_anim/WildPea/Fire.png", PLANT_VISUAL_FIRE, 39, 11, 12.000000f},
+    {"PlantThreePeaterG", "plants_anim/ThreePeaterG/Fire.png", PLANT_VISUAL_FIRE, 13, 6, 24.000000f},
+    {"PlantThreePeater", "plants_anim/ThreePeater/Fire.png", PLANT_VISUAL_FIRE, 13, 6, 24.0f},
+    {"PlantThreePeaterZ", "plants_anim/ThreePeaterZ/Fire.png", PLANT_VISUAL_FIRE, 14, 7, 24.0f},
+    {"PlantSplitPea", "plants_anim/SplitPea/Fire.png", PLANT_VISUAL_FIRE, 25, 8, 24.0f},
+    {"PlantFireSnowPea", "plants_anim/FireSnowPea/Fire.png", PLANT_VISUAL_FIRE, 25, 11, 36.0f},
+    {"PlantFireSnowPeaG", "plants_anim/FireSnowPeaG/Fire.png", PLANT_VISUAL_FIRE, 39, 16, 72.0f},

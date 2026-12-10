@@ -1,0 +1,1793 @@
+{
+ "ZombieAircraft": {
+  "kind": "self",
+  "folder": "ZombieAircraft",
+  "base": "ZombieAircraft",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieAlien": {
+  "kind": "self",
+  "folder": "ZombieAlien",
+  "base": "ZombieAlien",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieAngel": {
+  "kind": "self",
+  "folder": "ZombieAngel",
+  "base": "ZombieAngel",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieAxe": {
+  "kind": "self",
+  "folder": "ZombieAxe",
+  "base": "ZombieAxe",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBackup": {
+  "kind": "self",
+  "folder": "ZombieBackup",
+  "base": "ZombieBackup",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBackupGargantuar": {
+  "kind": "self",
+  "folder": "ZombieBackupGargantuar",
+  "base": "ZombieBackupGargantuar",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBackuppaper": {
+  "kind": "self",
+  "folder": "ZombieBackuppaper",
+  "base": "ZombieBackuppaper",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBalloon": {
+  "kind": "self",
+  "folder": "ZombieBalloon",
+  "base": "ZombieBalloon",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBalloonBomb": {
+  "kind": "self",
+  "folder": "ZombieBalloonBomb",
+  "base": "ZombieBalloonBomb",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBalloonBucket": {
+  "kind": "base",
+  "folder": "ZombieBalloon",
+  "base": "ZombieBalloon",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=BUCKET，但 ZombieBalloon 动画里无 anim_bucket 图层，降级复用本体"
+ },
+ "ZombieBalloonColour": {
+  "kind": "self",
+  "folder": "ZombieBalloonColour",
+  "base": "ZombieBalloonColour",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBalloonCone": {
+  "kind": "base",
+  "folder": "ZombieBalloon",
+  "base": "ZombieBalloon",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=CONE，但 ZombieBalloon 动画里无 anim_cone 图层，降级复用本体"
+ },
+ "ZombieBalloonJackson": {
+  "kind": "self",
+  "folder": "ZombieBalloonJackson",
+  "base": "ZombieBalloonJackson",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBalloonpult": {
+  "kind": "self",
+  "folder": "ZombieBalloonpult",
+  "base": "ZombieBalloonpult",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBed": {
+  "kind": "self",
+  "folder": "ZombieBed",
+  "base": "ZombieBed",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBobsledMember": {
+  "kind": "self",
+  "folder": "ZombieBobsledMember",
+  "base": "ZombieBobsledMember",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBobsledMemberRedHelmet": {
+  "kind": "self",
+  "folder": "ZombieBobsledMemberRedHelmet",
+  "base": "ZombieBobsledMemberRedHelmet",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBobsledTeam": {
+  "kind": "none",
+  "folder": null,
+  "base": "",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "unresolved"
+ },
+ "ZombieBoss": {
+  "kind": "self",
+  "folder": "ZombieBoss",
+  "base": "ZombieBoss",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBossDave": {
+  "kind": "self",
+  "folder": "ZombieBossDave",
+  "base": "ZombieBossDave",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBossEdgarII": {
+  "kind": "base",
+  "folder": "ZombieBoss",
+  "base": "ZombieBoss",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "name prefix -> ZombieBoss"
+ },
+ "ZombieBungi": {
+  "kind": "self",
+  "folder": "ZombieBungi",
+  "base": "ZombieBungi",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBungiBin": {
+  "kind": "self",
+  "folder": "ZombieBungiBin",
+  "base": "ZombieBungiBin",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieBungiSP": {
+  "kind": "self",
+  "folder": "ZombieBungiSP",
+  "base": "ZombieBungiSP",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieCaptain": {
+  "kind": "self",
+  "folder": "ZombieCaptain",
+  "base": "ZombieCaptain",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieCat": {
+  "kind": "self",
+  "folder": "ZombieCat",
+  "base": "ZombieCat",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieCatWinterMelonCat": {
+  "kind": "plant",
+  "folder": "ZombieCatWinterMelonCat",
+  "base": "ZombieCat",
+  "armor": "",
+  "plant": "WinterMelonCat",
+  "plant_head": "Idle",
+  "note": "composed: ZombieCat + WinterMelonCat"
+ },
+ "ZombieCatapow": {
+  "kind": "self",
+  "folder": "ZombieCatapow",
+  "base": "ZombieCatapow",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieCatapult": {
+  "kind": "self",
+  "folder": "ZombieCatapult",
+  "base": "ZombieCatapult",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieChess": {
+  "kind": "self",
+  "folder": "ZombieChess",
+  "base": "ZombieChess",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieChessHypnoShroomGhost": {
+  "kind": "plant",
+  "folder": "ZombieChessHypnoShroomGhost",
+  "base": "ZombieChess",
+  "armor": "",
+  "plant": "HypnoShroomGhost",
+  "plant_head": "Idle",
+  "note": "composed: ZombieChess + HypnoShroomGhost"
+ },
+ "ZombieCrew": {
+  "kind": "self",
+  "folder": "ZombieCrew",
+  "base": "ZombieCrew",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDancer": {
+  "kind": "self",
+  "folder": "ZombieDancer",
+  "base": "ZombieDancer",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDancerFire": {
+  "kind": "self",
+  "folder": "ZombieDancerFire",
+  "base": "ZombieDancerFire",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDiamond": {
+  "kind": "self",
+  "folder": "ZombieDiamond",
+  "base": "ZombieDiamond",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDigger": {
+  "kind": "self",
+  "folder": "ZombieDigger",
+  "base": "ZombieDigger",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDiggerGatlingPea": {
+  "kind": "plant",
+  "folder": "ZombieDiggerGatlingPea",
+  "base": "ZombieDigger",
+  "armor": "",
+  "plant": "GatlingPea",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieDigger + GatlingPea"
+ },
+ "ZombieDiggerPotatoMine": {
+  "kind": "plant",
+  "folder": "ZombieDiggerPotatoMine",
+  "base": "ZombieDigger",
+  "armor": "",
+  "plant": "PotatoMine",
+  "plant_head": "Idle",
+  "note": "composed: ZombieDigger + PotatoMine"
+ },
+ "ZombieDisco": {
+  "kind": "self",
+  "folder": "ZombieDisco",
+  "base": "ZombieDisco",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDiscoFire": {
+  "kind": "self",
+  "folder": "ZombieDiscoFire",
+  "base": "ZombieDiscoFire",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDiscoGargantuar": {
+  "kind": "self",
+  "folder": "ZombieDiscoGargantuar",
+  "base": "ZombieDiscoGargantuar",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDiscopaper": {
+  "kind": "self",
+  "folder": "ZombieDiscopaper",
+  "base": "ZombieDiscopaper",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDivineMage": {
+  "kind": "self",
+  "folder": "ZombieDivineMage",
+  "base": "ZombieDivineMage",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDolphiSN": {
+  "kind": "self",
+  "folder": "ZombieDolphiSN",
+  "base": "ZombieDolphiSN",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDolphinDC": {
+  "kind": "self",
+  "folder": "ZombieDolphinDC",
+  "base": "ZombieDolphinDC",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDolphinMJ": {
+  "kind": "self",
+  "folder": "ZombieDolphinMJ",
+  "base": "ZombieDolphinMJ",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDolphinrider": {
+  "kind": "self",
+  "folder": "ZombieDolphinrider",
+  "base": "ZombieDolphinrider",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDolphinriderGatlingPea": {
+  "kind": "plant",
+  "folder": "ZombieDolphinriderGatlingPea",
+  "base": "ZombieDolphinrider",
+  "armor": "",
+  "plant": "GatlingPea",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieDolphinrider + GatlingPea"
+ },
+ "ZombieDuck": {
+  "kind": "self",
+  "folder": "ZombieDuck",
+  "base": "ZombieDuck",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieDuckRider": {
+  "kind": "self",
+  "folder": "ZombieDuckRider",
+  "base": "ZombieDuckRider",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieEvoker": {
+  "kind": "self",
+  "folder": "ZombieEvoker",
+  "base": "ZombieEvoker",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFarmer": {
+  "kind": "self",
+  "folder": "ZombieFarmer",
+  "base": "ZombieFarmer",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFatGold": {
+  "kind": "self",
+  "folder": "ZombieFatGold",
+  "base": "ZombieFatGold",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFlag": {
+  "kind": "self",
+  "folder": "ZombieFlag",
+  "base": "ZombieFlag",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFlagCone": {
+  "kind": "armor",
+  "folder": "ZombieFlag",
+  "base": "ZombieFlag",
+  "armor": "cone",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=Cone"
+ },
+ "ZombieFootball": {
+  "kind": "self",
+  "folder": "ZombieFootball",
+  "base": "ZombieFootball",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballBlack": {
+  "kind": "self",
+  "folder": "ZombieFootballBlack",
+  "base": "ZombieFootballBlack",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballBlackFumeShroom": {
+  "kind": "plant",
+  "folder": "ZombieFootballBlackFumeShroom",
+  "base": "ZombieFootballBlack",
+  "armor": "",
+  "plant": "FumeShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieFootballBlack + FumeShroom"
+ },
+ "ZombieFootballBlackGloomShroom": {
+  "kind": "plant",
+  "folder": "ZombieFootballBlackGloomShroom",
+  "base": "ZombieFootballBlack",
+  "armor": "",
+  "plant": "GloomShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieFootballBlack + GloomShroom"
+ },
+ "ZombieFootballFumeShroom": {
+  "kind": "plant",
+  "folder": "ZombieFootballFumeShroom",
+  "base": "ZombieFootball",
+  "armor": "",
+  "plant": "FumeShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieFootball + FumeShroom"
+ },
+ "ZombieFootballGargantuar": {
+  "kind": "self",
+  "folder": "ZombieFootballGargantuar",
+  "base": "ZombieFootballGargantuar",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballGargantuarBlack": {
+  "kind": "self",
+  "folder": "ZombieFootballGargantuarBlack",
+  "base": "ZombieFootballGargantuarBlack",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballGargantuarBlackWhiteEyes": {
+  "kind": "self",
+  "folder": "ZombieFootballGargantuarBlackWhiteEyes",
+  "base": "ZombieFootballGargantuarBlackWhiteEyes",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballGloomShroom": {
+  "kind": "plant",
+  "folder": "ZombieFootballGloomShroom",
+  "base": "ZombieFootball",
+  "armor": "",
+  "plant": "GloomShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieFootball + GloomShroom"
+ },
+ "ZombieFootballImp": {
+  "kind": "self",
+  "folder": "ZombieFootballImp",
+  "base": "ZombieFootballImp",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballImpBlack": {
+  "kind": "self",
+  "folder": "ZombieFootballImpBlack",
+  "base": "ZombieFootballImpBlack",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieFootballImpBlackWhiteEyes": {
+  "kind": "self",
+  "folder": "ZombieFootballImpBlackWhiteEyes",
+  "base": "ZombieFootballImpBlackWhiteEyes",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGardener": {
+  "kind": "self",
+  "folder": "ZombieGardener",
+  "base": "ZombieGardener",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuar": {
+  "kind": "self",
+  "folder": "ZombieGargantuar",
+  "base": "ZombieGargantuar",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarArmed": {
+  "kind": "base",
+  "folder": "ZombieGargantuar",
+  "base": "ZombieGargantuar",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "name prefix -> ZombieGargantuar"
+ },
+ "ZombieGargantuarDiamond": {
+  "kind": "self",
+  "folder": "ZombieGargantuarDiamond",
+  "base": "ZombieGargantuarDiamond",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarDigger": {
+  "kind": "self",
+  "folder": "ZombieGargantuarDigger",
+  "base": "ZombieGargantuarDigger",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarGD": {
+  "kind": "self",
+  "folder": "ZombieGargantuarGD",
+  "base": "ZombieGargantuarGD",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarGloompult": {
+  "kind": "plant",
+  "folder": "ZombieGargantuarGloompult",
+  "base": "ZombieGargantuar",
+  "armor": "",
+  "plant": "Gloompult",
+  "plant_head": "Idle",
+  "note": "composed: ZombieGargantuar + Gloompult"
+ },
+ "ZombieGargantuarPaper": {
+  "kind": "self",
+  "folder": "ZombieGargantuarPaper",
+  "base": "ZombieGargantuarPaper",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarPresentBox": {
+  "kind": "plant",
+  "folder": "ZombieGargantuarPresentBox",
+  "base": "ZombieGargantuar",
+  "armor": "",
+  "plant": "PresentBox",
+  "plant_head": "Idle",
+  "note": "composed: ZombieGargantuar + PresentBox"
+ },
+ "ZombieGargantuarRedEyes": {
+  "kind": "self",
+  "folder": "ZombieGargantuarRedEyes",
+  "base": "ZombieGargantuarRedEyes",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarRedEyesArmed": {
+  "kind": "base",
+  "folder": "ZombieGargantuarRedEyes",
+  "base": "ZombieGargantuarRedEyes",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "name prefix -> ZombieGargantuarRedEyes"
+ },
+ "ZombieGargantuarWallnutZ": {
+  "kind": "plant",
+  "folder": "ZombieGargantuarWallnutZ",
+  "base": "ZombieGargantuar",
+  "armor": "",
+  "plant": "WallnutZ",
+  "plant_head": "Idle",
+  "note": "composed: ZombieGargantuar + WallnutZ"
+ },
+ "ZombieGargantuarZamboni": {
+  "kind": "self",
+  "folder": "ZombieGargantuarZamboni",
+  "base": "ZombieGargantuarZamboni",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGargantuarZamboniRedEyes": {
+  "kind": "self",
+  "folder": "ZombieGargantuarZamboniRedEyes",
+  "base": "ZombieGargantuarZamboniRedEyes",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGhost": {
+  "kind": "self",
+  "folder": "ZombieGhost",
+  "base": "ZombieGhost",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieGuardMage": {
+  "kind": "self",
+  "folder": "ZombieGuardMage",
+  "base": "ZombieGuardMage",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieHypno": {
+  "kind": "self",
+  "folder": "ZombieHypno",
+  "base": "ZombieHypno",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieHypnotist": {
+  "kind": "self",
+  "folder": "ZombieHypnotist",
+  "base": "ZombieHypnotist",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImp": {
+  "kind": "self",
+  "folder": "ZombieImp",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpCloud": {
+  "kind": "self",
+  "folder": "ZombieImpCloud",
+  "base": "ZombieImpCloud",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpDiamond": {
+  "kind": "self",
+  "folder": "ZombieImpDiamond",
+  "base": "ZombieImpDiamond",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpDigger": {
+  "kind": "self",
+  "folder": "ZombieImpDigger",
+  "base": "ZombieImpDigger",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpDiggerSpike": {
+  "kind": "self",
+  "folder": "ZombieImpDiggerSpike",
+  "base": "ZombieImpDiggerSpike",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpHypnoShroom": {
+  "kind": "plant",
+  "folder": "ZombieImpHypnoShroom",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "HypnoShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieImp + HypnoShroom"
+ },
+ "ZombieImpPeashooterSingle": {
+  "kind": "plant",
+  "folder": "ZombieImpPeashooterSingle",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "PeaShooterSingle",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieImp + PeaShooterSingle"
+ },
+ "ZombieImpPeashooterZ": {
+  "kind": "plant",
+  "folder": "ZombieImpPeashooterZ",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "PeashooterZ",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieImp + PeashooterZ"
+ },
+ "ZombieImpPresentBox": {
+  "kind": "plant",
+  "folder": "ZombieImpPresentBox",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "PresentBox",
+  "plant_head": "Idle",
+  "note": "composed: ZombieImp + PresentBox"
+ },
+ "ZombieImpPuffShroom": {
+  "kind": "plant",
+  "folder": "ZombieImpPuffShroom",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "PuffShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieImp + PuffShroom"
+ },
+ "ZombieImpScaredy": {
+  "kind": "self",
+  "folder": "ZombieImpScaredy",
+  "base": "ZombieImpScaredy",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpSeaShroom": {
+  "kind": "plant",
+  "folder": "ZombieImpSeaShroom",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "SeaShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieImp + SeaShroom"
+ },
+ "ZombieImpSkeleton": {
+  "kind": "self",
+  "folder": "ZombieImpSkeleton",
+  "base": "ZombieImpSkeleton",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpSnail": {
+  "kind": "self",
+  "folder": "ZombieImpSnail",
+  "base": "ZombieImpSnail",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieImpSunShroom": {
+  "kind": "plant",
+  "folder": "ZombieImpSunShroom",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "SunShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieImp + SunShroom"
+ },
+ "ZombieImpSunpult": {
+  "kind": "plant",
+  "folder": "ZombieImpSunpult",
+  "base": "ZombieImp",
+  "armor": "",
+  "plant": "Sunpult",
+  "plant_head": "Idle",
+  "note": "composed: ZombieImp + Sunpult"
+ },
+ "ZombieImppult": {
+  "kind": "self",
+  "folder": "ZombieImppult",
+  "base": "ZombieImppult",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieJackGene": {
+  "kind": "self",
+  "folder": "ZombieJackGene",
+  "base": "ZombieJackGene",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieJackbox": {
+  "kind": "self",
+  "folder": "ZombieJackbox",
+  "base": "ZombieJackbox",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieJackson": {
+  "kind": "self",
+  "folder": "ZombieJackson",
+  "base": "ZombieJackson",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieJacksonX": {
+  "kind": "self",
+  "folder": "ZombieJacksonX",
+  "base": "ZombieJacksonX",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieKangaroo": {
+  "kind": "self",
+  "folder": "ZombieKangaroo",
+  "base": "ZombieKangaroo",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieLadder": {
+  "kind": "self",
+  "folder": "ZombieLadder",
+  "base": "ZombieLadder",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieLadderFB": {
+  "kind": "self",
+  "folder": "ZombieLadderFB",
+  "base": "ZombieLadderFB",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieLadderFumeShroom": {
+  "kind": "plant",
+  "folder": "ZombieLadderFumeShroom",
+  "base": "ZombieLadder",
+  "armor": "",
+  "plant": "FumeShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieLadder + FumeShroom"
+ },
+ "ZombieLadderGloomShroom": {
+  "kind": "plant",
+  "folder": "ZombieLadderGloomShroom",
+  "base": "ZombieLadder",
+  "armor": "",
+  "plant": "GloomShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieLadder + GloomShroom"
+ },
+ "ZombieLadderPult": {
+  "kind": "self",
+  "folder": "ZombieLadderPult",
+  "base": "ZombieLadderPult",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieMagicSoul": {
+  "kind": "self",
+  "folder": "ZombieMagicSoul",
+  "base": "ZombieMagicSoul",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieMagicYeti": {
+  "kind": "self",
+  "folder": "ZombieMagicYeti",
+  "base": "ZombieMagicYeti",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieMagnetic": {
+  "kind": "self",
+  "folder": "ZombieMagnetic",
+  "base": "ZombieMagnetic",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieMagnetron": {
+  "kind": "self",
+  "folder": "ZombieMagnetron",
+  "base": "ZombieMagnetron",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieMerchant": {
+  "kind": "self",
+  "folder": "ZombieMerchant",
+  "base": "ZombieMerchant",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieNano": {
+  "kind": "self",
+  "folder": "ZombieNano",
+  "base": "ZombieNano",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieNecromancer": {
+  "kind": "self",
+  "folder": "ZombieNecromancer",
+  "base": "ZombieNecromancer",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieNecromancerB": {
+  "kind": "self",
+  "folder": "ZombieNecromancerB",
+  "base": "ZombieNecromancerB",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieNecromancerG": {
+  "kind": "self",
+  "folder": "ZombieNecromancerG",
+  "base": "ZombieNecromancerG",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieNormal": {
+  "kind": "self",
+  "folder": "ZombieNormal",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieNormalBucket": {
+  "kind": "armor",
+  "folder": "ZombieNormal",
+  "base": "ZombieNormal",
+  "armor": "bucket",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=Bucket"
+ },
+ "ZombieNormalCabbagepult": {
+  "kind": "plant",
+  "folder": "ZombieNormalCabbagepult",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Cabbagepult",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Cabbagepult"
+ },
+ "ZombieNormalChomper": {
+  "kind": "plant",
+  "folder": "ZombieNormalChomper",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Chomper",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Chomper"
+ },
+ "ZombieNormalCobCannon": {
+  "kind": "plant",
+  "folder": "ZombieNormalCobCannon",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "CobCannon",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + CobCannon"
+ },
+ "ZombieNormalCone": {
+  "kind": "armor",
+  "folder": "ZombieNormal",
+  "base": "ZombieNormal",
+  "armor": "cone",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=Cone"
+ },
+ "ZombieNormalCornpult": {
+  "kind": "plant",
+  "folder": "ZombieNormalCornpult",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Cornpult",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Cornpult"
+ },
+ "ZombieNormalDoomShroom": {
+  "kind": "plant",
+  "folder": "ZombieNormalDoomShroom",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "DoomShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + DoomShroom"
+ },
+ "ZombieNormalFireTallnut": {
+  "kind": "plant",
+  "folder": "ZombieNormalFireTallnut",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "FireTallnut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + FireTallnut"
+ },
+ "ZombieNormalFirenut": {
+  "kind": "plant",
+  "folder": "ZombieNormalFirenut",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Firenut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Firenut"
+ },
+ "ZombieNormalGatlingPea": {
+  "kind": "plant",
+  "folder": "ZombieNormalGatlingPea",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "GatlingPea",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieNormal + GatlingPea"
+ },
+ "ZombieNormalIceTallnut": {
+  "kind": "plant",
+  "folder": "ZombieNormalIceTallnut",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "IceTallnut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + IceTallnut"
+ },
+ "ZombieNormalIcenut": {
+  "kind": "plant",
+  "folder": "ZombieNormalIcenut",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Icenut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Icenut"
+ },
+ "ZombieNormalJalapeno": {
+  "kind": "plant",
+  "folder": "ZombieNormalJalapeno",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Jalapeno",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Jalapeno"
+ },
+ "ZombieNormalJalatorch": {
+  "kind": "plant",
+  "folder": "ZombieNormalJalatorch",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "JalaTorch",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + JalaTorch"
+ },
+ "ZombieNormalLmitater": {
+  "kind": "plant",
+  "folder": "ZombieNormalLmitater",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Imitater",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Imitater"
+ },
+ "ZombieNormalMelonpult": {
+  "kind": "plant",
+  "folder": "ZombieNormalMelonpult",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Melonpult",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Melonpult"
+ },
+ "ZombieNormalPeaShooter": {
+  "kind": "plant",
+  "folder": "ZombieNormalPeaShooter",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "PeaShooter",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieNormal + PeaShooter"
+ },
+ "ZombieNormalPeaShooterSingle": {
+  "kind": "plant",
+  "folder": "ZombieNormalPeaShooterSingle",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "PeaShooterSingle",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieNormal + PeaShooterSingle"
+ },
+ "ZombieNormalPresentBox": {
+  "kind": "plant",
+  "folder": "ZombieNormalPresentBox",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "PresentBox",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + PresentBox"
+ },
+ "ZombieNormalScreendoor": {
+  "kind": "armor",
+  "folder": "ZombieNormal",
+  "base": "ZombieNormal",
+  "armor": "screendoor",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=Screendoor"
+ },
+ "ZombieNormalSnowPea": {
+  "kind": "plant",
+  "folder": "ZombieNormalSnowPea",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "SnowPea",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieNormal + SnowPea"
+ },
+ "ZombieNormalSquash": {
+  "kind": "plant",
+  "folder": "ZombieNormalSquash",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Squash",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Squash"
+ },
+ "ZombieNormalStarfruit": {
+  "kind": "plant",
+  "folder": "ZombieNormalStarfruit",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Starfruit",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Starfruit"
+ },
+ "ZombieNormalSunflower": {
+  "kind": "plant",
+  "folder": "ZombieNormalSunflower",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "SunFlower",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + SunFlower"
+ },
+ "ZombieNormalTallnut": {
+  "kind": "plant",
+  "folder": "ZombieNormalTallnut",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Tallnut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Tallnut"
+ },
+ "ZombieNormalThreePeater": {
+  "kind": "plant",
+  "folder": "ZombieNormalThreePeater",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "ThreePeater",
+  "plant_head": "BodyIdle",
+  "note": "composed: ZombieNormal + ThreePeater"
+ },
+ "ZombieNormalWallnut": {
+  "kind": "plant",
+  "folder": "ZombieNormalWallnut",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "Wallnut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + Wallnut"
+ },
+ "ZombieNormalWallnutABC": {
+  "kind": "plant",
+  "folder": "ZombieNormalWallnutABC",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "WallnutABC",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + WallnutABC"
+ },
+ "ZombieNormalWildPea": {
+  "kind": "plant",
+  "folder": "ZombieNormalWildPea",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "WildPea",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieNormal + WildPea"
+ },
+ "ZombieNormalWinterMelon": {
+  "kind": "plant",
+  "folder": "ZombieNormalWinterMelon",
+  "base": "ZombieNormal",
+  "armor": "",
+  "plant": "WinterMelon",
+  "plant_head": "Idle",
+  "note": "composed: ZombieNormal + WinterMelon"
+ },
+ "ZombiePaper": {
+  "kind": "self",
+  "folder": "ZombiePaper",
+  "base": "ZombiePaper",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePaperYeti": {
+  "kind": "self",
+  "folder": "ZombiePaperYeti",
+  "base": "ZombiePaperYeti",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePaperball": {
+  "kind": "self",
+  "folder": "ZombiePaperball",
+  "base": "ZombiePaperball",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePogo": {
+  "kind": "self",
+  "folder": "ZombiePogo",
+  "base": "ZombiePogo",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePogoDancer": {
+  "kind": "self",
+  "folder": "ZombiePogoDancer",
+  "base": "ZombiePogoDancer",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePogoJackson": {
+  "kind": "self",
+  "folder": "ZombiePogoJackson",
+  "base": "ZombiePogoJackson",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePogoball": {
+  "kind": "self",
+  "folder": "ZombiePogoball",
+  "base": "ZombiePogoball",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePolestriker": {
+  "kind": "self",
+  "folder": "ZombiePolestriker",
+  "base": "ZombiePolestriker",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePolevaulter": {
+  "kind": "self",
+  "folder": "ZombiePolevaulter",
+  "base": "ZombiePolevaulter",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePolevaulterHelmet": {
+  "kind": "base",
+  "folder": "ZombiePolevaulter",
+  "base": "ZombiePolevaulter",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet base, armor=['Helmet'] 无预置图层"
+ },
+ "ZombiePortal": {
+  "kind": "self",
+  "folder": "ZombiePortal",
+  "base": "ZombiePortal",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombiePot": {
+  "kind": "self",
+  "folder": "ZombiePot",
+  "base": "ZombiePot",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieQX": {
+  "kind": "self",
+  "folder": "ZombieQX",
+  "base": "ZombieQX",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieRaker": {
+  "kind": "self",
+  "folder": "ZombieRaker",
+  "base": "ZombieRaker",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieRakerWallnut": {
+  "kind": "plant",
+  "folder": "ZombieRakerWallnut",
+  "base": "ZombieRaker",
+  "armor": "",
+  "plant": "Wallnut",
+  "plant_head": "Idle",
+  "note": "composed: ZombieRaker + Wallnut"
+ },
+ "ZombieRobot": {
+  "kind": "self",
+  "folder": "ZombieRobot",
+  "base": "ZombieRobot",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSeaDemon": {
+  "kind": "self",
+  "folder": "ZombieSeaDemon",
+  "base": "ZombieSeaDemon",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieShadow": {
+  "kind": "self",
+  "folder": "ZombieShadow",
+  "base": "ZombieShadow",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieShadowBlack": {
+  "kind": "self",
+  "folder": "ZombieShadowBlack",
+  "base": "ZombieShadowBlack",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieShadowBucket": {
+  "kind": "base",
+  "folder": "ZombieShadow",
+  "base": "ZombieShadow",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=BUCKET，但 ZombieShadow 动画里无 anim_bucket 图层，降级复用本体"
+ },
+ "ZombieShadowCone": {
+  "kind": "base",
+  "folder": "ZombieShadow",
+  "base": "ZombieShadow",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": "packet.initArmor=CONE，但 ZombieShadow 动画里无 anim_cone 图层，降级复用本体"
+ },
+ "ZombieShark": {
+  "kind": "self",
+  "folder": "ZombieShark",
+  "base": "ZombieShark",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieShieldArmor": {
+  "kind": "self",
+  "folder": "ZombieShieldArmor",
+  "base": "ZombieShieldArmor",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSiren": {
+  "kind": "self",
+  "folder": "ZombieSiren",
+  "base": "ZombieSiren",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSkeleton": {
+  "kind": "self",
+  "folder": "ZombieSkeleton",
+  "base": "ZombieSkeleton",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSkeletuar": {
+  "kind": "self",
+  "folder": "ZombieSkeletuar",
+  "base": "ZombieSkeletuar",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSleepMage": {
+  "kind": "self",
+  "folder": "ZombieSleepMage",
+  "base": "ZombieSleepMage",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSleeper": {
+  "kind": "self",
+  "folder": "ZombieSleeper",
+  "base": "ZombieSleeper",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSnailShell": {
+  "kind": "self",
+  "folder": "ZombieSnailShell",
+  "base": "ZombieSnailShell",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSnorkle": {
+  "kind": "self",
+  "folder": "ZombieSnorkle",
+  "base": "ZombieSnorkle",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSnorkleDoomTanglekelp": {
+  "kind": "plant",
+  "folder": "ZombieSnorkleDoomTanglekelp",
+  "base": "ZombieSnorkle",
+  "armor": "",
+  "plant": "DoomTanglekelp",
+  "plant_head": "Idle",
+  "note": "composed: ZombieSnorkle + DoomTanglekelp"
+ },
+ "ZombieSnorkleTanglekelp": {
+  "kind": "plant",
+  "folder": "ZombieSnorkleTanglekelp",
+  "base": "ZombieSnorkle",
+  "armor": "",
+  "plant": "Tanglekelp",
+  "plant_head": "Idle",
+  "note": "composed: ZombieSnorkle + Tanglekelp"
+ },
+ "ZombieSoccer": {
+  "kind": "self",
+  "folder": "ZombieSoccer",
+  "base": "ZombieSoccer",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieSwanRider": {
+  "kind": "self",
+  "folder": "ZombieSwanRider",
+  "base": "ZombieSwanRider",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieTarget": {
+  "kind": "self",
+  "folder": "ZombieTarget",
+  "base": "ZombieTarget",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieTimeMage": {
+  "kind": "self",
+  "folder": "ZombieTimeMage",
+  "base": "ZombieTimeMage",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieUfo": {
+  "kind": "self",
+  "folder": "ZombieUfo",
+  "base": "ZombieUfo",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieVampire": {
+  "kind": "self",
+  "folder": "ZombieVampire",
+  "base": "ZombieVampire",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieWitch": {
+  "kind": "self",
+  "folder": "ZombieWitch",
+  "base": "ZombieWitch",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieWorker": {
+  "kind": "self",
+  "folder": "ZombieWorker",
+  "base": "ZombieWorker",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieYetiBobsledTeam": {
+  "kind": "self",
+  "folder": "ZombieYetiBobsledTeam",
+  "base": "ZombieYetiBobsledTeam",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieYetiDigger": {
+  "kind": "self",
+  "folder": "ZombieYetiDigger",
+  "base": "ZombieYetiDigger",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieYetiFootball": {
+  "kind": "self",
+  "folder": "ZombieYetiFootball",
+  "base": "ZombieYetiFootball",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieZamboni": {
+  "kind": "self",
+  "folder": "ZombieZamboni",
+  "base": "ZombieZamboni",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ },
+ "ZombieZamboniGatlingPea": {
+  "kind": "plant",
+  "folder": "ZombieZamboniGatlingPea",
+  "base": "ZombieZamboni",
+  "armor": "",
+  "plant": "GatlingPea",
+  "plant_head": "HeadIdle",
+  "note": "composed: ZombieZamboni + GatlingPea"
+ },
+ "ZombieZamboniIceShroom": {
+  "kind": "plant",
+  "folder": "ZombieZamboniIceShroom",
+  "base": "ZombieZamboni",
+  "armor": "",
+  "plant": "IceShroom",
+  "plant_head": "Idle",
+  "note": "composed: ZombieZamboni + IceShroom"
+ },
+ "ZombieZambonipult": {
+  "kind": "self",
+  "folder": "ZombieZambonipult",
+  "base": "ZombieZambonipult",
+  "armor": "",
+  "plant": "",
+  "plant_head": "",
+  "note": ""
+ }
+}

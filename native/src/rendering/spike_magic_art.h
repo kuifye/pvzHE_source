@@ -1,0 +1,8 @@
+#ifndef SPIKE_MAGIC_ART_H
+#define SPIKE_MAGIC_ART_H
+#define SPIKE_MAGIC_FRAMES 25u
+#define SPIKE_MAGIC_COLS 25u
+#define SPIKE_MAGIC_W 65u
+#define SPIKE_MAGIC_H 24u
+#define SPIKE_MAGIC_FPS 12.00000000f
+#endif

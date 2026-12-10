@@ -1,0 +1,937 @@
+{
+  "schema": 1,
+  "scope": "first migration; static evidence does not prove external callers absent",
+  "files": [
+    {
+      "original": "tools/append_docs_v10.py",
+      "current": "archive/legacy_scripts/append_docs_v10.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c7f477aa3ca7376e41f8cf2949858f420708a6e35b48a1b9e6d700f838aebd8c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/append_docs_v11.py",
+      "current": "archive/legacy_scripts/append_docs_v11.py",
+      "category": "historical-rewrite",
+      "original_sha256": "4494681c2a9f55a0c488adc5681fbc9c74a5db4c4b8048da1ad8d482b225b2f4",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/append_docs_v4.py",
+      "current": "archive/legacy_scripts/append_docs_v4.py",
+      "category": "historical-rewrite",
+      "original_sha256": "9bf20ba1ee3e528ff9fcd267d930009503d2393c761d0721d91f7042475bcaaa",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/append_docs_v5.py",
+      "current": "archive/legacy_scripts/append_docs_v5.py",
+      "category": "historical-rewrite",
+      "original_sha256": "57f4206ea0fb0ab0ffb183bc1b2a238d262337e2758c6dabbfb257318adc25d9",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/append_docs_v6.py",
+      "current": "archive/legacy_scripts/append_docs_v6.py",
+      "category": "historical-rewrite",
+      "original_sha256": "0f3ce1b6bf1c556c5f3a1edffb45eed973e37b394e2bfd8fa1f48ae4c3dd6dba",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/append_docs_v7.py",
+      "current": "archive/legacy_scripts/append_docs_v7.py",
+      "category": "historical-rewrite",
+      "original_sha256": "1b3cc35e04efebd10f60cb054ad6fec7fd71a4c7eec5eb6e62ea89804f541f57",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/append_docs_v8.py",
+      "current": "archive/legacy_scripts/append_docs_v8.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c3f9706bc1642569d2b547b185e491ab6a6acfd9cd86cb1e68551f6424b18378",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/code12.py",
+      "current": "archive/legacy_scripts/code12.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a2886daa19ea31cd3eed978983b10ba8dbe39e7b8ffc3846b2589c9a822f30f5",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/code12b.py",
+      "current": "archive/legacy_scripts/code12b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "034185bfd0e33c116b22fb5f7d9d992f2a713df2724300da299cadf6668dfc3b",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/docs12.py",
+      "current": "archive/legacy_scripts/docs12.py",
+      "category": "historical-rewrite",
+      "original_sha256": "7d69b8382e385e8a0f129e722ea06533b997d40f50791a49da41cc6f285c1f44",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/docs12b.py",
+      "current": "archive/legacy_scripts/docs12b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "f743584e9f4b8d510eafde9fdba7d9b7ce6393488b39d11770c7d32dfbe1bfed",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/docs15.py",
+      "current": "archive/legacy_scripts/docs15.py",
+      "category": "historical-rewrite",
+      "original_sha256": "b90e15dda5dd3267633c7f9417f5a5b93b6c4dcb5e8bf462db697a670ef5a3ff",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/docs15b.py",
+      "current": "archive/legacy_scripts/docs15b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "9ea834486ab37ffed4c1e39cd60c38195256a7d1f87a9c17d35a714fa681bdc2",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/docs16.py",
+      "current": "archive/legacy_scripts/docs16.py",
+      "category": "historical-rewrite",
+      "original_sha256": "60313b31fb107d98d0153a2cd43f2177e7773b76fc020f99e8666c2db657d90c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/docs16b.py",
+      "current": "archive/legacy_scripts/docs16b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "39fba8db4c1dc4b9c6d44169255d269e605ac22d6a85fee1d7b4f1b26c978564",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/dump_dancer.py",
+      "current": "research/scripts/dump_dancer.py",
+      "category": "research-probe",
+      "original_sha256": "88580c75b98d331d22e4d0b6fd60318cb0d49717c5d1e026226ce50ca134b3c7",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_dancer2.py",
+      "current": "research/scripts/dump_dancer2.py",
+      "category": "research-probe",
+      "original_sha256": "4f57cd12ac17b1afbe17677f8c962236ca229688467332801beb9c76f92467e4",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_dancer3.py",
+      "current": "research/scripts/dump_dancer3.py",
+      "category": "research-probe",
+      "original_sha256": "3161e4d73593ffc112256b761ad21e378c72d65a8ce03d7a614af5558276d00d",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_dancer4.py",
+      "current": "research/scripts/dump_dancer4.py",
+      "category": "research-probe",
+      "original_sha256": "70e314270e76f0ac9379a94413640f36a8fb80a288101c44b7712b16989908c9",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_dancer5.py",
+      "current": "research/scripts/dump_dancer5.py",
+      "category": "research-probe",
+      "original_sha256": "50ba866a5a701ffbdf8af4a815276788bb2a52e87c37fab1ca455596e5838db6",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_dancer_table.py",
+      "current": "research/scripts/dump_dancer_table.py",
+      "category": "research-probe",
+      "original_sha256": "b503b43e20a7b887e32d76c2f8d94bc56ecfc9a72376a00068bf35d070c66d9b",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_dance_assets.py",
+      "current": "research/scripts/dump_dance_assets.py",
+      "category": "research-probe",
+      "original_sha256": "8ce57b2c27178be21adc4cbfb1339e3fa5725b57125cbaa76ac5bd194d35addc",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_rise.py",
+      "current": "research/scripts/dump_rise.py",
+      "category": "research-probe",
+      "original_sha256": "0228f3fcecc9dedd5488f6f51282c18aec8fa467589fb69058eab836c642e920",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_rise2.py",
+      "current": "research/scripts/dump_rise2.py",
+      "category": "research-probe",
+      "original_sha256": "0242298c2a214831982e8ce2dcf8e8ae6691bc804e1e88cca3e3bb9f66184eb5",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/dump_spawn_ev.py",
+      "current": "research/scripts/dump_spawn_ev.py",
+      "category": "research-probe",
+      "original_sha256": "6631429bdc892413d523819f2655cfed84a18bc4dbd9d286d4aa77412e5b04b2",
+      "reason": "research-probe"
+    },
+    {
+      "original": "tools/fixv15.py",
+      "current": "archive/legacy_scripts/fixv15.py",
+      "category": "historical-rewrite",
+      "original_sha256": "4daa6fdabcbef424d89a871e9ee8dc7d22b1a89c4e392dc1ac195ef9f5766972",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/fixv15b.py",
+      "current": "archive/legacy_scripts/fixv15b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c47e9eba64acb1fb0af714e34a5fa1fa67d50387a2f042b86242c7e73fe4593c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/fix_v12.py",
+      "current": "archive/legacy_scripts/fix_v12.py",
+      "category": "historical-rewrite",
+      "original_sha256": "7967129d91743ed5cedd76562f4af2d925f7aa7ab402f3a45402acb42224adc4",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/fix_v12a.py",
+      "current": "archive/legacy_scripts/fix_v12a.py",
+      "category": "historical-rewrite",
+      "original_sha256": "2cd2da970a0c184f069ab32d2620d65827735ebea82dbb3293260e120a501c99",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/fix_v12b.py",
+      "current": "archive/legacy_scripts/fix_v12b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "158d7733902dc0da31e4445cc20e65fd8023c34e3f84bbef85a50dab8f05f1c4",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/fix_v12b2.py",
+      "current": "archive/legacy_scripts/fix_v12b2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "edd0a826c4d82ac29800e5689c857ee00e11a8158648206b0e7dfa6c1f9f29b9",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/fix_v12c.py",
+      "current": "archive/legacy_scripts/fix_v12c.py",
+      "category": "historical-rewrite",
+      "original_sha256": "dfcb060e7bd7f9dbcdfe6dcc61e5878133e9f87215fc23a69165ea5ac4435a33",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/meta2.py",
+      "current": "archive/legacy_scripts/meta2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "43eae36a7ab335f065fbce2befd882916dc8c6637bcb56c0d9ca472aa15adb91",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/meta3.py",
+      "current": "archive/legacy_scripts/meta3.py",
+      "category": "historical-rewrite",
+      "original_sha256": "9150604c7388bb7ea614a9994d0e3d4d21a25ba49beb22a72baa99505f56b33c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/meta_patch.py",
+      "current": "archive/legacy_scripts/meta_patch.py",
+      "category": "historical-rewrite",
+      "original_sha256": "b0211a3afe87eb4f2f156aa767f782a32b827eade94cd1492715b13974115b47",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_game_v3.py",
+      "current": "archive/legacy_scripts/patch_game_v3.py",
+      "category": "historical-rewrite",
+      "original_sha256": "7a610696784b8352d89a74e3cbccd663ae67e0992af73644da4cdfbb93eb138b",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_game_v3b.py",
+      "current": "archive/legacy_scripts/patch_game_v3b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "5165271402af3d035568de8071f14410af57e1cfce917c561cc6a0c25fa634dc",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_game_v3c.py",
+      "current": "archive/legacy_scripts/patch_game_v3c.py",
+      "category": "historical-rewrite",
+      "original_sha256": "52a377ea51bd2ab856fc0ac25a2bce95a4de4b3d71e2b2262a1d25e5b53d8a52",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_m2doc.py",
+      "current": "archive/legacy_scripts/patch_m2doc.py",
+      "category": "historical-rewrite",
+      "original_sha256": "e7407821c02bfc5b17fc5c74e4cb57b05568edc5068435fe10defbf22acbe20e",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_plant_table.py",
+      "current": "archive/legacy_scripts/patch_plant_table.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a76569c5427da00efe4b0f5d4cef5f4e8ae13d81baef8c5d5eeaf43c27bfcb6a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v10_atlas.py",
+      "current": "archive/legacy_scripts/patch_v10_atlas.py",
+      "category": "historical-rewrite",
+      "original_sha256": "f46c234da4c26f71ef07d3446e501942edeaefba2032eda01ae716774866f8d3",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v11a_lines.py",
+      "current": "archive/legacy_scripts/patch_v11a_lines.py",
+      "category": "historical-rewrite",
+      "original_sha256": "394ecff74d9843563dfbe3057c74cd589c5feacb514177bc87cd045266e198ba",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v11b_code.py",
+      "current": "archive/legacy_scripts/patch_v11b_code.py",
+      "category": "historical-rewrite",
+      "original_sha256": "59bffd6c318c3138b69c6e18e6da76e5520238145960e89a2222d5fdabe8a04b",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v11c_code.py",
+      "current": "archive/legacy_scripts/patch_v11c_code.py",
+      "category": "historical-rewrite",
+      "original_sha256": "02a000c4245105af46c39f154ac57a4c91b23472a72876c612e7b9d836a1d6bd",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v11d.py",
+      "current": "archive/legacy_scripts/patch_v11d.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a34de8f386f22eb0a49a880ffbc1c7b48bf1b0ffcbfcc7e77365a10033e544a8",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v11e.py",
+      "current": "archive/legacy_scripts/patch_v11e.py",
+      "category": "historical-rewrite",
+      "original_sha256": "80adcc7d1f26838e1a907726d1b27b70b704d13ed54e2364a286307e97ad451b",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v11f_pick.py",
+      "current": "archive/legacy_scripts/patch_v11f_pick.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a856303290fd444d76cef57156a7a6709850dd298f1132be0c828d217f4f2195",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v4.py",
+      "current": "archive/legacy_scripts/patch_v4.py",
+      "category": "historical-rewrite",
+      "original_sha256": "28882bb3d42306629b2409c120320b878a4c41b1395c4b416ba0a272c9399475",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v5.py",
+      "current": "archive/legacy_scripts/patch_v5.py",
+      "category": "historical-rewrite",
+      "original_sha256": "b52e3d40d4c2ff38056fa62cfee0eb299e83aab95d09b50d8564f4c2f0fb580c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v5b.py",
+      "current": "archive/legacy_scripts/patch_v5b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "5c23fbb3ea45da3eeb1661154855e4472d39f25a693c2315fc925a07d8d33fbd",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v6.py",
+      "current": "archive/legacy_scripts/patch_v6.py",
+      "category": "historical-rewrite",
+      "original_sha256": "2dec25523b6da19567fcc3f8fc7a6e0b4b37e0f834875a608a0a6670b9ed17b8",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v6_cmake.py",
+      "current": "archive/legacy_scripts/patch_v6_cmake.py",
+      "category": "historical-rewrite",
+      "original_sha256": "d86a640c3c346ce53628db6912c45016e4a46920d31d55eec880052052a5f4b8",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v6_render.py",
+      "current": "archive/legacy_scripts/patch_v6_render.py",
+      "category": "historical-rewrite",
+      "original_sha256": "7af820ddd7d2ca29439c3e8e32f8aec66189d98a935f009f928ff009f185f23a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v7.py",
+      "current": "archive/legacy_scripts/patch_v7.py",
+      "category": "historical-rewrite",
+      "original_sha256": "69849bcaa0360f2e055b877d88f4b18cfe17eb9f74feb9edd7aa18f7893f8358",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v7b.py",
+      "current": "archive/legacy_scripts/patch_v7b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "f06900c0b0bf1fdfd9ad6af9b3c91d4b8ab238dfad50ba2ed700931fb6a5f996",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v7c.py",
+      "current": "archive/legacy_scripts/patch_v7c.py",
+      "category": "historical-rewrite",
+      "original_sha256": "638e89ed04cf9d4bfa77871ab7b9aa558df6317a650ac465256838f115d744a0",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v7_render.py",
+      "current": "archive/legacy_scripts/patch_v7_render.py",
+      "category": "historical-rewrite",
+      "original_sha256": "2ad4c18c0147c975b694156240c31244f830f8008393c7c526f4e40b68a057ee",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v8d.py",
+      "current": "archive/legacy_scripts/patch_v8d.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c888770d3b78df8f898632b69f835eeead1fd391008c0a981aedd7be0c374a6a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v8_battle.py",
+      "current": "archive/legacy_scripts/patch_v8_battle.py",
+      "category": "historical-rewrite",
+      "original_sha256": "63ec023a4fd802cf597b47a0680e383eece3b320b06c03a1696ed5776259e97d",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v8_battle2.py",
+      "current": "archive/legacy_scripts/patch_v8_battle2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a59a6bce7755093b5bc5d4f620289203a0c482a31055f13c2b2a33667a939038",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v8_cmake.py",
+      "current": "archive/legacy_scripts/patch_v8_cmake.py",
+      "category": "historical-rewrite",
+      "original_sha256": "88706708ac837227a4788424ec0044a39e1b3195640d204cdf0e9f357ee68107",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v9b_cn.py",
+      "current": "archive/legacy_scripts/patch_v9b_cn.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a3794a11efc12dcdd48fecfb2757b6b542b0d6a5166488d3b62e8ec872e3b796",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/patch_v9_font.py",
+      "current": "archive/legacy_scripts/patch_v9_font.py",
+      "category": "historical-rewrite",
+      "original_sha256": "3f25d44b1cc437e15757f262d6c09c805f2b46e21bbe94cd7d55a60907701b25",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13.py",
+      "current": "archive/legacy_scripts/v13.py",
+      "category": "historical-rewrite",
+      "original_sha256": "588d1a7b409ed0bd04f0cde970aeeb090008b2cbb20f53f8e79663248cb0b3d4",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13b.py",
+      "current": "archive/legacy_scripts/v13b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "3f6dd282c2d0949bd795a22eb86453bfee5c27dfc93908032f9f3091b82cd799",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13c.py",
+      "current": "archive/legacy_scripts/v13c.py",
+      "category": "historical-rewrite",
+      "original_sha256": "9c0d7825289f419bfb2297900004c1bc18028a1459b29cda300d7317667287d8",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13d.py",
+      "current": "archive/legacy_scripts/v13d.py",
+      "category": "historical-rewrite",
+      "original_sha256": "d839ebed48cf9026b6dc38b9adcbf2e4f1479aee4f39eb18fc1d40768590ccb2",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13e.py",
+      "current": "archive/legacy_scripts/v13e.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c65f1bbfd3ed456467c4e13c769ec34f7f2f43a0d2fba97ace94c5cd62d92f3b",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13f.py",
+      "current": "archive/legacy_scripts/v13f.py",
+      "category": "historical-rewrite",
+      "original_sha256": "35254e57977df441d5cb742d5c43fbf18dac520d4f357b2ed2133bc3ad70aa1f",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13g.py",
+      "current": "archive/legacy_scripts/v13g.py",
+      "category": "historical-rewrite",
+      "original_sha256": "70f594a1281d3a81c2ef4d54dd8148864a21bc71ebebe3779b23fe3b32a6da69",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13h.py",
+      "current": "archive/legacy_scripts/v13h.py",
+      "category": "historical-rewrite",
+      "original_sha256": "5bac93724056fa3c41597e8c8b71ec1be7258e6bdf30798cb22dcf657bc84b3c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13i.py",
+      "current": "archive/legacy_scripts/v13i.py",
+      "category": "historical-rewrite",
+      "original_sha256": "beef148eb8627eb73e2217adc5d2fe074f301bb0a86554c482f6dbdeb3919f72",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13j.py",
+      "current": "archive/legacy_scripts/v13j.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c743718616cad91ff2f93ee447a7e2752e5d5f7be9a79cd7173688f5581e2fa6",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13k.py",
+      "current": "archive/legacy_scripts/v13k.py",
+      "category": "historical-rewrite",
+      "original_sha256": "03c5ff4ac1b805c2e1ee2eeb3e4259aed44baf98959ddaeb5fcb934289685b2a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13l.py",
+      "current": "archive/legacy_scripts/v13l.py",
+      "category": "historical-rewrite",
+      "original_sha256": "5756062423c015afb16774da7739e33ff79b41bb053e57f9f95edf4f3fd520c5",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v13m.py",
+      "current": "archive/legacy_scripts/v13m.py",
+      "category": "historical-rewrite",
+      "original_sha256": "ef5438c172f5755ac29ff6d28459fb96f55f5ba0d82060c92796e00147b3386f",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15a.py",
+      "current": "archive/legacy_scripts/v15a.py",
+      "category": "historical-rewrite",
+      "original_sha256": "fb7f22ec9a439a946d291b0f02c55f6a2ab648f0333b267b975e9e7bf4c6ed36",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15b.py",
+      "current": "archive/legacy_scripts/v15b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "d67dd0dc506c45fe798a13e4aa0830fcf16b3448aa365b24126a944f711b51fd",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15c.py",
+      "current": "archive/legacy_scripts/v15c.py",
+      "category": "historical-rewrite",
+      "original_sha256": "ffec93e9d384f3591a9a56cf8f77cc27bbc1a2ee9bd2d818630f1501472c5a5b",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15d.py",
+      "current": "archive/legacy_scripts/v15d.py",
+      "category": "historical-rewrite",
+      "original_sha256": "1d986b36fb2d7b59acfcc6c139a68eeee9e4f35ab539defa70fa1f2b58e59458",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15e.py",
+      "current": "archive/legacy_scripts/v15e.py",
+      "category": "historical-rewrite",
+      "original_sha256": "6dc684bed042c5d84e9ebbdcc077cdd4176a30fb4a780fe84e71c82e9c2ae513",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15f.py",
+      "current": "archive/legacy_scripts/v15f.py",
+      "category": "historical-rewrite",
+      "original_sha256": "bab46c6da81bbf6ae525ae4df2d11f10bfc14af2b24b4c32e6a16945f14ca70d",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15g.py",
+      "current": "archive/legacy_scripts/v15g.py",
+      "category": "historical-rewrite",
+      "original_sha256": "45cb12bb0dbaf6b500b68a26b151ba501561e5c11c20ec9813a854648bdd2947",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15h.py",
+      "current": "archive/legacy_scripts/v15h.py",
+      "category": "historical-rewrite",
+      "original_sha256": "482eaff9eeddb5cbe74492e0bef90dbb8be24eab3104c93068da34d78aaf0129",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15i.py",
+      "current": "archive/legacy_scripts/v15i.py",
+      "category": "historical-rewrite",
+      "original_sha256": "6a4a214fdc33fbf5b61cbbf2a1fb2b526be9fd63b797d952ae07b428adcf59c2",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15j.py",
+      "current": "archive/legacy_scripts/v15j.py",
+      "category": "historical-rewrite",
+      "original_sha256": "523d151a367b1aed681e19870a52e510a7ff81bce2071e83907c0aa27a70c7e1",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15k.py",
+      "current": "archive/legacy_scripts/v15k.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a2e3eba00d3f446160e287b830a86a9bfacd5023754ab4281e860a274ea6c233",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15l.py",
+      "current": "archive/legacy_scripts/v15l.py",
+      "category": "historical-rewrite",
+      "original_sha256": "6a0b61cbbed483a5b824c75287abef3de338c8940d4345a83c09c08ff7f61d6a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15m.py",
+      "current": "archive/legacy_scripts/v15m.py",
+      "category": "historical-rewrite",
+      "original_sha256": "2ebc9cb2b74bfeb167b48ae7fd31d32c98c9f3812da86eb998c6559ec7add43e",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15n.py",
+      "current": "archive/legacy_scripts/v15n.py",
+      "category": "historical-rewrite",
+      "original_sha256": "07548b1fb24622d3eb946aa41fd5de3342eab854d40ca56f887e5f9c6bd91ebd",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15o.py",
+      "current": "archive/legacy_scripts/v15o.py",
+      "category": "historical-rewrite",
+      "original_sha256": "cba5b48eb8c2618f7e876b38c0a572d8e815cff84e4988d2192b1e52015a1a8e",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15p.py",
+      "current": "archive/legacy_scripts/v15p.py",
+      "category": "historical-rewrite",
+      "original_sha256": "d592732c8032f1bd58b6779b693ddc40e3fdba3e7bc505e6454afad8145394d9",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15q.py",
+      "current": "archive/legacy_scripts/v15q.py",
+      "category": "historical-rewrite",
+      "original_sha256": "39ada32daebda9c9cd0fda7b7dad58be08050f876aef0d152a951ebeb641c3f1",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15r.py",
+      "current": "archive/legacy_scripts/v15r.py",
+      "category": "historical-rewrite",
+      "original_sha256": "428798cd66c44a5b6878c03dfb205e523fa4566e0cccf02f9bb57fa8f773b868",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15s.py",
+      "current": "archive/legacy_scripts/v15s.py",
+      "category": "historical-rewrite",
+      "original_sha256": "f3fe960e7b53de12b6fb2bd0e73ec5a843335722f8d5edf03ed17f21701d097d",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15t.py",
+      "current": "archive/legacy_scripts/v15t.py",
+      "category": "historical-rewrite",
+      "original_sha256": "bccacd82ebcdc696ab6761393223f6df22f6a7af11d462609a7ec079be005bc5",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15u.py",
+      "current": "archive/legacy_scripts/v15u.py",
+      "category": "historical-rewrite",
+      "original_sha256": "94e6fd5606b46957698a9d3c5f4edb99857769323c436a4e66e6faa678e3739a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15v.py",
+      "current": "archive/legacy_scripts/v15v.py",
+      "category": "historical-rewrite",
+      "original_sha256": "db318728eeb1175ead1faf7cdbe24685134abb3c2a45bea1b157d886ad4993c0",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v15w.py",
+      "current": "archive/legacy_scripts/v15w.py",
+      "category": "historical-rewrite",
+      "original_sha256": "8ecc14919c0577dc5ba98c8237f14e1d599f5efbf867dd3106b83fa3afb5b091",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16a.py",
+      "current": "archive/legacy_scripts/v16a.py",
+      "category": "historical-rewrite",
+      "original_sha256": "7781c19ae942ea279dec5edc45b238ea3f90324adb11308b986399a45291bc53",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16a2.py",
+      "current": "archive/legacy_scripts/v16a2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "55a5a838186210ef1576df28fd75a0c46f79607d667bb718b56b4513f2323bcd",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16a3.py",
+      "current": "archive/legacy_scripts/v16a3.py",
+      "category": "historical-rewrite",
+      "original_sha256": "d8c364a959c0e51c0b3e9a7275dc8397586c4c62c3359bc1a4d3167ecf6e2af5",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16a4.py",
+      "current": "archive/legacy_scripts/v16a4.py",
+      "category": "historical-rewrite",
+      "original_sha256": "afbda57b987b8d8d54c869d2507965a7d44657ddc8ddae619e46bae699bd9f84",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16a5.py",
+      "current": "archive/legacy_scripts/v16a5.py",
+      "category": "historical-rewrite",
+      "original_sha256": "08e16049cf9a4719ee96d79c459bef1b620234ef5c42812f209710b5d8291a05",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16b.py",
+      "current": "archive/legacy_scripts/v16b.py",
+      "category": "historical-rewrite",
+      "original_sha256": "56b2fab37a5c7051191c4a0ddb1d5e6714bd4930b4d9ad95bc1c311a50528b90",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16b2.py",
+      "current": "archive/legacy_scripts/v16b2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "231da70597a696d9d24c0c3410e5dc1c799c654dd896f2e87e6b5256164be051",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16b3.py",
+      "current": "archive/legacy_scripts/v16b3.py",
+      "category": "historical-rewrite",
+      "original_sha256": "9368a906da3c884d29a48711e3e2280910cdde5cc333fa3ec2137f52d43a61ba",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16c.py",
+      "current": "archive/legacy_scripts/v16c.py",
+      "category": "historical-rewrite",
+      "original_sha256": "81091dd7622d3ff204fb003e611b8730d76eaab82a52c15d4b9e259908c0e83e",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16c2.py",
+      "current": "archive/legacy_scripts/v16c2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "fd7266bba0979aaeac29a75f04f20fa6f13ca4737549086dd02495775b6cf84c",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16d.py",
+      "current": "archive/legacy_scripts/v16d.py",
+      "category": "historical-rewrite",
+      "original_sha256": "815c804ca2fc08072a275404b1f49a58f20227525cbe48bd9c29fad3367fc5e9",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16e.py",
+      "current": "archive/legacy_scripts/v16e.py",
+      "category": "historical-rewrite",
+      "original_sha256": "172b38a847e1d397c05df9082f30daa18b6ef385d00b26316c7b083fd0bd00ca",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16e2.py",
+      "current": "archive/legacy_scripts/v16e2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "d386dc4924e77e2816b141c0a8176909db76af8c1daef45c7f06f26669e627c8",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16f.py",
+      "current": "archive/legacy_scripts/v16f.py",
+      "category": "historical-rewrite",
+      "original_sha256": "f636b18d6f8296695c46423ddc00d515c5f7cb0581509541ac617e3e8982fc0a",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16f2.py",
+      "current": "archive/legacy_scripts/v16f2.py",
+      "category": "historical-rewrite",
+      "original_sha256": "cced009a71348f89c1d3648190d99d040cfb88be36552357146dec76f7beda36",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16g.py",
+      "current": "archive/legacy_scripts/v16g.py",
+      "category": "historical-rewrite",
+      "original_sha256": "661372dc9e499511567f60de12431c62ec5ecbd18c7c93a7827645d36de043f7",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16h.py",
+      "current": "archive/legacy_scripts/v16h.py",
+      "category": "historical-rewrite",
+      "original_sha256": "03d600829d9eb5c29a8d38411210a3f2e4ce40810908b370833e4c5b9de77a16",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16i.py",
+      "current": "archive/legacy_scripts/v16i.py",
+      "category": "historical-rewrite",
+      "original_sha256": "5f8a3b104c3f79d4092b04ce0722336072925493f0ede921aa0ecf8719f017c4",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16j.py",
+      "current": "archive/legacy_scripts/v16j.py",
+      "category": "historical-rewrite",
+      "original_sha256": "04f44e8896d55ea4e4456bad6e8f0d4963404e2441490988d6dceb5f4a79c800",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16k.py",
+      "current": "archive/legacy_scripts/v16k.py",
+      "category": "historical-rewrite",
+      "original_sha256": "a0a8cddbc87c6888b86bd085769eb2967f59a4030f2cc8104aaf7272577a6550",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16l.py",
+      "current": "archive/legacy_scripts/v16l.py",
+      "category": "historical-rewrite",
+      "original_sha256": "f18163797a8f1c4c477b21b312ad0adf071bb1aaa6886ab3dfeacd932e75643d",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/v16m.py",
+      "current": "archive/legacy_scripts/v16m.py",
+      "category": "historical-rewrite",
+      "original_sha256": "c62c7b276ea1cf6e8b00524cd314db8cb164b29a35cad8e97e281d79d3dc03ca",
+      "reason": "source rewrite and no filename references in live Python/Shell"
+    },
+    {
+      "original": "tools/pck_tool.py",
+      "current": "tools/pvztool/formats/pck_tool.py",
+      "category": "production-module",
+      "original_sha256": "0408c5a12c6043b143766dbd81d186a5c2756937e592dcf8c65e233f81d20563",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/godot_res4.py",
+      "current": "tools/pvztool/formats/godot_res4.py",
+      "category": "production-module",
+      "original_sha256": "22944ced4080fb39a281136fda845281ef717da118c774286cfafc8898e76720",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/ctex_dump.py",
+      "current": "tools/pvztool/formats/ctex_dump.py",
+      "category": "production-module",
+      "original_sha256": "88f1367a6fcd30cbbf50c465d8287536eb59347f5cec32c5a946940b3f9eb872",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/parse_manifest.py",
+      "current": "tools/pvztool/formats/parse_manifest.py",
+      "category": "production-module",
+      "original_sha256": "f8d686719f6d9a025a3e591ebb835dfdc6e2228ba01767abe31b486d92dcd4fa",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/anime_extract.py",
+      "current": "tools/pvztool/animation/anime_extract.py",
+      "category": "production-module",
+      "original_sha256": "037f443841e1148612d47fd4ddff2459e9823ac82c1058be29950e5c6c603ddc",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/bake_zombie_sprites.py",
+      "current": "tools/pvztool/animation/bake_zombie_sprites.py",
+      "category": "production-module",
+      "original_sha256": "3440c9b964b852597673d15bb290f92021dc21a60a1e45e06ac739fe9510306e",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/gen_zombie_clip_catalog.py",
+      "current": "tools/pvztool/animation/gen_zombie_clip_catalog.py",
+      "category": "production-module",
+      "original_sha256": "84af15fe6f29373f875c373ee2ecab31929f514d81fbeab0c190a47bc45d104a",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/audit_animation_pipeline.py",
+      "current": "tools/pvztool/animation/audit_animation_pipeline.py",
+      "category": "production-module",
+      "original_sha256": "50a935b0b29621ba131afc81232cb3ddd5d43c3542b05ed7514635f4296c7e9d",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/preview_zombie_animation.py",
+      "current": "tools/pvztool/animation/preview_zombie_animation.py",
+      "category": "production-module",
+      "original_sha256": "62950a886feda138f4ae9a34bee1e9efd8e23090828e128dc590a160a7ee3479",
+      "reason": "production-module"
+    },
+    {
+      "original": "tools/fixsnap/gen_assets_v11.py",
+      "current": "archive/snapshots/fixsnap/gen_assets_v11.py",
+      "category": "historical-snapshot",
+      "original_sha256": "c888ba845d1a81fe6fdf96de47961fdf931c9a7f6ab8b3964da95de5cbbd447b",
+      "reason": "backup snapshot, no live Python/Shell filename references found"
+    },
+    {
+      "original": "tools/fixsnap/gen_levels.py",
+      "current": "archive/snapshots/fixsnap/gen_levels.py",
+      "category": "historical-snapshot",
+      "original_sha256": "f1ca350b5dfc6a6654239b2c4d09239ae8552376ab86d2decd630386d6a4e48f",
+      "reason": "backup snapshot, no live Python/Shell filename references found"
+    },
+    {
+      "original": "tools/fixsnap/td_level.h",
+      "current": "archive/snapshots/fixsnap/td_level.h",
+      "category": "historical-snapshot",
+      "original_sha256": "73ca5840020162f8daea23355a432f7767c35f5cedaea241ba8ff21d77b3b095",
+      "reason": "backup snapshot, no live Python/Shell filename references found"
+    }
+  ]
+}

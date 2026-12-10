@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "scope": "native source directory migration; source bytes preserved",
+  "files": [
+    {
+      "old": "native/src/animation_clip.c",
+      "new": "native/src/animation/animation_clip.c",
+      "sha256": "ba1ed59328e8b4e781bdbf31b9085c3592ebd53ec39a432d3bc34c8628cbabf9"
+    },
+    {
+      "old": "native/src/animation_clip.h",
+      "new": "native/src/animation/animation_clip.h",
+      "sha256": "85fa8c4c9207f047d53e70ec02a9295de351da6c99fa77f7bc411c0b0d26fd24"
+    },
+    {
+      "old": "native/src/battle.c",
+      "new": "native/src/battle/battle.c",
+      "sha256": "f5f9d3426c70179dfea74a9e0a06cfdde8d959da7aff664e1cebbb2c5dc3eab4"
+    },
+    {
+      "old": "native/src/battle.h",
+      "new": "native/src/battle/battle.h",
+      "sha256": "f7a4b133362eff3f5127630b6da8bd2c694d44d4eafe38d28b63a534e5de96d8"
+    },
+    {
+      "old": "native/src/battle_actions.c",
+      "new": "native/src/battle/battle_actions.c",
+      "sha256": "bfca84e6009d8c9088571a72df7de39a360844917a3ca3527461421bb9a21c69"
+    },
+    {
+      "old": "native/src/battle_actions.h",
+      "new": "native/src/battle/battle_actions.h",
+      "sha256": "5ff9714c7c832fa3f3137857a36e70b02d53df93f70c04de3bca7a5fa44d9573"
+    },
+    {
+      "old": "native/src/battle_collision.c",
+      "new": "native/src/battle/battle_collision.c",
+      "sha256": "0c9d5083c6006b1aaff882f7a528e797870829b52608e3150d6c3887c7490ed9"
+    },
+    {
+      "old": "native/src/battle_collision.h",
+      "new": "native/src/battle/battle_collision.h",
+      "sha256": "d86ca5be02144783794a66327e9ab208c4bf50677115fb3e4487a4cef3194d9a"
+    },
+    {
+      "old": "native/src/battle_damage.c",
+      "new": "native/src/battle/battle_damage.c",
+      "sha256": "170d8bac9fd971bd5baa58c786926fc95fa5a01322aaf0d190fb41abe2354933"
+    },
+    {
+      "old": "native/src/battle_damage.h",
+      "new": "native/src/battle/battle_damage.h",
+      "sha256": "98c2b5587036e00e71e176425bb7ee2518fb5e59a4ba474a72dd93749cfa8cd0"
+    },
+    {
+      "old": "native/src/battle_entities.c",
+      "new": "native/src/battle/battle_entities.c",
+      "sha256": "366d621f4ab7aca26000a20e942b7ce2726eaff84fbd3c8d2225b9601772799c"
+    },
+    {
+      "old": "native/src/battle_entities.h",
+      "new": "native/src/battle/battle_entities.h",
+      "sha256": "6a19276f80d65bcfa020fa4431514d4a6acefea3560075fb4a13424dc77c67a4"
+    },
+    {
+      "old": "native/src/battle_entity_id.h",
+      "new": "native/src/battle/battle_entity_id.h",
+      "sha256": "ff5438ee79f74ce21c3e017ca5343b632bfe3848fe64e49f6f541ee6c5dba152"
+    },
+    {
+      "old": "native/src/battle_geometry.h",
+      "new": "native/src/battle/battle_geometry.h",
+      "sha256": "87e2abfc631cc7c9233eac95c88c91fe064f390d2d91d9c485dffad21086794a"
+    },
+    {
+      "old": "native/src/battle_input.c",
+      "new": "native/src/battle/battle_input.c",
+      "sha256": "85e65cb4f976a6f39d20ea3b751b83435424dc745e21f4fce6221c3487447a01"
+    },
+    {
+      "old": "native/src/battle_input.h",
+      "new": "native/src/battle/battle_input.h",
+      "sha256": "5191d7ba69e4796000ae7f08c5455f64f71bd6db477d007ba8aa70fe74c91212"
+    },
+    {
+      "old": "native/src/battle_internal.h",
+      "new": "native/src/battle/battle_internal.h",
+      "sha256": "ba0b96e03a6d89d8fcb8744681228304de4508a8a3a5e209d5f913e3be5133ba"
+    },
+    {
+      "old": "native/src/battle_plants.c",
+      "new": "native/src/battle/battle_plants.c",
+      "sha256": "0beab25cf1e97d0ba72eca7ff73249bf23b98dca829c48d3f585f86b734e44e0"
+    },
+    {
+      "old": "native/src/battle_plants.h",
+      "new": "native/src/battle/battle_plants.h",
+      "sha256": "438c980b6644c56c2bfcdf83e65313f8d578e5a2fb5ed22ab63c7331c0d4c8c5"
+    },
+    {
+      "old": "native/src/battle_projectile_policy.c",
+      "new": "native/src/battle/battle_projectile_policy.c",
+      "sha256": "718766664a55b0d809132c9fba0a12da067c5eca14ec5d37458e0e4ef8680a2f"
+    },
+    {
+      "old": "native/src/battle_projectile_policy.h",
+      "new": "native/src/battle/battle_projectile_policy.h",
+      "sha256": "cb6683307fbd14c0274f540ebb8e3ffeaeb232a5b154544d4f7ff65dca77cacf"
+    },
+    {
+      "old": "native/src/battle_projectiles.c",
+      "new": "native/src/battle/battle_projectiles.c",
+      "sha256": "9220b89ecc3d4474b157a72e00d516b5293a678ac1607c3df2b4d37ac432d23b"
+    },
+    {
+      "old": "native/src/battle_projectiles.h",
+      "new": "native/src/battle/battle_projectiles.h",
+      "sha256": "843fb39564afdfff5ea1e93687c7d49234e3fdc7ddafdeef293dd4335c79cde1"
+    },
+    {
+      "old": "native/src/battle_render.c",
+      "new": "native/src/battle/battle_render.c",
+      "sha256": "8fabe8202f473dc873bd5af269b7c646524a698ce0df91e978db08ff054b88d6"
+    },
+    {
+      "old": "native/src/battle_render.h",
+      "new": "native/src/battle/battle_render.h",
+      "sha256": "6d1087ede5b5bdf8c48108e4f1d5fcd882f6226468d387a34e2cc4563ea759d1"
+    },
+    {
+      "old": "native/src/battle_wave.c",
+      "new": "native/src/battle/battle_wave.c",
+      "sha256": "c88208f5bb83cdcd0c5f6fff815e8c94a2b4edf09b229045607df408d1a5d596"
+    },
+    {
+      "old": "native/src/battle_wave.h",
+      "new": "native/src/battle/battle_wave.h",
+      "sha256": "7b2bf1e8e63a8f45e14fe227b7a48725bf5c27e8dedf8c3451952c37eaf0ab8d"
+    },
+    {
+      "old": "native/src/battle_world.c",
+      "new": "native/src/battle/battle_world.c",
+      "sha256": "caaa3703021974488c302cced4eeeeaa7a7ab27b755039a42c590744d54345c9"
+    },
+    {
+      "old": "native/src/battle_world.h",
+      "new": "native/src/battle/battle_world.h",
+      "sha256": "6d37490dded3e78accb09e266e9cc9828b03ef3386bc0ddf79dd6b53c7494039"
+    },
+    {
+      "old": "native/src/battle_zombies.c",
+      "new": "native/src/battle/battle_zombies.c",
+      "sha256": "68fd5413b6b16dcc6dced727af6a13bd9f60327866d3f868e9075f007b21b2af"
+    },
+    {
+      "old": "native/src/battle_zombies.h",
+      "new": "native/src/battle/battle_zombies.h",
+      "sha256": "710f18bcbbabcb06be385cdd9eba0d7576f17565b4c00f42c21b8eebcd64bfb4"
+    },
+    {
+      "old": "native/src/debug_cheat.c",
+      "new": "native/src/debug/debug_cheat.c",
+      "sha256": "781f9bdd4ac63486921effe6ebf442328f733e0920122e872f672bb2c43d9dfd"
+    },
+    {
+      "old": "native/src/debug_cheat.h",
+      "new": "native/src/debug/debug_cheat.h",
+      "sha256": "fb14e29fb9367f8b41ee320fd3359d3dfccee6783dfa2e77c6b9d7cfa0ac5192"
+    },
+    {
+      "old": "native/src/input.c",
+      "new": "native/src/platform/input.c",
+      "sha256": "38a342208cd81c53a87df0ed03fb5b80ef529c1de28232b6e9ff9246ceb45830"
+    },
+    {
+      "old": "native/src/input.h",
+      "new": "native/src/platform/input.h",
+      "sha256": "2e3b3c3057d1292105708c12ec29e043df5a30758cc12327771e2258c3eff308"
+    },
+    {
+      "old": "native/src/plant_behavior.c",
+      "new": "native/src/gameplay/plant_behavior.c",
+      "sha256": "11c900bdf315d5eaac756a94d53a860172e361810a8c18c225468a382090fa6a"
+    },
+    {
+      "old": "native/src/plant_behavior.h",
+      "new": "native/src/gameplay/plant_behavior.h",
+      "sha256": "08b814b1e2bbcf341e9e835921decb0b59ab0a60ee9778c9112633f4d30b408c"
+    },
+    {
+      "old": "native/src/plant_behavior_overrides.h",
+      "new": "native/src/gameplay/plant_behavior_overrides.h",
+      "sha256": "470e31f29c9b19c63f88450bdc306f1a26ddee69df0413b34ec7e9a6b7b64443"
+    },
+    {
+      "old": "native/src/render.c",
+      "new": "native/src/rendering/render.c",
+      "sha256": "9cceb85ebde112912f84ef53d2534519a4b6978c2581985e58c5b397b14fcbe4"
+    },
+    {
+      "old": "native/src/render.h",
+      "new": "native/src/rendering/render.h",
+      "sha256": "fc0e08edf7e10bc2db95dae7d9b1203008030f1cec4349845212542db099d881"
+    },
+    {
+      "old": "native/src/scene.h",
+      "new": "native/src/scenes/scene.h",
+      "sha256": "d44463e63396af678f672b1eed0551f94a047bc0f8b2143d64315bba48533c50"
+    },
+    {
+      "old": "native/src/scene_menu.c",
+      "new": "native/src/scenes/scene_menu.c",
+      "sha256": "9e88cf740e39627dde4f2ac191c66049e96cd736393835c4268334e0a89f1e0e"
+    },
+    {
+      "old": "native/src/scene_pick.c",
+      "new": "native/src/scenes/scene_pick.c",
+      "sha256": "bf69c310fbd4049518b1c0f7976163351b9718dbbb9c980689bd5e2e2feb6d17"
+    },
+    {
+      "old": "native/src/scene_select.c",
+      "new": "native/src/scenes/scene_select.c",
+      "sha256": "b5e78c753fae7019d84ab3caf9f14a6b4e25ebc354eb542be781fa24c733034e"
+    },
+    {
+      "old": "native/src/ui.c",
+      "new": "native/src/rendering/ui.c",
+      "sha256": "8e49a49f268f610d7d23fc9a0368a0e18d19d4aa89183a510a343bb909e85cec"
+    },
+    {
+      "old": "native/src/ui.h",
+      "new": "native/src/rendering/ui.h",
+      "sha256": "0985bfc867a5a1cdd4452c07f00efb046669786f07c61a1a3a8101ed5690caf7"
+    },
+    {
+      "old": "native/src/zombie_clip_catalog.h",
+      "new": "native/src/animation/zombie_clip_catalog.h",
+      "sha256": "9a37ea4360ef1af1bb2808f18c6f66bc671402463efa0a4d06f09cbe7d5cc057"
+    },
+    {
+      "old": "native/src/zombie_sprite.c",
+      "new": "native/src/animation/zombie_sprite.c",
+      "sha256": "73891797682df970e693a2dea67ea1918946a933e0cdd8fc5571e65867657c40"
+    },
+    {
+      "old": "native/src/zombie_sprite.h",
+      "new": "native/src/animation/zombie_sprite.h",
+      "sha256": "4c38de8cdde6c26d7f05ce6302a66deb672f05244560f5832483f1d2fc21c74a"
+    },
+    {
+      "old": "native/src/zombie_sprites_data.h",
+      "new": "native/src/animation/zombie_sprites_data.h",
+      "sha256": "c1df737b0d25290a681a4155d4a648c1f7706c5552f8cf080426da9ec6b07bf3"
+    }
+  ]
+}

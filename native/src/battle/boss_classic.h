@@ -1,0 +1,27 @@
+#ifndef BOSS_CLASSIC_H
+#define BOSS_CLASSIC_H
+
+/* Values are separate from Edgar II's flying state machine. */
+enum {
+    BOSS_CLASSIC_ENTER=100, BOSS_CLASSIC_IDLE, BOSS_CLASSIC_SPAWN,
+    BOSS_CLASSIC_HEAD_ENTER, BOSS_CLASSIC_HEAD_IDLE, BOSS_CLASSIC_HEAD_ATTACK,
+    BOSS_CLASSIC_HEAD_EXIT, BOSS_CLASSIC_STOMP, BOSS_CLASSIC_BUNGEE_ENTER,
+    BOSS_CLASSIC_BUNGEE_WAIT, BOSS_CLASSIC_BUNGEE_EXIT, BOSS_CLASSIC_RV,
+    BOSS_CLASSIC_DAVE_PLANT, BOSS_CLASSIC_DAVE_MISSILE,
+    BOSS_CLASSIC_DAVE_DOOM_START, BOSS_CLASSIC_DAVE_DOOM_IDLE,
+    BOSS_CLASSIC_DAVE_DOOM_END, BOSS_CLASSIC_DAVE_DOOM_CANCEL
+};
+
+#define BOSS_HEAD_EXIT_SEC (45.0f / 12.0f)
+#define BOSS_HEAD_POST_SPIT_SEC 3.0f
+/* The cockpit has lifted clear of the lawn by this point in HeadExited. */
+#define BOSS_HEAD_EXIT_EXPOSED_SEC (11.0f / 12.0f)
+
+static inline int boss_classic_vulnerable(int action, float phase_time) {
+    if (action == BOSS_CLASSIC_HEAD_EXIT) return phase_time < BOSS_HEAD_EXIT_EXPOSED_SEC;
+    return action==BOSS_CLASSIC_HEAD_IDLE || action==BOSS_CLASSIC_HEAD_ATTACK ||
+           action==BOSS_CLASSIC_DAVE_MISSILE || action==BOSS_CLASSIC_DAVE_DOOM_START ||
+           action==BOSS_CLASSIC_DAVE_DOOM_IDLE || action==BOSS_CLASSIC_DAVE_DOOM_END ||
+           action==BOSS_CLASSIC_DAVE_DOOM_CANCEL;
+}
+#endif

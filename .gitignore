@@ -1,0 +1,40 @@
+# pvzHE_source —— 只放源码 / 构建管线 / 文档，资源与产物一律不入库。
+# 原私有仓库那份「白名单式」.gitignore 不适用于公开镜像，已换成常规忽略规则。
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 编译 / 链接 / 打包产物
+*.o
+*.obj
+*.elf
+*.velf
+*.sfo
+*.bin
+*.pbp
+*.vpk
+*.pck
+*.pak
+*.zip
+*.7z
+*.log
+*.tmp
+
+# 构建目录与烘焙输出
+**/build/
+native/_vb/
+native/generated/
+native/assets/
+assets-src/
+vpk/
+
+# 美术 / 音频 / 字体原件（体积原因，需另行准备）
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ogg
+*.wav
+*.mp3
+*.ttf

@@ -1,0 +1,805 @@
+MAIN 161
+LEVEL 0 Level1_1 PlantSunBomb
+LEVEL 1 Level1_2 PlantSunMine
+LEVEL 2 Level1_3 PlantFirenut
+LEVEL 3 Level1_4 @SHOVEL
+LEVEL 4 Level1_5 PlantSunShroom
+LEVEL 5 Level1_6 PlantReCactus
+LEVEL 6 Level1_7 PlantChomperBlow
+LEVEL 7 Level1_8 PlantMagnetnut
+LEVEL 8 Level1_9 @PAPER1
+LEVEL 9 Level1_10 PlantCorntrop
+LEVEL 10 Level1_13 PlantHypnoGarlic
+LEVEL 11 Level1_14 @NOTE1
+LEVEL 12 Level1_15 PlantScaredySunShroom
+LEVEL 13 Level2_1 PlantGraveMine
+LEVEL 14 Level2_2 PlantHypnoShroomSun
+LEVEL 15 Level2_3 PlantPuffShroomCluster PlantPuffShroom
+LEVEL 16 Level2_4 PlantStressShroom
+LEVEL 17 Level2_5 PlantWinterMelonShroom
+LEVEL 18 Level2_6 PlantGargantuarShroom
+LEVEL 19 Level2_7 PlantIceSquash
+LEVEL 20 Level2_8 PlantTabooDoomShroom
+LEVEL 21 Level2_9 @PAPER2
+LEVEL 22 Level2_10 PlantMagnetShroomIce
+LEVEL 23 Level2_11 PlantHypnoShroomIce
+LEVEL 24 Level2_12 PlantSpringFumeShroom
+LEVEL 25 Level2_13 PlantCornpultM
+LEVEL 26 Level2_14 PlantLampShroom
+LEVEL 27 Level2_15 @CARKEY
+LEVEL 28 Dave3_01 PlantCactus
+LEVEL 29 Dave3_02 PlantMagnetMine
+LEVEL 30 Dave3_03 PlantNutpult
+LEVEL 31 Dave3_04 PlantSunPeashooter
+LEVEL 32 Dave3_05 PlantCatFlower
+LEVEL 33 Dave3_06 PlantSunCactus
+LEVEL 34 Dave3_07 PlantSunpult
+LEVEL 35 Dave3_08 PlantGloompult PlantFumeShroom PlantGloomShroom
+LEVEL 36 Dave3_09
+LEVEL 37 Dave3_10 PlantPeaLilyPad PlantSunPad
+LEVEL 38 Level3_1 PlantPeaCat
+LEVEL 39 Level3_2 PlantCatTailTP
+LEVEL 40 Level3_3 PlantCatTailZ
+LEVEL 41 Level3_4 PlantCattailMagic
+LEVEL 42 Level3_5 PlantMelonpultSpike
+LEVEL 43 Level3_6 PlantTanglekelpH
+LEVEL 44 Level3_7 PlantSeaNut
+LEVEL 45 Level3_8 PlantSplitPeaCat
+LEVEL 46 Level3_9 @PAPER3
+LEVEL 47 Level3_10 PlantCactusBlover
+LEVEL 48 Level3_11 PlantSquidGloomShroom
+LEVEL 49 Level3_12 PlantPeaWell
+LEVEL 50 Level3_13 PlantSeaStar
+LEVEL 51 Level3_14 PlantCherryPea
+LEVEL 52 Level3_15 PlantDoomTanglekelp
+LEVEL 53 Level4_1 PlantIceSeaShroom
+LEVEL 54 Level4_2 PlantFumeSeaShroom
+LEVEL 55 Level4_3 PlantWallnutHole
+LEVEL 56 Level4_4 PlantSnowwood
+LEVEL 57 Level4_5 PlantCatPumpkin
+LEVEL 58 Level4_6 PlantSnowBlover
+LEVEL 59 Level4_7 PlantPumpkinSun
+LEVEL 60 Level4_8 PlantKabbageTail
+LEVEL 61 Level4_9 @PAPER4
+LEVEL 62 Level4_10 PlantPeaPot
+LEVEL 63 Level4_11 PlantPlanternTanglekelp
+LEVEL 64 Level4_12 PlantFeverStar
+LEVEL 65 Level4_13 PlantJalaNut
+LEVEL 66 Level4_14 PlantWaterPot
+LEVEL 67 Level4_15 PlantPlanternSix
+LEVEL 68 Dave6_21 PlantMelonnut
+LEVEL 69 Dave6_22 PlantPumpLantern
+LEVEL 70 Dave6_23 PlantFireSnowPea
+LEVEL 71 Dave6_24 PlantFumeShroomC
+LEVEL 72 Dave6_25 PlantJalaGhost
+LEVEL 73 Dave6_01 PlantNutFlower
+LEVEL 74 Dave6_02 PlantSeaShroomMagic
+LEVEL 75 Dave6_03 PlantStarCaltrop
+LEVEL 76 Dave6_04 PlantThreeCornpult
+LEVEL 77 Dave6_05 PlantThreeHybirdPeater
+LEVEL 78 Dave6_06 PlantUmbrellaTorch
+LEVEL 79 Dave6_07 PlantEMPlantern
+LEVEL 80 Dave6_08 PlantJalaJoker
+LEVEL 81 Dave6_09 PlantPotatoMineR
+LEVEL 82 Dave6_10 PlantJalapult
+LEVEL 83 Dave6_11 PlantPumpkinFire
+LEVEL 84 Dave6_12 PlantIcenut
+LEVEL 85 Dave6_13 PlantIceSunShroom
+LEVEL 86 Dave6_14 PlantIceCactus
+LEVEL 87 Dave6_15 PlantCaltropSnow
+LEVEL 88 Dave6_16 PlantHypnoShroomLight
+LEVEL 89 Dave6_17 PlantSnowShroom
+LEVEL 90 Dave6_18 PlantIceBomb
+LEVEL 91 Dave6_19 PlantMedicPlantern
+LEVEL 92 Dave6_20 PlantWinterMelonX
+LEVEL 93 Level5_1 PlantCoffeeleaf
+LEVEL 94 Level5_2 PlantCabbageCob
+LEVEL 95 Level5_3 PlantJalaCherryBomb
+LEVEL 96 Level5_4 PlantMedicPot
+LEVEL 97 Level5_5 PlantGarlicChomper
+LEVEL 98 Level5_6 PlantNutleaf
+LEVEL 99 Level5_7 PlantPotatoCobCannon
+LEVEL 100 Level5_8 PlantPotSpike
+LEVEL 101 Level5_9 @PAPER5
+LEVEL 102 Level5_10 PlantTallnutUmbrella
+LEVEL 103 Level5_11 PlantPotatoStar
+LEVEL 104 Level5_12 PlantJalaTorch
+LEVEL 105 Level5_13 PlantThreePeaterG
+LEVEL 106 Level5_14 PlantJewelBomb
+LEVEL 107 Level5_15 PlantSunBean
+LEVEL 108 Level6_1 PlantPotGarlic
+LEVEL 109 Level6_2 PlantPowShroom
+LEVEL 110 Level6_3 PlantPumpkinCannon
+LEVEL 111 Level6_4 PlantPrimalNut
+LEVEL 112 Level6_5 PlantStarleaf
+LEVEL 113 Level6_6 PlantPuffPot
+LEVEL 114 Level6_7 PlantSquashKing
+LEVEL 115 Level6_8 PlantDoomShroomF
+LEVEL 116 Level6_9 @PAPER6
+LEVEL 117 Level6_10 PlantMariGoldMagnet
+LEVEL 118 Level6_11 PlantChomperPot
+LEVEL 119 Level6_12 PlantWallnutSquash
+LEVEL 120 Level6_13 PlantGloomSquash
+LEVEL 121 Level6_14 PlantPumpkinBig
+LEVEL 122 Level6_15 PlantTabooBean
+LEVEL 123 Level7_1 PlantPiratePeater
+LEVEL 124 Level7_2 PlantStarPeater
+LEVEL 125 Level7_3 PlantRichwood
+LEVEL 126 Level7_4 PlantTallnutArmed
+LEVEL 127 Level7_5 PlantImitaterW
+LEVEL 128 Level7_6
+LEVEL 129 Level7_7
+LEVEL 130 Level8_1 PlantPeashooterZ
+LEVEL 131 Level8_2 PlantSunFlowerZ
+LEVEL 132 Level8_3 PlantBungiSquash
+LEVEL 133 Level8_4 PlantTorchwoodStar
+LEVEL 134 Level8_5 PlantMagnetshroomS
+LEVEL 135 Level8_6 PlantGhostbuster
+LEVEL 136 Level8_7 PlantWallnutZ
+LEVEL 137 Level8_11 PlantChomperZ
+LEVEL 138 Level8_12 PlantThreePeaterZ
+LEVEL 139 Level8_13 PlantTorchwoodZ
+LEVEL 140 Level8_14 PlantCaltropZ
+LEVEL 141 Level9_1 PlantSunFlowerQX
+LEVEL 142 Level9_2 PlantWallnutQX
+LEVEL 143 Level9_3 PlantPotQX
+LEVEL 144 Level9_4 PlantPotatoMineQX
+LEVEL 145 Level9_5 PlantEMPCherry
+LEVEL 146 Level9_6 PlantCactusQX
+LEVEL 147 Level9_7 PlantPlanternTime
+LEVEL 148 Level9_8 PlantPumpkinRobot
+LEVEL 149 Level9_9 @PAPER9
+LEVEL 150 Level9_10 PlantStarRobot
+LEVEL 151 Level10_1 PlantPeaShooterMagic
+LEVEL 152 Level10_2 PlantSunFlowerMagic
+LEVEL 153 Level10_3 PlantGuardNut
+LEVEL 154 Level10_4 PlantMagicStoneNut
+LEVEL 155 Level10_5 PlantPuffShroomElf
+LEVEL 156 Level10_6 PlantScaredyShroomElf
+LEVEL 157 Level10_7 PlantPumpkinWizard PlantPotVampire
+LEVEL 158 Level10_8 PlantWildMine
+LEVEL 159 Level10_9 @PAPER10
+LEVEL 160 Level10_10 PlantMagicRoot
+MODE 0 0 MiniGames_Level1_1
+MODE 0 1 MiniGames_Level1_2
+MODE 0 2 MiniGames_Level1_3
+MODE 0 3 MiniGames_Level1_4
+MODE 0 4 MiniGames_Level1_5
+MODE 0 5 MiniGames_Level1_6
+MODE 0 6 MiniGames_Level1_7
+MODE 0 7 MiniGames_Level1_8
+MODE 0 8 MiniGames_Level1_9
+MODE 0 9 MiniGames_Level1_10
+MODE 0 10 MiniGames_Level2_1
+MODE 0 11 MiniGames_Level2_2
+MODE 0 12 MiniGames_Level2_3
+MODE 0 13 MiniGames_Level3_1
+MODE 0 14 MiniGames_Level3_2
+MODE 0 15 MiniGames_Level4_1
+MODE 0 16 MiniGames_Level4_2
+MODE 0 17 MiniGames_Level4_3
+MODE 0 18 MiniGames_Level5_1
+MODE 0 19 MiniGames_Level5_2
+MODE 0 20 MiniGames_Level6_1
+MODE 0 21 MiniGames_Level6_2
+MODE 0 22 MiniGames_Level6_3
+MODE 0 23 MiniGames_Level7_1
+MODE 0 24 MiniGames_Level7_2
+MODE 0 25 MiniGames_Level7_3
+MODE 0 26 MiniGames_Level7_4
+MODE 0 27 MiniGames_Level7_5
+MODE 0 28 MiniGames_Level7_6
+MODE 0 29 MiniGames_Level9_1
+MODE 0 30 MiniGames_Level9_2
+MODE 0 31 MiniGames_Level9_3
+MODE 0 32 MiniGames_Level9_4
+MODE 0 33 MiniGames_Level9_5
+MODE 0 34 MiniGames_Level10_1
+MODE 0 35 MiniGames_Level10_2
+MODE 0 36 MiniGames_Level10_3
+MODE 0 37 MiniGames_Level11_1
+MODE 0 38 MiniGames_Level11_2
+MODE 0 39 MiniGames_Level11_3
+MODE 0 40 MiniGames_Level11_4
+MODE 0 41 MiniGames_Level11_5
+MODE 0 42 MiniGames_Level13_1
+MODE 0 43 MiniGames_Level13_2
+MODE 0 44 MiniGames_Level13_3
+MODE 0 45 MiniGames_Level13_4
+MODE 0 46 MiniGames_Level13_5
+MODE 0 47 MiniGames_Level13_6
+MODE 0 48 MiniGames_Level14_1
+MODE 0 49 MiniGames_Level14_2
+MODE 0 50 MiniGames_Level14_3
+MODE 0 51 MiniGames_Level16_1
+MODE 0 52 MiniGames_Level16_2
+MODE 0 53 MiniGames_Level16_3
+MODE 0 54 MiniGames_Level17_1
+MODE 0 55 MiniGames_Level17_2
+MODE 0 56 MiniGames_Level17_3
+MODE 0 57 MiniGames_Level17_4
+MODE 1 0 Vase_Orig1
+MODE 1 1 Vase_Orig2
+MODE 1 2 Vase_Orig3
+MODE 1 3 Vase_Orig4
+MODE 1 4 Vase_Orig5
+MODE 1 5 Vase_Orig6
+MODE 1 6 Vase_Orig7
+MODE 1 7 Vase_Orig8
+MODE 1 8 Vase_Orig9
+MODE 1 9 Vase_Orig10
+MODE 1 10 IZM_Level1
+MODE 1 11 IZM_Level2
+MODE 1 12 IZM_Level3
+MODE 1 13 IZM_Level4
+MODE 1 14 IZM_Level5
+MODE 1 15 IZM_Level6
+MODE 1 16 IZM_Level7
+MODE 1 17 IZM_Level8
+MODE 1 18 IZM_Level9
+MODE 1 19 IZM_LevelEndless
+MODE 2 0 Survival_000
+MODE 2 1 Survival_001
+MODE 2 2 Survival_002
+MODE 2 3 Survival_003
+MODE 2 4 Survival_004
+MODE 2 5 Survival_005
+MODE 2 6 Survival_006
+MODE 2 7 Survival_007
+MODE 2 8 Survival_008
+MODE 2 9 Survival_009
+MODE 2 10 Survival_010
+MODE 2 11 Survival_011
+MODE 2 12 Survival_012
+MODE 2 13 Survival_013
+MODE 2 14 Survival_014
+MODE 2 15 Survival_015
+MODE 2 16 Survival_016
+MODE 2 17 Survival_017
+MODE 2 18 Survival_018
+MODE 2 19 Survival_019
+MODE 2 20 Survival_020
+MODE 2 21 Survival_021
+MODE 2 22 Survival_022
+MODE 2 23 Survival_023
+MODE 2 24 Survival_024
+MODE 2 25 Survival_025
+MODE 2 26 Survival_026
+MODE 2 27 Survival_027
+MODE 2 28 Survival_028
+MODE 2 29 Survival_029
+MODE 2 30 Survival_030
+MODE 2 31 Survival_031
+MODE 2 32 Survival_032
+MODE 2 33 Survival_033
+MODE 2 34 Survival_034
+MODE 2 35 Survival_035
+MODE 2 36 Survival_036
+MODE 2 37 Survival_037
+MODE 2 38 Survival_038
+MODE 2 39 Survival_039
+MODE 2 40 Survival_040
+MODE 2 41 Survival_041
+MODE 2 42 Survival_042
+MODE 2 43 Survival_043
+MODE 2 44 Survival_044
+MODE 2 45 Survival_045
+MODE 2 46 Survival_046
+MODE 2 47 Survival_047
+MODE 2 48 Survival_048
+MODE 2 49 Survival_049
+MODE 2 50 Survival_050
+MODE 2 51 Survival_051
+MODE 2 52 Survival_052
+MODE 2 53 Survival_053
+MODE 2 54 Survival_054
+MODE 2 55 Survival_055
+MODE 2 56 Survival_056
+MODE 2 57 Survival_057
+MODE 2 58 Survival_058
+MODE 2 59 Survival_059
+MODE 3 0 Challenge_Level1_1
+MODE 3 1 Challenge_Level1_2
+MODE 3 2 Challenge_Level1_3
+MODE 3 3 Challenge_Level2_1
+MODE 3 4 Challenge_Level2_2
+MODE 3 5 Challenge_Level2_3
+MODE 3 6 Challenge_Level3_1
+MODE 3 7 Challenge_Level3_1D
+MODE 3 8 Challenge_Level3_2
+MODE 3 9 Challenge_Level3_2D
+MODE 3 10 Challenge_Level3_3
+MODE 3 11 Challenge_Level3_3D
+MODE 3 12 Challenge_Level4_1
+MODE 3 13 Challenge_Level4_1D
+MODE 3 14 Challenge_Level4_2
+MODE 3 15 Challenge_Level4_2D
+MODE 3 16 Challenge_Level4_3
+MODE 3 17 Challenge_Level4_3D
+MODE 3 18 Challenge_Level5_1
+MODE 3 19 Challenge_Level5_2
+MODE 3 20 Challenge_Level5_3
+MODE 3 21 Challenge_Level6_1
+MODE 3 22 Challenge_Level6_2
+MODE 3 23 Challenge_Level6_3
+MODE 3 24 Challenge_Level7_1
+MODE 3 25 Challenge_Level7_2
+MODE 3 26 Challenge_Level7_3
+MODE 3 27 Challenge_Level8_1
+MODE 3 28 Challenge_Level8_2
+MODE 3 29 Challenge_Level8_3
+MODE 3 30 Challenge_Level9_1
+MODE 3 31 Challenge_Level9_2
+MODE 3 32 Challenge_Level9_3
+MODE 3 33 Challenge_Level10_1
+MODE 3 34 Challenge_Level10_2
+MODE 3 35 Challenge_Level10_3
+MODE 3 36 Challenge_Level11_1
+MODE 3 37 Challenge_Level11_2
+MODE 3 38 Challenge_Level11_3
+EXCLUDE 3 39 Challenge_Level12_1
+EXCLUDE 3 40 Challenge_Level12_2
+EXCLUDE 3 41 Challenge_Level12_3
+EXCLUDE 3 42 Challenge_Level13_1
+EXCLUDE 3 43 Challenge_Level13_2
+EXCLUDE 3 44 Challenge_Level13_3
+MODE 3 45 Challenge_Level14_1
+MODE 3 46 Challenge_Level14_2
+MODE 3 47 Challenge_Level14_3
+MODE 3 48 Challenge_Level15_1
+MODE 3 49 Challenge_Level15_2
+MODE 3 50 Challenge_Level15_3
+MODE 3 51 Challenge_Level16_1
+MODE 3 52 Challenge_Level16_2
+MODE 3 53 Challenge_Level16_3
+EXCLUDE 3 54 Challenge_Level17_1
+EXCLUDE 3 55 Challenge_Level17_2
+EXCLUDE 3 56 Challenge_Level17_3
+MODE 3 57 Challenge_Level18_1
+MODE 3 58 Challenge_Level18_2
+MODE 3 59 Challenge_Level18_3
+MODE 3 60 Challenge_Level_Diamond1_1
+MODE 3 61 Challenge_Level_Diamond1_2
+MODE 3 62 Challenge_Level_Diamond1_3
+MODE 3 63 Challenge_Level_Diamond1_4
+MODE 3 64 Challenge_Level_Diamond1_5
+MODE 3 65 Challenge_Level_Diamond1_6
+MODE 3 66 Challenge_Level_Diamond2_1
+MODE 3 67 Challenge_Level_Diamond2_2
+MODE 3 68 Challenge_Level_Diamond2_3
+MODE 3 69 Challenge_Level_Diamond2_4
+MODE 3 70 Challenge_Level_Diamond2_5
+MODE 3 71 Challenge_Level_Diamond2_6
+MODE 3 72 Challenge_Level_Diamond3_1
+MODE 3 73 Challenge_Level_Diamond3_2
+MODE 3 74 Challenge_Level_Diamond3_3
+MODE 3 75 Challenge_Level_Diamond3_4
+MODE 3 76 Challenge_Level_Diamond3_5
+MODE 3 77 Challenge_Level_Diamond3_6
+EXCLUDE 3 78 Challenge_Level_Diamond4_1
+EXCLUDE 3 79 Challenge_Level_Diamond4_2
+EXCLUDE 3 80 Challenge_Level_Diamond4_3
+EXCLUDE 3 81 Challenge_Level_Diamond4_4
+EXCLUDE 3 82 Challenge_Level_Diamond4_5
+EXCLUDE 3 83 Challenge_Level_Diamond4_6
+EXCLUDE 3 84 Challenge_Level_Diamond5_1
+EXCLUDE 3 85 Challenge_Level_Diamond5_2
+EXCLUDE 3 86 Challenge_Level_Diamond5_3
+EXCLUDE 3 87 Challenge_Level_Diamond5_4
+EXCLUDE 3 88 Challenge_Level_Diamond5_5
+EXCLUDE 3 89 Challenge_Level_Diamond5_6
+EXCLUDE 3 90 Challenge_Level_Diamond6_1
+EXCLUDE 3 91 Challenge_Level_Diamond6_2
+EXCLUDE 3 92 Challenge_Level_Diamond6_3
+EXCLUDE 3 93 Challenge_Level_Diamond6_4
+EXCLUDE 3 94 Challenge_Level_Diamond6_5
+EXCLUDE 3 95 Challenge_Level_Diamond6_6
+MODE 3 96 Challenge_Level_Diamond7_1
+MODE 3 97 Challenge_Level_Diamond7_2
+MODE 3 98 Challenge_Level_Diamond7_3
+MODE 3 99 Challenge_Level_Diamond7_4
+MODE 3 100 Challenge_Level_Diamond7_5
+MODE 3 101 Challenge_Level_Diamond7_6
+MODE 3 102 Challenge_Level_Diamond8_1
+MODE 3 103 Challenge_Level_Diamond8_2
+MODE 3 104 Challenge_Level_Diamond8_3
+MODE 3 105 Challenge_Level_Diamond8_4
+MODE 3 106 Challenge_Level_Diamond8_5
+MODE 3 107 Challenge_Level_Diamond8_6
+MODE 3 108 Challenge_Level_Diamond9_1
+MODE 3 109 Challenge_Level_Diamond9_2
+MODE 3 110 Challenge_Level_Diamond9_3
+MODE 3 111 Challenge_Level_Diamond9_4
+MODE 3 112 Challenge_Level_Diamond9_5
+MODE 3 113 Challenge_Level_Diamond9_6
+EXCLUDE 3 114 Challenge_Level_Diamond10_1
+EXCLUDE 3 115 Challenge_Level_Diamond10_2
+EXCLUDE 3 116 Challenge_Level_Diamond10_3
+EXCLUDE 3 117 Challenge_Level_Diamond10_4
+EXCLUDE 3 118 Challenge_Level_Diamond10_5
+EXCLUDE 3 119 Challenge_Level_Diamond10_6
+EXCLUDE 3 120 Challenge_Level_Diamond11_1
+EXCLUDE 3 121 Challenge_Level_Diamond11_2
+EXCLUDE 3 122 Challenge_Level_Diamond11_3
+EXCLUDE 3 123 Challenge_Level_Diamond11_4
+EXCLUDE 3 124 Challenge_Level_Diamond11_5
+EXCLUDE 3 125 Challenge_Level_Diamond11_6
+MODE 3 126 Challenge_Level_Diamond12_1
+MODE 3 127 Challenge_Level_Diamond12_2
+MODE 3 128 Challenge_Level_Diamond12_3
+MODE 3 129 Challenge_Level_Diamond12_4
+MODE 3 130 Challenge_Level_Diamond12_5
+MODE 3 131 Challenge_Level_Diamond12_6
+EXCLUDE 3 132 Challenge_Level_Diamond13_1
+EXCLUDE 3 133 Challenge_Level_Diamond13_2
+EXCLUDE 3 134 Challenge_Level_Diamond13_3
+EXCLUDE 3 135 Challenge_Level_Diamond13_4
+EXCLUDE 3 136 Challenge_Level_Diamond13_5
+EXCLUDE 3 137 Challenge_Level_Diamond13_6
+EXCLUDE 3 138 Challenge_Level_Diamond14_1
+EXCLUDE 3 139 Challenge_Level_Diamond14_2
+EXCLUDE 3 140 Challenge_Level_Diamond14_3
+EXCLUDE 3 141 Challenge_Level_Diamond14_4
+EXCLUDE 3 142 Challenge_Level_Diamond14_5
+EXCLUDE 3 143 Challenge_Level_Diamond14_6
+EXCLUDE 3 144 HybridPark_Level1_1
+EXCLUDE 3 145 HybridPark_Level1_2
+EXCLUDE 3 146 HybridPark_Level1_3
+PLANT PlantBYWZ 1 0 0 备用物资
+PLANT PlantButterGloomShroom 1 1 1 黄油忧郁菇
+PLANT PlantCactusBlover 1 1 1 仙人三叶草
+PLANT PlantCardless 1 1 1 全息卡牌投影
+PLANT PlantCatFlower 1 1 1 小猫向日葵
+PLANT PlantCatPot 0 0 0 猫砂盆
+PLANT PlantCatPumpkin 1 1 1 猫窝
+PLANT PlantCherryPea 1 1 1 豌豆炸弹
+PLANT PlantCoffeeleaf 1 1 1 咖啡伞
+PLANT PlantCornpultM 1 1 1 磁力玉米投手
+PLANT PlantCorntrop 1 1 1 玉米地刺
+PLANT PlantDoomCobCannon 1 1 1 毁灭加农炮
+PLANT PlantDoomShroomF 1 1 1 烈焰毁灭菇
+PLANT PlantDoomTanglekelp 1 1 1 毁灭海草
+PLANT PlantFeverStar 1 1 1 狂热星
+PLANT PlantFireSnowPea 1 1 1 冰火裂荚射手
+PLANT PlantFireTallnut 1 1 1 冰炬高坚果
+PLANT PlantFirenut 1 1 1 火炬坚果
+PLANT PlantFumeShroom 1 1 1 大喷菇
+PLANT PlantFumeShroomC 1 1 1 樱桃大喷菇
+PLANT PlantGargantuarShroom 1 1 1 红眼菇
+PLANT PlantGarlicChomper 1 1 1 大蒜大嘴花
+PLANT PlantGarlicJalapeno 0 0 0 大蒜辣椒
+PLANT PlantGatlingCat 1 1 1 机枪香蒲
+PLANT PlantGloomShroom 1 1 1 忧郁菇
+PLANT PlantSplitPea 1 1 1 裂荚射手
+PLANT PlantGloomSquash 1 1 1 窝瓜忧郁菇
+PLANT PlantGloompult 1 1 1 忧郁菇投手
+PLANT PlantGoldMelonpult 1 1 1 黄金西瓜投手
+PLANT PlantGraveMine 1 1 1 墓碑埋雷者
+PLANT PlantGravebusterG 1 0 0 宝藏吞噬者
+PLANT PlantHamburger 1 1 1 汉堡射手
+PLANT PlantHotDog 1 1 1 热狗射手
+PLANT PlantHypnoDoomShroom 1 1 1 魅惑毁灭菇
+PLANT PlantHypnoGarlic 1 1 1 魅惑大蒜
+PLANT PlantHypnoShroomShooter 1 1 1 Cupid魅惑菇射手
+PLANT PlantIceCactus 1 1 1 寒冰仙人掌
+PLANT PlantIceCobCannon 1 1 1 寒冰加农炮
+PLANT PlantIceKing 1 1 1 寒冰菇王
+PLANT PlantIceSeaShroom 1 1 1 海冰菇
+PLANT PlantIceSpearPea 1 1 1 冰锥射手
+PLANT PlantIceSquash 1 1 1 冰菇窝瓜
+PLANT PlantIceSunMine 1 1 1 寒光土豆雷
+PLANT PlantIceSunShroom 1 1 1 寒光菇
+PLANT PlantIceTallnut 1 1 1 高冰果
+PLANT PlantIcenut 1 1 1 冰冻坚果
+PLANT PlantImitaterW 1 1 1 坚果模仿者
+PLANT PlantJalaCherryBomb 1 1 1 樱桃辣椒
+PLANT PlantJalaGhost 1 1 1 魔鬼辣椒
+PLANT PlantJalaJoker 1 1 1 黄油Joker
+PLANT PlantJalaNut 1 1 1 火爆坚果
+PLANT PlantJalaSunShroom 1 1 1 辣椒阳光菇
+PLANT PlantJalapult 1 1 1 川菜投手
+PLANT PlantKabbageTail 1 1 1 玉米卷香蒲
+PLANT PlantMagicStoneNut 1 1 1 魔法石坚果
+PLANT PlantMagnetMine 1 1 1 磁力土豆雷
+PLANT PlantMagnetShroomIce 1 1 1 寒冰磁力菇
+PLANT PlantMagnetnut 1 1 1 磁力坚果
+PLANT PlantMariGoldMagnet 1 1 1 金盏吸金磁
+PLANT PlantMelonnut 1 1 1 西瓜坚果
+PLANT PlantMelonpultSpike 1 1 1 地刺西瓜投手
+PLANT PlantMoonGodBean 1 0 0 月神咖啡豆
+PLANT PlantNutFlower 1 1 1 坚果向日葵
+PLANT PlantNutleaf 1 1 1 坚果保护伞
+PLANT PlantNutpult 1 1 1 坚果投手
+PLANT PlantPeaCannon 1 1 1 豌豆大炮
+PLANT PlantPeaCat 1 1 1 豌豆香蒲
+PLANT PlantPeaLilyPad 1 1 1 豌豆睡莲
+PLANT PlantPeaPot 1 1 1 豌豆花盆
+PLANT PlantPeaWell 1 1 1 豌豆许愿池
+PLANT PlantPinata 1 0 0 消消乐糖果
+PLANT PlantPlanternSix 1 1 1 6号路灯花
+PLANT PlantPotGarlic 1 1 1 大蒜花盆
+PLANT PlantPotSpike 1 1 1 地刺花盆
+PLANT PlantPowShroom 1 1 1 辣椒大炮菇
+PLANT PlantPuffPot 1 1 1 小盆菇
+PLANT PlantPumpkinCannon 1 1 1 南瓜加农炮
+PLANT PlantPumpkinFire 1 1 1 火焰南瓜壳
+PLANT PlantPumpkinFireIce 1 1 1 冰焰南瓜壳
+PLANT PlantPumpkinSun 1 1 1 阳光南瓜掌
+PLANT PlantReCactus 1 1 1 双发仙人掌
+PLANT PlantRelife 1 1 1 生命重塑者
+PLANT PlantScaredySunShroom 1 1 1 阳光胆小菇
+PLANT PlantSeaNut 1 1 1 海坚果
+PLANT PlantSeaStar 1 1 1 海洋星
+PLANT PlantSnowBlover 1 1 1 寒冰三叶草
+PLANT PlantSnowCornpult 0 0 0 寒冰投射手
+PLANT PlantSnowPeaCat 0 0 0 寒冰香蒲
+PLANT PlantSnowShroom 1 1 1 雪花寒冰菇
+PLANT PlantSpikeShroom 1 1 1 雷果子
+PLANT PlantSpringFumeShroom 1 1 1 QQ弹弹大喷菇
+PLANT PlantSquashKing 1 1 1 窝瓜王
+PLANT PlantSquidGloomShroom 1 1 1 章鱼忧郁菇
+PLANT PlantStarleaf 1 1 1 杨桃保护伞
+PLANT PlantStressShroom 1 1 1 增压大喷菇
+PLANT PlantSunBean 1 1 1 阳光豆
+PLANT PlantSunBomb 1 1 1 阳光炸弹
+PLANT PlantSunCactus 1 1 1 骄阳仙人掌
+PLANT PlantSunMine 1 1 1 阳光土豆雷
+PLANT PlantSunPad 1 1 1 骄阳睡莲
+PLANT PlantSunPeashooter 1 1 1 骄阳豌豆射手
+PLANT PlantSunPot 0 0 0 阳光花盆
+PLANT PlantSunShroom 1 1 1 阳光向日葵
+PLANT PlantSunflowerPea 1 1 1 豌豆向日葵
+PLANT PlantSunpult 1 1 1 阳光菇投手
+PLANT PlantTabooBean 1 1 1 禁忌咖啡豆
+PLANT PlantTabooDoomShroom 1 1 1 禁忌毁灭菇
+PLANT PlantThreePeaterG 1 1 1 大蒜三线射手
+PLANT PlantTwinKabbage 1 1 1 双重玉米卷香蒲
+PLANT PlantTwinSunShroom 1 1 1 双子阳光向日葵
+PLANT PlantUmbrellaTorch 1 1 1 火炬保护伞
+PLANT PlantVIPNut 1 1 1 至尊VIP坚果
+PLANT PlantWallnutSquash 1 1 1 窝瓜坚果
+PLANT PlantWallnutZ 1 1 1 僵尸坚果
+PLANT PlantWildPea 1 1 1 狂野机枪射手
+PLANT PlantWinterMelonCat 1 1 1 冰瓜香蒲
+PLANT PlantWinterMelonShroom 1 1 1 冰瓜大喷菇
+PLANT PlantWinterMelonX 1 1 1 极寒冰瓜投手
+PLANT PlantPeaShooterSingle 1 1 1 豌豆射手
+PLANT PlantSnowwood 1 1 1 冰炬树桩
+PLANT PlantBlover 1 1 1 三叶草
+PLANT PlantCabbageCobX 1 1 1 玉米卷重炮手
+PLANT PlantCabbagepult 1 1 1 卷心菜投手
+PLANT PlantCactus 1 1 1 仙人掌
+PLANT PlantCaltrop 1 1 1 Caltrop
+PLANT PlantCatTail 1 1 1 猫尾草
+PLANT PlantCherryBomb 1 1 1 樱桃炸弹
+PLANT PlantChomper 1 1 1 大嘴花
+PLANT PlantCobCannon 1 1 1 玉米加农炮
+PLANT PlantCoffeebean 1 1 1 咖啡豆
+PLANT PlantCornRotater 1 1 1 玉米旋转机
+PLANT PlantCornpult 1 1 1 玉米投手
+PLANT PlantDoomShroom 1 1 1 毁灭菇
+PLANT PlantDoomShroomGar 1 1 1 红眼毁灭菇
+PLANT PlantFireSnowPeaG 1 1 1 冰火裂荚机枪射手
+PLANT PlantGarlic 1 1 1 大蒜
+PLANT PlantGatlingPea 1 1 1 机枪射手
+PLANT PlantGatlingPeaZ 1 1 1 GatlingPeaZ
+PLANT PlantGatlingPot 0 0 0 机枪花盆
+PLANT PlantGoldMagnet 1 1 1 吸金磁
+PLANT PlantGravebuster 1 1 1 墓碑吞噬者
+PLANT PlantHypnoPatch 1 1 1 魅惑菇丛
+PLANT PlantHypnoShroom 1 1 1 魅惑菇
+PLANT PlantHypnoShroomIce 1 1 1 冰炬魅惑菇
+PLANT PlantIceShroom 1 1 1 寒冰菇
+PLANT PlantJalapeno 1 1 1 火爆辣椒
+PLANT PlantLilyPad 1 1 1 睡莲
+PLANT PlantLmitater 1 1 1 Lmitater
+PLANT PlantMagnetsShroom 1 1 1 MagnetsShroom
+PLANT PlantMarigold 1 1 1 金盏花
+PLANT PlantMelonpult 1 1 1 西瓜投手
+PLANT PlantPeaShooter 1 1 1 双发射手
+PLANT PlantPlantern 1 1 1 路灯花
+PLANT PlantPopcornpult 1 1 1 爆米花投手
+PLANT PlantPot 1 1 1 花盆
+PLANT PlantPotatoMine 1 1 1 土豆雷
+PLANT PlantPuffShroom 1 1 1 小喷菇
+PLANT PlantPumpkin 1 1 1 南瓜壳
+PLANT PlantPumpkinFort 1 1 1 南瓜堡垒
+PLANT PlantScaredyShroom 1 1 1 胆小菇
+PLANT PlantSeaShroom 1 1 1 海蘑菇
+PLANT PlantSnowPea 1 1 1 寒冰射手
+PLANT PlantSpikeRock 1 1 1 地刺王
+PLANT PlantSpringFumeShroomIceCold 1 1 1 冰冰凉凉大喷菇
+PLANT PlantSquash 1 1 1 窝瓜
+PLANT PlantStarfruit 1 1 1 杨桃
+PLANT PlantSunFlower 1 1 1 向日葵
+PLANT PlantSunShroomO 1 1 1 SunShroomO
+PLANT PlantTallnut 1 1 1 高坚果
+PLANT PlantTallnutPS 1 1 1 原始钢刺果
+PLANT PlantTanglekelp 1 1 1 缠绕海草
+PLANT PlantThreeCactus 1 1 1 三叶仙人掌
+PLANT PlantThreePeater 1 1 1 三线射手
+PLANT PlantTorchwood 1 1 1 火炬树桩
+PLANT PlantTwinSunflower 1 1 1 双子向日葵
+PLANT PlantUmbrellaleaf 1 1 1 Umbrellaleaf
+PLANT PlantWallnut 1 1 1 坚果墙
+PLANT PlantWallnutBowling 0 0 0 WallnutBowling
+PLANT PlantWinterMelon 1 1 1 WinterMelon
+PLANT PlantApple 0 0 0 苹果闹钟
+PLANT PlantAppleGreen 0 0 0 逆时闹钟
+PLANT PlantBowlingEasterEgg 1 0 0 BowlingEasterEgg
+PLANT PlantBowlingWallnutShooterBoom 0 0 0 BowlingWallnutShooterBoom
+PLANT PlantBowlingWallnutShooterNormal 0 0 0 BowlingWallnutShooterNormal
+PLANT PlantBungiSquash 1 1 1 蹦极窝瓜
+PLANT PlantCabbageCob 1 1 1 玉米卷迫击炮
+PLANT PlantCabbagepultInside 0 0 0 内卷投手
+PLANT PlantCactusQX 1 1 1 全息仙人掌
+PLANT PlantCaltropMelon 0 0 0 CaltropMelon
+PLANT PlantCaltropSnow 1 1 1 寒冰地刺
+PLANT PlantCaltropZ 1 1 1 僵尸地刺
+PLANT PlantCatGatlingPea 1 0 0 猫猫星机枪
+PLANT PlantCatTailTP 1 1 1 传送猫尾草
+PLANT PlantCatTailZ 1 1 1 僵尸猫尾草
+PLANT PlantCattailMagic 1 1 1 魔法猫尾草
+PLANT PlantCherryBean 0 0 0 樱桃豆
+PLANT PlantCherryMine 0 0 0 樱桃土豆雷
+PLANT PlantChomperBlow 1 1 1 三叶大嘴花
+PLANT PlantChomperMagic 1 0 0 魔法大嘴花
+PLANT PlantChomperPot 1 1 1 大嘴花盆
+PLANT PlantChomperZ 1 1 1 僵尸大嘴花
+PLANT PlantCoffeeBlover 1 0 0 咖啡三叶草
+PLANT PlantCoffeeSheild 1 0 0 护盾咖啡豆
+PLANT PlantCoffeebeanSale 1 0 0 促销豆
+PLANT PlantCornpultGene 1 0 0 基因玉米投手
+PLANT PlantCubeBox 1 0 0 魔方盒子
+PLANT PlantDayVase 0 0 0 日月罐子
+PLANT PlantDiamondseed 1 1 1 钻石种子
+PLANT PlantDiceBomb 0 0 0 科技骰子炸弹
+PLANT PlantDisguiserBlover 0 0 0 伪装的三叶草
+PLANT PlantDisguiserCherry 0 0 0 伪装的樱桃炸弹
+PLANT PlantDisguiserGatling 0 0 0 伪装的机枪射手
+PLANT PlantDisguiserSunFlower 0 0 0 伪装的向日葵
+PLANT PlantEMPCherry 1 1 1 脉冲小樱桃
+PLANT PlantEMPlantern 1 1 1 电磁路灯花
+PLANT PlantEnergyBean 1 0 0 蓄能咖啡豆
+PLANT PlantFeverBlover 1 0 0 狂热三叶草
+PLANT PlantFirenutBowling 0 0 0 FirenutBowling
+PLANT PlantFirework 0 0 0 潜艇烟花
+PLANT PlantFumeSeaShroom 1 1 1 大海菇
+PLANT PlantFumeShroomMagic 1 0 0 魔法大喷菇
+PLANT PlantGWC 0 0 0 狗尾草
+PLANT PlantGarCobCannon 1 1 1 僵尸加农炮
+PLANT PlantGardenSet 1 1 1 花园套装
+PLANT PlantGarlicBird 1 0 0 蒜鸟
+PLANT PlantGarlicBomb 0 0 0 大蒜炸弹
+PLANT PlantGarlicTallnut 0 0 0 大蒜高坚果
+PLANT PlantGarlicWood 1 0 0 大蒜火炬树桩
+PLANT PlantGatlingCabbage 0 0 0 机枪卷心菜投手
+PLANT PlantGhostbuster 1 1 1 幽灵吞噬者
+PLANT PlantGiftMachine 0 0 0 礼盒机
+PLANT PlantGoldCat 1 1 1 招财猫
+PLANT PlantGoldHammer 0 0 0 黄金锤子
+PLANT PlantGoldPea 1 1 1 吸金磁射手
+PLANT PlantGravebomber 0 0 0 墓碑爆破者
+PLANT PlantGuardNut 1 1 1 坚果护卫
+PLANT PlantHWC 0 0 0 狐尾草
+PLANT PlantHammerLight 0 0 0 荧光木槌
+PLANT PlantHurtTallnut 0 0 0 受伤的高坚果
+PLANT PlantHypnoBean 1 0 0 魅惑咖啡豆
+PLANT PlantHypnoBlover 1 0 0 魅惑三叶草
+PLANT PlantHypnoPot 1 0 0 魅惑花盆
+PLANT PlantHypnoSeed 0 0 0 HypnoSeed
+PLANT PlantHypnoShroomGhost 1 1 1 鬼影魅惑菇
+PLANT PlantHypnoShroomLight 1 1 1 荧光魅惑菇
+PLANT PlantHypnoShroomSun 1 1 1 阳光魅惑菇
+PLANT PlantIceBomb 1 1 1 寒冰炸弹
+PLANT PlantIceKelp 1 0 0 寒冰海草
+PLANT PlantIceShroomGene 1 0 0 基因寒冰菇
+PLANT PlantIceStinky 1 1 1 水晶蜗牛
+PLANT PlantIcenutBowling 0 0 0 IcenutBowling
+PLANT PlantInsaniKelp 0 0 0 怪怪水草
+PLANT PlantJalaNutBowling 0 0 0 JalaNutBowling
+PLANT PlantJalaPurify 0 0 0 净化辣椒
+PLANT PlantJalaTorch 1 1 1 火炬辣椒
+PLANT PlantJalaVase 0 0 0 泡椒罐子
+PLANT PlantJalapenopepe 0 0 0 泡椒炸弹
+PLANT PlantJewelBomb 1 1 1 宝石炸弹
+PLANT PlantKelpMine 0 0 0 缠绕水雷
+PLANT PlantLampShroom 1 1 1 灵感菇
+PLANT PlantLightBean 0 0 0 荧光豆
+PLANT PlantLilyLeaf 0 0 0 荷叶伞
+PLANT PlantLilyPadMagic 1 0 0 魔法睡莲
+PLANT PlantLilyPot 0 0 0 花盆睡莲
+PLANT PlantLuckyBlover 1 0 0 幸运四叶草
+PLANT PlantMagicBean 1 0 0 魔术咖啡豆
+PLANT PlantMagicRoot 1 1 1 魔法树根
+PLANT PlantMagnetBomb 0 0 0 磁力樱桃炸弹
+PLANT PlantMagnetPumpkin 1 0 0 磁力南瓜壳
+PLANT PlantMagnetShroomDM 1 0 0 毁灭磁力菇
+PLANT PlantMagnetnutBowling 0 0 0 MagnetnutBowling
+PLANT PlantMagnetshroomS 1 1 1 杨桃磁力菇
+PLANT PlantMarigoldG 1 1 1 财神金盏花
+PLANT PlantMedicPlantern 1 1 1 治愈路灯花
+PLANT PlantMedicPot 1 1 1 治愈花盆
+PLANT PlantMelonnutBowling 0 0 0 MelonnutBowling
+PLANT PlantMiniPinata 0 0 0 迷你软糖
+PLANT PlantMininut 0 0 0 Mininut
+PLANT PlantMoneyNut 1 1 1 坚果存钱罐
+PLANT PlantNutSeed 0 0 0 瓜子
+PLANT PlantPanGoldBean 0 0 0 淘金豆
+PLANT PlantPeaShooterMagic 1 1 1 魔法豌豆射手
+PLANT PlantPeaVase 0 0 0 罐子豌豆射手
+PLANT PlantPeashooterZ 1 1 1 僵尸豌豆射手
+PLANT PlantPiratePeater 1 1 1 海盗三线射手
+PLANT PlantPlanternTanglekelp 1 1 1 缠绕灯草
+PLANT PlantPlanternTime 1 1 1 时光路灯花
+PLANT PlantPorTallnut 0 0 0 传送门高坚果
+PLANT PlantPotQX 1 1 1 全息投影花盆
+PLANT PlantPotSale 0 0 0 促销花盆
+PLANT PlantPotVampire 1 1 1 吸血花盆
+PLANT PlantPotatoCobCannon 1 1 1 土豆加农炮
+PLANT PlantPotatoMineQX 1 1 1 全息土豆雷
+PLANT PlantPotatoMineR 1 1 1 火爆地雷
+PLANT PlantPotatoSquash 0 0 0 土豆窝瓜雷
+PLANT PlantPotatoStar 1 1 1 土杨桃
+PLANT PlantPresentBox 1 0 0 抽奖盒子
+PLANT PlantPresentBoxGreen 1 0 0 自费盒子
+PLANT PlantPrimalNut 1 1 1 原始坚果
+PLANT PlantPuffShroomElf 1 1 1 精灵小喷菇
+PLANT PlantPumpLantern 1 1 1 南瓜灯
+PLANT PlantPumpSled 0 0 0 巨型南瓜雪橇
+PLANT PlantPumpkinBig 1 1 1 巨型南瓜壳
+PLANT PlantPumpkinNut 0 0 0 坚果南瓜壳
+PLANT PlantPumpkinPea 1 0 0 豆荚壳
+PLANT PlantPumpkinPult 0 0 0 南瓜投手
+PLANT PlantPumpkinRobot 1 1 1 机械防爆南瓜
+PLANT PlantPumpkinWizard 1 1 1 巫师南瓜
+PLANT PlantQueenSunFlower 1 1 1 向日葵女王
+PLANT PlantRichwood 1 1 1 宝藏树桩
+PLANT PlantRobot 0 0 0 植物组合机甲
+PLANT PlantSWC 0 0 0 鼠尾草
+PLANT PlantScaredyShroomElf 1 1 1 精灵胆小菇
+PLANT PlantSeaShroomMagic 1 1 1 魔法海蘑菇
+PLANT PlantSealeaf 1 0 0 海叶伞
+PLANT PlantShootingStars 0 0 0 流星
+PLANT PlantSnowManPea 0 0 0 雪球射手
+PLANT PlantSpikeChomper 1 1 1 大王钢齿花
+PLANT PlantSplitPeaCat 1 1 1 裂荚香蒲
+PLANT PlantSquashCandy 0 0 0 窝瓜跳跳糖
+PLANT PlantSquashVase 0 0 0 罐子窝瓜
+PLANT PlantStarCaltrop 1 1 1 地刺杨桃
+PLANT PlantStarPeater 1 1 1 杨桃三线射手
+PLANT PlantStarRobot 1 1 1 机械杨桃
+PLANT PlantSunFlagbean 1 0 0 旗帜阳光豆
+PLANT PlantSunFlowerMagic 1 1 1 魔法向日葵
+PLANT PlantSunFlowerQX 1 1 1 全息向日葵
+PLANT PlantSunFlowerZ 1 1 1 僵尸向日葵
+PLANT PlantSunGodBean 1 0 0 太阳神咖啡豆
+PLANT PlantSunShroomCharge 1 0 0 充能阳光菇
+PLANT PlantSunTransfer 0 0 0 阳光中转站
+PLANT PlantTallnutArmed 1 1 1 装甲高坚果
+PLANT PlantTallnutSurf 1 0 0 洋流高坚果
+PLANT PlantTallnutUmbrella 1 1 1 叶子高坚果
+PLANT PlantTanglekelpH 1 1 1 魅惑海草
+PLANT PlantThreeCornpult 1 1 1 三线玉米投手
+PLANT PlantThreeHybirdPeater 1 1 1 杂交三线射手
+PLANT PlantThreePeaterU 1 0 0 浴火三线射手
+PLANT PlantThreePeaterZ 1 1 1 僵尸三线射手
+PLANT PlantTorchwoodStar 1 1 1 杨桃树桩
+PLANT PlantTorchwoodZ 1 1 1 僵尸火炬树桩
+PLANT PlantUpgradebean 1 0 0 升值豆
+PLANT PlantVIPNutBowling 1 1 1 VIPNutBowling
+PLANT PlantWallnutABC_A 0 0 0 WallnutABC_A
+PLANT PlantWallnutABC_B 0 0 0 WallnutABC_B
+PLANT PlantWallnutABC_C 0 0 0 WallnutABC_C
+PLANT PlantWallnutHole 1 1 1 坑洞坚果
+PLANT PlantWallnutHoleBowling 0 0 0 WallnutHoleBowling
+PLANT PlantWallnutQX 1 1 1 全息激光坚果
+PLANT PlantWallnutSale 0 0 0 促销坚果
+PLANT PlantWallnutShooter 0 0 0 WallnutShooter
+PLANT PlantWallnutSquashBowling 0 0 0 WallnutSquashBowling
+PLANT PlantWallnutZBowling 0 0 0 WallnutZBowling
+PLANT PlantWildMine 1 1 1 狂野土豆雷
+PLANT PlantPuffShroomCluster 1 1 1 小喷菇丛
+PLANT PlantWaterPot 1 1 1 盛水陶盆
+GOLD 231 231 1 1
+PASS_COMPLETE_AND_RELOAD

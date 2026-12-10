@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "reason": "GitHub connector creates new commit metadata; every source tree was verified identical",
+  "commits": [
+    {
+      "local": "c446d537a45a0c752bb065e50ac6224135599fe7",
+      "remote": "8a8e80c1a832e4a25010f148fceba367bb54100d",
+      "tree": "05399a53d0720e9be56a5b40ba07a97c985a6187"
+    },
+    {
+      "local": "77d2585d5c412db449997c1618a10b4deee91cb9",
+      "remote": "dec0abad7907a2e7985367fe7b5d21d588e68042",
+      "tree": "b91c41666346107507178a83e7d5e763853835f5"
+    },
+    {
+      "local": "536e220615a0a9d73f1641c3e723663b13964d4a",
+      "remote": "b65c5b592a8005c4994d59cae6a00d15a516c980",
+      "tree": "e114ff2dd802382982ab564b70ce0c38d01bd839"
+    },
+    {
+      "local": "7c574df366bb831e26117e08047322940638b077",
+      "remote": "7b778749e0cd6b43663d8723771a41cc57bbfc4c",
+      "tree": "05cfe8def9cd967bb82a873bff49f037cee1998f"
+    },
+    {
+      "local": "29e3f2aaa03fb7217bef1ef33c460094cd5b6164",
+      "remote": "38e4a6c7c0f5dc8aba82d4502cc76810d0347852",
+      "tree": "8373d4f019bac2ea722d17b87493a7eba51238c5"
+    },
+    {
+      "local": "4e5f2a64aef1a20181570fdcee288844d4e88b3a",
+      "remote": "6750ee4ddefd9b0ab20350267c539beed0d8f3f7",
+      "tree": "fa0d7c270577277ebb184722f518424ff3d105fd"
+    },
+    {
+      "local": "c357f08abb8169f113eeec545abc59c71fa9f7a3",
+      "remote": "39cca86853238de3279b81cc83c869f9dcd8c513",
+      "tree": "307609b55b4fdfa0bb4c6431955f17d684abf0a5"
+    },
+    {
+      "local": "30408bfe47909ec125054773a17ecd10c302c2cd",
+      "remote": "6be05fac7b45b90ec478faa9e1704def6baea7c8",
+      "tree": "63cc5b7526ec30210ffe5b53889afb6e1f92439a"
+    },
+    {
+      "local": "9b94741b499fbd4d9eedd3fabe5e34348ef6806d",
+      "remote": "61c038c7ba9c445f2f70e1dda8d57bde5be6a057",
+      "tree": "8ead6812106ca9600485f05cab48a1467b00f39a"
+    },
+    {
+      "local": "8ce46780aec2b03d4892557e975086e657c405ca",
+      "remote": "f9cb880391f8da4a70efd5a34ce43f683cac4295",
+      "tree": "f59f58011f7e40e2bfcfdbc0864ac88a733462e7"
+    },
+    {
+      "local": "5b158f4c2f6d0f806f7e9c3ca9a4ee80f1b3d617",
+      "remote": "ca7ce40e951710b837007dd95db32737c9c1cbdb",
+      "tree": "c2c4f7e925ff5c3f034735e96697bfa86613de91"
+    }
+  ]
+}

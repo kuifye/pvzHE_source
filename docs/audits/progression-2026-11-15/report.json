@@ -1,0 +1,5053 @@
+{
+  "adventure": [
+    {
+      "index": 0,
+      "id": "Level1_1",
+      "rewards": [
+        "PlantSunBomb"
+      ]
+    },
+    {
+      "index": 1,
+      "id": "Level1_2",
+      "rewards": [
+        "PlantSunMine"
+      ]
+    },
+    {
+      "index": 2,
+      "id": "Level1_3",
+      "rewards": [
+        "PlantFirenut"
+      ]
+    },
+    {
+      "index": 3,
+      "id": "Level1_4",
+      "rewards": [
+        "@SHOVEL"
+      ]
+    },
+    {
+      "index": 4,
+      "id": "Level1_5",
+      "rewards": [
+        "PlantSunShroom"
+      ]
+    },
+    {
+      "index": 5,
+      "id": "Level1_6",
+      "rewards": [
+        "PlantReCactus"
+      ]
+    },
+    {
+      "index": 6,
+      "id": "Level1_7",
+      "rewards": [
+        "PlantChomperBlow"
+      ]
+    },
+    {
+      "index": 7,
+      "id": "Level1_8",
+      "rewards": [
+        "PlantMagnetnut"
+      ]
+    },
+    {
+      "index": 8,
+      "id": "Level1_9",
+      "rewards": [
+        "@PAPER1"
+      ]
+    },
+    {
+      "index": 9,
+      "id": "Level1_10",
+      "rewards": [
+        "PlantCorntrop"
+      ]
+    },
+    {
+      "index": 10,
+      "id": "Level1_13",
+      "rewards": [
+        "PlantHypnoGarlic"
+      ]
+    },
+    {
+      "index": 11,
+      "id": "Level1_14",
+      "rewards": [
+        "@NOTE1"
+      ]
+    },
+    {
+      "index": 12,
+      "id": "Level1_15",
+      "rewards": [
+        "PlantScaredySunShroom"
+      ]
+    },
+    {
+      "index": 13,
+      "id": "Level2_1",
+      "rewards": [
+        "PlantGraveMine"
+      ]
+    },
+    {
+      "index": 14,
+      "id": "Level2_2",
+      "rewards": [
+        "PlantHypnoShroomSun"
+      ]
+    },
+    {
+      "index": 15,
+      "id": "Level2_3",
+      "rewards": [
+        "PlantPuffShroomCluster",
+        "PlantPuffShroom"
+      ]
+    },
+    {
+      "index": 16,
+      "id": "Level2_4",
+      "rewards": [
+        "PlantStressShroom"
+      ]
+    },
+    {
+      "index": 17,
+      "id": "Level2_5",
+      "rewards": [
+        "PlantWinterMelonShroom"
+      ]
+    },
+    {
+      "index": 18,
+      "id": "Level2_6",
+      "rewards": [
+        "PlantGargantuarShroom"
+      ]
+    },
+    {
+      "index": 19,
+      "id": "Level2_7",
+      "rewards": [
+        "PlantIceSquash"
+      ]
+    },
+    {
+      "index": 20,
+      "id": "Level2_8",
+      "rewards": [
+        "PlantTabooDoomShroom"
+      ]
+    },
+    {
+      "index": 21,
+      "id": "Level2_9",
+      "rewards": [
+        "@PAPER2"
+      ]
+    },
+    {
+      "index": 22,
+      "id": "Level2_10",
+      "rewards": [
+        "PlantMagnetShroomIce"
+      ]
+    },
+    {
+      "index": 23,
+      "id": "Level2_11",
+      "rewards": [
+        "PlantHypnoShroomIce"
+      ]
+    },
+    {
+      "index": 24,
+      "id": "Level2_12",
+      "rewards": [
+        "PlantSpringFumeShroom"
+      ]
+    },
+    {
+      "index": 25,
+      "id": "Level2_13",
+      "rewards": [
+        "PlantCornpultM"
+      ]
+    },
+    {
+      "index": 26,
+      "id": "Level2_14",
+      "rewards": [
+        "PlantLampShroom"
+      ]
+    },
+    {
+      "index": 27,
+      "id": "Level2_15",
+      "rewards": [
+        "@CARKEY"
+      ]
+    },
+    {
+      "index": 28,
+      "id": "Dave3_01",
+      "rewards": [
+        "PlantCactus"
+      ]
+    },
+    {
+      "index": 29,
+      "id": "Dave3_02",
+      "rewards": [
+        "PlantMagnetMine"
+      ]
+    },
+    {
+      "index": 30,
+      "id": "Dave3_03",
+      "rewards": [
+        "PlantNutpult"
+      ]
+    },
+    {
+      "index": 31,
+      "id": "Dave3_04",
+      "rewards": [
+        "PlantSunPeashooter"
+      ]
+    },
+    {
+      "index": 32,
+      "id": "Dave3_05",
+      "rewards": [
+        "PlantCatFlower"
+      ]
+    },
+    {
+      "index": 33,
+      "id": "Dave3_06",
+      "rewards": [
+        "PlantSunCactus"
+      ]
+    },
+    {
+      "index": 34,
+      "id": "Dave3_07",
+      "rewards": [
+        "PlantSunpult"
+      ]
+    },
+    {
+      "index": 35,
+      "id": "Dave3_08",
+      "rewards": [
+        "PlantGloompult",
+        "PlantFumeShroom",
+        "PlantGloomShroom"
+      ]
+    },
+    {
+      "index": 36,
+      "id": "Dave3_09",
+      "rewards": []
+    },
+    {
+      "index": 37,
+      "id": "Dave3_10",
+      "rewards": [
+        "PlantPeaLilyPad",
+        "PlantSunPad"
+      ]
+    },
+    {
+      "index": 38,
+      "id": "Level3_1",
+      "rewards": [
+        "PlantPeaCat"
+      ]
+    },
+    {
+      "index": 39,
+      "id": "Level3_2",
+      "rewards": [
+        "PlantCatTailTP"
+      ]
+    },
+    {
+      "index": 40,
+      "id": "Level3_3",
+      "rewards": [
+        "PlantCatTailZ"
+      ]
+    },
+    {
+      "index": 41,
+      "id": "Level3_4",
+      "rewards": [
+        "PlantCattailMagic"
+      ]
+    },
+    {
+      "index": 42,
+      "id": "Level3_5",
+      "rewards": [
+        "PlantMelonpultSpike"
+      ]
+    },
+    {
+      "index": 43,
+      "id": "Level3_6",
+      "rewards": [
+        "PlantTanglekelpH"
+      ]
+    },
+    {
+      "index": 44,
+      "id": "Level3_7",
+      "rewards": [
+        "PlantSeaNut"
+      ]
+    },
+    {
+      "index": 45,
+      "id": "Level3_8",
+      "rewards": [
+        "PlantSplitPeaCat"
+      ]
+    },
+    {
+      "index": 46,
+      "id": "Level3_9",
+      "rewards": [
+        "@PAPER3"
+      ]
+    },
+    {
+      "index": 47,
+      "id": "Level3_10",
+      "rewards": [
+        "PlantCactusBlover"
+      ]
+    },
+    {
+      "index": 48,
+      "id": "Level3_11",
+      "rewards": [
+        "PlantSquidGloomShroom"
+      ]
+    },
+    {
+      "index": 49,
+      "id": "Level3_12",
+      "rewards": [
+        "PlantPeaWell"
+      ]
+    },
+    {
+      "index": 50,
+      "id": "Level3_13",
+      "rewards": [
+        "PlantSeaStar"
+      ]
+    },
+    {
+      "index": 51,
+      "id": "Level3_14",
+      "rewards": [
+        "PlantCherryPea"
+      ]
+    },
+    {
+      "index": 52,
+      "id": "Level3_15",
+      "rewards": [
+        "PlantDoomTanglekelp"
+      ]
+    },
+    {
+      "index": 53,
+      "id": "Level4_1",
+      "rewards": [
+        "PlantIceSeaShroom"
+      ]
+    },
+    {
+      "index": 54,
+      "id": "Level4_2",
+      "rewards": [
+        "PlantFumeSeaShroom"
+      ]
+    },
+    {
+      "index": 55,
+      "id": "Level4_3",
+      "rewards": [
+        "PlantWallnutHole"
+      ]
+    },
+    {
+      "index": 56,
+      "id": "Level4_4",
+      "rewards": [
+        "PlantSnowwood"
+      ]
+    },
+    {
+      "index": 57,
+      "id": "Level4_5",
+      "rewards": [
+        "PlantCatPumpkin"
+      ]
+    },
+    {
+      "index": 58,
+      "id": "Level4_6",
+      "rewards": [
+        "PlantSnowBlover"
+      ]
+    },
+    {
+      "index": 59,
+      "id": "Level4_7",
+      "rewards": [
+        "PlantPumpkinSun"
+      ]
+    },
+    {
+      "index": 60,
+      "id": "Level4_8",
+      "rewards": [
+        "PlantKabbageTail"
+      ]
+    },
+    {
+      "index": 61,
+      "id": "Level4_9",
+      "rewards": [
+        "@PAPER4"
+      ]
+    },
+    {
+      "index": 62,
+      "id": "Level4_10",
+      "rewards": [
+        "PlantPeaPot"
+      ]
+    },
+    {
+      "index": 63,
+      "id": "Level4_11",
+      "rewards": [
+        "PlantPlanternTanglekelp"
+      ]
+    },
+    {
+      "index": 64,
+      "id": "Level4_12",
+      "rewards": [
+        "PlantFeverStar"
+      ]
+    },
+    {
+      "index": 65,
+      "id": "Level4_13",
+      "rewards": [
+        "PlantJalaNut"
+      ]
+    },
+    {
+      "index": 66,
+      "id": "Level4_14",
+      "rewards": [
+        "PlantWaterPot"
+      ]
+    },
+    {
+      "index": 67,
+      "id": "Level4_15",
+      "rewards": [
+        "PlantPlanternSix"
+      ]
+    },
+    {
+      "index": 68,
+      "id": "Dave6_21",
+      "rewards": [
+        "PlantMelonnut"
+      ]
+    },
+    {
+      "index": 69,
+      "id": "Dave6_22",
+      "rewards": [
+        "PlantPumpLantern"
+      ]
+    },
+    {
+      "index": 70,
+      "id": "Dave6_23",
+      "rewards": [
+        "PlantFireSnowPea"
+      ]
+    },
+    {
+      "index": 71,
+      "id": "Dave6_24",
+      "rewards": [
+        "PlantFumeShroomC"
+      ]
+    },
+    {
+      "index": 72,
+      "id": "Dave6_25",
+      "rewards": [
+        "PlantJalaGhost"
+      ]
+    },
+    {
+      "index": 73,
+      "id": "Dave6_01",
+      "rewards": [
+        "PlantNutFlower"
+      ]
+    },
+    {
+      "index": 74,
+      "id": "Dave6_02",
+      "rewards": [
+        "PlantSeaShroomMagic"
+      ]
+    },
+    {
+      "index": 75,
+      "id": "Dave6_03",
+      "rewards": [
+        "PlantStarCaltrop"
+      ]
+    },
+    {
+      "index": 76,
+      "id": "Dave6_04",
+      "rewards": [
+        "PlantThreeCornpult"
+      ]
+    },
+    {
+      "index": 77,
+      "id": "Dave6_05",
+      "rewards": [
+        "PlantThreeHybirdPeater"
+      ]
+    },
+    {
+      "index": 78,
+      "id": "Dave6_06",
+      "rewards": [
+        "PlantUmbrellaTorch"
+      ]
+    },
+    {
+      "index": 79,
+      "id": "Dave6_07",
+      "rewards": [
+        "PlantEMPlantern"
+      ]
+    },
+    {
+      "index": 80,
+      "id": "Dave6_08",
+      "rewards": [
+        "PlantJalaJoker"
+      ]
+    },
+    {
+      "index": 81,
+      "id": "Dave6_09",
+      "rewards": [
+        "PlantPotatoMineR"
+      ]
+    },
+    {
+      "index": 82,
+      "id": "Dave6_10",
+      "rewards": [
+        "PlantJalapult"
+      ]
+    },
+    {
+      "index": 83,
+      "id": "Dave6_11",
+      "rewards": [
+        "PlantPumpkinFire"
+      ]
+    },
+    {
+      "index": 84,
+      "id": "Dave6_12",
+      "rewards": [
+        "PlantIcenut"
+      ]
+    },
+    {
+      "index": 85,
+      "id": "Dave6_13",
+      "rewards": [
+        "PlantIceSunShroom"
+      ]
+    },
+    {
+      "index": 86,
+      "id": "Dave6_14",
+      "rewards": [
+        "PlantIceCactus"
+      ]
+    },
+    {
+      "index": 87,
+      "id": "Dave6_15",
+      "rewards": [
+        "PlantCaltropSnow"
+      ]
+    },
+    {
+      "index": 88,
+      "id": "Dave6_16",
+      "rewards": [
+        "PlantHypnoShroomLight"
+      ]
+    },
+    {
+      "index": 89,
+      "id": "Dave6_17",
+      "rewards": [
+        "PlantSnowShroom"
+      ]
+    },
+    {
+      "index": 90,
+      "id": "Dave6_18",
+      "rewards": [
+        "PlantIceBomb"
+      ]
+    },
+    {
+      "index": 91,
+      "id": "Dave6_19",
+      "rewards": [
+        "PlantMedicPlantern"
+      ]
+    },
+    {
+      "index": 92,
+      "id": "Dave6_20",
+      "rewards": [
+        "PlantWinterMelonX"
+      ]
+    },
+    {
+      "index": 93,
+      "id": "Level5_1",
+      "rewards": [
+        "PlantCoffeeleaf"
+      ]
+    },
+    {
+      "index": 94,
+      "id": "Level5_2",
+      "rewards": [
+        "PlantCabbageCob"
+      ]
+    },
+    {
+      "index": 95,
+      "id": "Level5_3",
+      "rewards": [
+        "PlantJalaCherryBomb"
+      ]
+    },
+    {
+      "index": 96,
+      "id": "Level5_4",
+      "rewards": [
+        "PlantMedicPot"
+      ]
+    },
+    {
+      "index": 97,
+      "id": "Level5_5",
+      "rewards": [
+        "PlantGarlicChomper"
+      ]
+    },
+    {
+      "index": 98,
+      "id": "Level5_6",
+      "rewards": [
+        "PlantNutleaf"
+      ]
+    },
+    {
+      "index": 99,
+      "id": "Level5_7",
+      "rewards": [
+        "PlantPotatoCobCannon"
+      ]
+    },
+    {
+      "index": 100,
+      "id": "Level5_8",
+      "rewards": [
+        "PlantPotSpike"
+      ]
+    },
+    {
+      "index": 101,
+      "id": "Level5_9",
+      "rewards": [
+        "@PAPER5"
+      ]
+    },
+    {
+      "index": 102,
+      "id": "Level5_10",
+      "rewards": [
+        "PlantTallnutUmbrella"
+      ]
+    },
+    {
+      "index": 103,
+      "id": "Level5_11",
+      "rewards": [
+        "PlantPotatoStar"
+      ]
+    },
+    {
+      "index": 104,
+      "id": "Level5_12",
+      "rewards": [
+        "PlantJalaTorch"
+      ]
+    },
+    {
+      "index": 105,
+      "id": "Level5_13",
+      "rewards": [
+        "PlantThreePeaterG"
+      ]
+    },
+    {
+      "index": 106,
+      "id": "Level5_14",
+      "rewards": [
+        "PlantJewelBomb"
+      ]
+    },
+    {
+      "index": 107,
+      "id": "Level5_15",
+      "rewards": [
+        "PlantSunBean"
+      ]
+    },
+    {
+      "index": 108,
+      "id": "Level6_1",
+      "rewards": [
+        "PlantPotGarlic"
+      ]
+    },
+    {
+      "index": 109,
+      "id": "Level6_2",
+      "rewards": [
+        "PlantPowShroom"
+      ]
+    },
+    {
+      "index": 110,
+      "id": "Level6_3",
+      "rewards": [
+        "PlantPumpkinCannon"
+      ]
+    },
+    {
+      "index": 111,
+      "id": "Level6_4",
+      "rewards": [
+        "PlantPrimalNut"
+      ]
+    },
+    {
+      "index": 112,
+      "id": "Level6_5",
+      "rewards": [
+        "PlantStarleaf"
+      ]
+    },
+    {
+      "index": 113,
+      "id": "Level6_6",
+      "rewards": [
+        "PlantPuffPot"
+      ]
+    },
+    {
+      "index": 114,
+      "id": "Level6_7",
+      "rewards": [
+        "PlantSquashKing"
+      ]
+    },
+    {
+      "index": 115,
+      "id": "Level6_8",
+      "rewards": [
+        "PlantDoomShroomF"
+      ]
+    },
+    {
+      "index": 116,
+      "id": "Level6_9",
+      "rewards": [
+        "@PAPER6"
+      ]
+    },
+    {
+      "index": 117,
+      "id": "Level6_10",
+      "rewards": [
+        "PlantMariGoldMagnet"
+      ]
+    },
+    {
+      "index": 118,
+      "id": "Level6_11",
+      "rewards": [
+        "PlantChomperPot"
+      ]
+    },
+    {
+      "index": 119,
+      "id": "Level6_12",
+      "rewards": [
+        "PlantWallnutSquash"
+      ]
+    },
+    {
+      "index": 120,
+      "id": "Level6_13",
+      "rewards": [
+        "PlantGloomSquash"
+      ]
+    },
+    {
+      "index": 121,
+      "id": "Level6_14",
+      "rewards": [
+        "PlantPumpkinBig"
+      ]
+    },
+    {
+      "index": 122,
+      "id": "Level6_15",
+      "rewards": [
+        "PlantTabooBean"
+      ]
+    },
+    {
+      "index": 123,
+      "id": "Level7_1",
+      "rewards": [
+        "PlantPiratePeater"
+      ]
+    },
+    {
+      "index": 124,
+      "id": "Level7_2",
+      "rewards": [
+        "PlantStarPeater"
+      ]
+    },
+    {
+      "index": 125,
+      "id": "Level7_3",
+      "rewards": [
+        "PlantRichwood"
+      ]
+    },
+    {
+      "index": 126,
+      "id": "Level7_4",
+      "rewards": [
+        "PlantTallnutArmed"
+      ]
+    },
+    {
+      "index": 127,
+      "id": "Level7_5",
+      "rewards": [
+        "PlantImitaterW"
+      ]
+    },
+    {
+      "index": 128,
+      "id": "Level7_6",
+      "rewards": []
+    },
+    {
+      "index": 129,
+      "id": "Level7_7",
+      "rewards": []
+    },
+    {
+      "index": 130,
+      "id": "Level8_1",
+      "rewards": [
+        "PlantPeashooterZ"
+      ]
+    },
+    {
+      "index": 131,
+      "id": "Level8_2",
+      "rewards": [
+        "PlantSunFlowerZ"
+      ]
+    },
+    {
+      "index": 132,
+      "id": "Level8_3",
+      "rewards": [
+        "PlantBungiSquash"
+      ]
+    },
+    {
+      "index": 133,
+      "id": "Level8_4",
+      "rewards": [
+        "PlantTorchwoodStar"
+      ]
+    },
+    {
+      "index": 134,
+      "id": "Level8_5",
+      "rewards": [
+        "PlantMagnetshroomS"
+      ]
+    },
+    {
+      "index": 135,
+      "id": "Level8_6",
+      "rewards": [
+        "PlantGhostbuster"
+      ]
+    },
+    {
+      "index": 136,
+      "id": "Level8_7",
+      "rewards": [
+        "PlantWallnutZ"
+      ]
+    },
+    {
+      "index": 137,
+      "id": "Level8_11",
+      "rewards": [
+        "PlantChomperZ"
+      ]
+    },
+    {
+      "index": 138,
+      "id": "Level8_12",
+      "rewards": [
+        "PlantThreePeaterZ"
+      ]
+    },
+    {
+      "index": 139,
+      "id": "Level8_13",
+      "rewards": [
+        "PlantTorchwoodZ"
+      ]
+    },
+    {
+      "index": 140,
+      "id": "Level8_14",
+      "rewards": [
+        "PlantCaltropZ"
+      ]
+    },
+    {
+      "index": 141,
+      "id": "Level9_1",
+      "rewards": [
+        "PlantSunFlowerQX"
+      ]
+    },
+    {
+      "index": 142,
+      "id": "Level9_2",
+      "rewards": [
+        "PlantWallnutQX"
+      ]
+    },
+    {
+      "index": 143,
+      "id": "Level9_3",
+      "rewards": [
+        "PlantPotQX"
+      ]
+    },
+    {
+      "index": 144,
+      "id": "Level9_4",
+      "rewards": [
+        "PlantPotatoMineQX"
+      ]
+    },
+    {
+      "index": 145,
+      "id": "Level9_5",
+      "rewards": [
+        "PlantEMPCherry"
+      ]
+    },
+    {
+      "index": 146,
+      "id": "Level9_6",
+      "rewards": [
+        "PlantCactusQX"
+      ]
+    },
+    {
+      "index": 147,
+      "id": "Level9_7",
+      "rewards": [
+        "PlantPlanternTime"
+      ]
+    },
+    {
+      "index": 148,
+      "id": "Level9_8",
+      "rewards": [
+        "PlantPumpkinRobot"
+      ]
+    },
+    {
+      "index": 149,
+      "id": "Level9_9",
+      "rewards": [
+        "@PAPER9"
+      ]
+    },
+    {
+      "index": 150,
+      "id": "Level9_10",
+      "rewards": [
+        "PlantStarRobot"
+      ]
+    },
+    {
+      "index": 151,
+      "id": "Level10_1",
+      "rewards": [
+        "PlantPeaShooterMagic"
+      ]
+    },
+    {
+      "index": 152,
+      "id": "Level10_2",
+      "rewards": [
+        "PlantSunFlowerMagic"
+      ]
+    },
+    {
+      "index": 153,
+      "id": "Level10_3",
+      "rewards": [
+        "PlantGuardNut"
+      ]
+    },
+    {
+      "index": 154,
+      "id": "Level10_4",
+      "rewards": [
+        "PlantMagicStoneNut"
+      ]
+    },
+    {
+      "index": 155,
+      "id": "Level10_5",
+      "rewards": [
+        "PlantPuffShroomElf"
+      ]
+    },
+    {
+      "index": 156,
+      "id": "Level10_6",
+      "rewards": [
+        "PlantScaredyShroomElf"
+      ]
+    },
+    {
+      "index": 157,
+      "id": "Level10_7",
+      "rewards": [
+        "PlantPumpkinWizard",
+        "PlantPotVampire"
+      ]
+    },
+    {
+      "index": 158,
+      "id": "Level10_8",
+      "rewards": [
+        "PlantWildMine"
+      ]
+    },
+    {
+      "index": 159,
+      "id": "Level10_9",
+      "rewards": [
+        "@PAPER10"
+      ]
+    },
+    {
+      "index": 160,
+      "id": "Level10_10",
+      "rewards": [
+        "PlantMagicRoot"
+      ]
+    }
+  ],
+  "modes": [
+    {
+      "tab": 0,
+      "index": 0,
+      "id": "MiniGames_Level1_1"
+    },
+    {
+      "tab": 0,
+      "index": 1,
+      "id": "MiniGames_Level1_2"
+    },
+    {
+      "tab": 0,
+      "index": 2,
+      "id": "MiniGames_Level1_3"
+    },
+    {
+      "tab": 0,
+      "index": 3,
+      "id": "MiniGames_Level1_4"
+    },
+    {
+      "tab": 0,
+      "index": 4,
+      "id": "MiniGames_Level1_5"
+    },
+    {
+      "tab": 0,
+      "index": 5,
+      "id": "MiniGames_Level1_6"
+    },
+    {
+      "tab": 0,
+      "index": 6,
+      "id": "MiniGames_Level1_7"
+    },
+    {
+      "tab": 0,
+      "index": 7,
+      "id": "MiniGames_Level1_8"
+    },
+    {
+      "tab": 0,
+      "index": 8,
+      "id": "MiniGames_Level1_9"
+    },
+    {
+      "tab": 0,
+      "index": 9,
+      "id": "MiniGames_Level1_10"
+    },
+    {
+      "tab": 0,
+      "index": 10,
+      "id": "MiniGames_Level2_1"
+    },
+    {
+      "tab": 0,
+      "index": 11,
+      "id": "MiniGames_Level2_2"
+    },
+    {
+      "tab": 0,
+      "index": 12,
+      "id": "MiniGames_Level2_3"
+    },
+    {
+      "tab": 0,
+      "index": 13,
+      "id": "MiniGames_Level3_1"
+    },
+    {
+      "tab": 0,
+      "index": 14,
+      "id": "MiniGames_Level3_2"
+    },
+    {
+      "tab": 0,
+      "index": 15,
+      "id": "MiniGames_Level4_1"
+    },
+    {
+      "tab": 0,
+      "index": 16,
+      "id": "MiniGames_Level4_2"
+    },
+    {
+      "tab": 0,
+      "index": 17,
+      "id": "MiniGames_Level4_3"
+    },
+    {
+      "tab": 0,
+      "index": 18,
+      "id": "MiniGames_Level5_1"
+    },
+    {
+      "tab": 0,
+      "index": 19,
+      "id": "MiniGames_Level5_2"
+    },
+    {
+      "tab": 0,
+      "index": 20,
+      "id": "MiniGames_Level6_1"
+    },
+    {
+      "tab": 0,
+      "index": 21,
+      "id": "MiniGames_Level6_2"
+    },
+    {
+      "tab": 0,
+      "index": 22,
+      "id": "MiniGames_Level6_3"
+    },
+    {
+      "tab": 0,
+      "index": 23,
+      "id": "MiniGames_Level7_1"
+    },
+    {
+      "tab": 0,
+      "index": 24,
+      "id": "MiniGames_Level7_2"
+    },
+    {
+      "tab": 0,
+      "index": 25,
+      "id": "MiniGames_Level7_3"
+    },
+    {
+      "tab": 0,
+      "index": 26,
+      "id": "MiniGames_Level7_4"
+    },
+    {
+      "tab": 0,
+      "index": 27,
+      "id": "MiniGames_Level7_5"
+    },
+    {
+      "tab": 0,
+      "index": 28,
+      "id": "MiniGames_Level7_6"
+    },
+    {
+      "tab": 0,
+      "index": 29,
+      "id": "MiniGames_Level9_1"
+    },
+    {
+      "tab": 0,
+      "index": 30,
+      "id": "MiniGames_Level9_2"
+    },
+    {
+      "tab": 0,
+      "index": 31,
+      "id": "MiniGames_Level9_3"
+    },
+    {
+      "tab": 0,
+      "index": 32,
+      "id": "MiniGames_Level9_4"
+    },
+    {
+      "tab": 0,
+      "index": 33,
+      "id": "MiniGames_Level9_5"
+    },
+    {
+      "tab": 0,
+      "index": 34,
+      "id": "MiniGames_Level10_1"
+    },
+    {
+      "tab": 0,
+      "index": 35,
+      "id": "MiniGames_Level10_2"
+    },
+    {
+      "tab": 0,
+      "index": 36,
+      "id": "MiniGames_Level10_3"
+    },
+    {
+      "tab": 0,
+      "index": 37,
+      "id": "MiniGames_Level11_1"
+    },
+    {
+      "tab": 0,
+      "index": 38,
+      "id": "MiniGames_Level11_2"
+    },
+    {
+      "tab": 0,
+      "index": 39,
+      "id": "MiniGames_Level11_3"
+    },
+    {
+      "tab": 0,
+      "index": 40,
+      "id": "MiniGames_Level11_4"
+    },
+    {
+      "tab": 0,
+      "index": 41,
+      "id": "MiniGames_Level11_5"
+    },
+    {
+      "tab": 0,
+      "index": 42,
+      "id": "MiniGames_Level13_1"
+    },
+    {
+      "tab": 0,
+      "index": 43,
+      "id": "MiniGames_Level13_2"
+    },
+    {
+      "tab": 0,
+      "index": 44,
+      "id": "MiniGames_Level13_3"
+    },
+    {
+      "tab": 0,
+      "index": 45,
+      "id": "MiniGames_Level13_4"
+    },
+    {
+      "tab": 0,
+      "index": 46,
+      "id": "MiniGames_Level13_5"
+    },
+    {
+      "tab": 0,
+      "index": 47,
+      "id": "MiniGames_Level13_6"
+    },
+    {
+      "tab": 0,
+      "index": 48,
+      "id": "MiniGames_Level14_1"
+    },
+    {
+      "tab": 0,
+      "index": 49,
+      "id": "MiniGames_Level14_2"
+    },
+    {
+      "tab": 0,
+      "index": 50,
+      "id": "MiniGames_Level14_3"
+    },
+    {
+      "tab": 0,
+      "index": 51,
+      "id": "MiniGames_Level16_1"
+    },
+    {
+      "tab": 0,
+      "index": 52,
+      "id": "MiniGames_Level16_2"
+    },
+    {
+      "tab": 0,
+      "index": 53,
+      "id": "MiniGames_Level16_3"
+    },
+    {
+      "tab": 0,
+      "index": 54,
+      "id": "MiniGames_Level17_1"
+    },
+    {
+      "tab": 0,
+      "index": 55,
+      "id": "MiniGames_Level17_2"
+    },
+    {
+      "tab": 0,
+      "index": 56,
+      "id": "MiniGames_Level17_3"
+    },
+    {
+      "tab": 0,
+      "index": 57,
+      "id": "MiniGames_Level17_4"
+    },
+    {
+      "tab": 1,
+      "index": 0,
+      "id": "Vase_Orig1"
+    },
+    {
+      "tab": 1,
+      "index": 1,
+      "id": "Vase_Orig2"
+    },
+    {
+      "tab": 1,
+      "index": 2,
+      "id": "Vase_Orig3"
+    },
+    {
+      "tab": 1,
+      "index": 3,
+      "id": "Vase_Orig4"
+    },
+    {
+      "tab": 1,
+      "index": 4,
+      "id": "Vase_Orig5"
+    },
+    {
+      "tab": 1,
+      "index": 5,
+      "id": "Vase_Orig6"
+    },
+    {
+      "tab": 1,
+      "index": 6,
+      "id": "Vase_Orig7"
+    },
+    {
+      "tab": 1,
+      "index": 7,
+      "id": "Vase_Orig8"
+    },
+    {
+      "tab": 1,
+      "index": 8,
+      "id": "Vase_Orig9"
+    },
+    {
+      "tab": 1,
+      "index": 9,
+      "id": "Vase_Orig10"
+    },
+    {
+      "tab": 1,
+      "index": 10,
+      "id": "IZM_Level1"
+    },
+    {
+      "tab": 1,
+      "index": 11,
+      "id": "IZM_Level2"
+    },
+    {
+      "tab": 1,
+      "index": 12,
+      "id": "IZM_Level3"
+    },
+    {
+      "tab": 1,
+      "index": 13,
+      "id": "IZM_Level4"
+    },
+    {
+      "tab": 1,
+      "index": 14,
+      "id": "IZM_Level5"
+    },
+    {
+      "tab": 1,
+      "index": 15,
+      "id": "IZM_Level6"
+    },
+    {
+      "tab": 1,
+      "index": 16,
+      "id": "IZM_Level7"
+    },
+    {
+      "tab": 1,
+      "index": 17,
+      "id": "IZM_Level8"
+    },
+    {
+      "tab": 1,
+      "index": 18,
+      "id": "IZM_Level9"
+    },
+    {
+      "tab": 1,
+      "index": 19,
+      "id": "IZM_LevelEndless"
+    },
+    {
+      "tab": 2,
+      "index": 0,
+      "id": "Survival_000"
+    },
+    {
+      "tab": 2,
+      "index": 1,
+      "id": "Survival_001"
+    },
+    {
+      "tab": 2,
+      "index": 2,
+      "id": "Survival_002"
+    },
+    {
+      "tab": 2,
+      "index": 3,
+      "id": "Survival_003"
+    },
+    {
+      "tab": 2,
+      "index": 4,
+      "id": "Survival_004"
+    },
+    {
+      "tab": 2,
+      "index": 5,
+      "id": "Survival_005"
+    },
+    {
+      "tab": 2,
+      "index": 6,
+      "id": "Survival_006"
+    },
+    {
+      "tab": 2,
+      "index": 7,
+      "id": "Survival_007"
+    },
+    {
+      "tab": 2,
+      "index": 8,
+      "id": "Survival_008"
+    },
+    {
+      "tab": 2,
+      "index": 9,
+      "id": "Survival_009"
+    },
+    {
+      "tab": 2,
+      "index": 10,
+      "id": "Survival_010"
+    },
+    {
+      "tab": 2,
+      "index": 11,
+      "id": "Survival_011"
+    },
+    {
+      "tab": 2,
+      "index": 12,
+      "id": "Survival_012"
+    },
+    {
+      "tab": 2,
+      "index": 13,
+      "id": "Survival_013"
+    },
+    {
+      "tab": 2,
+      "index": 14,
+      "id": "Survival_014"
+    },
+    {
+      "tab": 2,
+      "index": 15,
+      "id": "Survival_015"
+    },
+    {
+      "tab": 2,
+      "index": 16,
+      "id": "Survival_016"
+    },
+    {
+      "tab": 2,
+      "index": 17,
+      "id": "Survival_017"
+    },
+    {
+      "tab": 2,
+      "index": 18,
+      "id": "Survival_018"
+    },
+    {
+      "tab": 2,
+      "index": 19,
+      "id": "Survival_019"
+    },
+    {
+      "tab": 2,
+      "index": 20,
+      "id": "Survival_020"
+    },
+    {
+      "tab": 2,
+      "index": 21,
+      "id": "Survival_021"
+    },
+    {
+      "tab": 2,
+      "index": 22,
+      "id": "Survival_022"
+    },
+    {
+      "tab": 2,
+      "index": 23,
+      "id": "Survival_023"
+    },
+    {
+      "tab": 2,
+      "index": 24,
+      "id": "Survival_024"
+    },
+    {
+      "tab": 2,
+      "index": 25,
+      "id": "Survival_025"
+    },
+    {
+      "tab": 2,
+      "index": 26,
+      "id": "Survival_026"
+    },
+    {
+      "tab": 2,
+      "index": 27,
+      "id": "Survival_027"
+    },
+    {
+      "tab": 2,
+      "index": 28,
+      "id": "Survival_028"
+    },
+    {
+      "tab": 2,
+      "index": 29,
+      "id": "Survival_029"
+    },
+    {
+      "tab": 2,
+      "index": 30,
+      "id": "Survival_030"
+    },
+    {
+      "tab": 2,
+      "index": 31,
+      "id": "Survival_031"
+    },
+    {
+      "tab": 2,
+      "index": 32,
+      "id": "Survival_032"
+    },
+    {
+      "tab": 2,
+      "index": 33,
+      "id": "Survival_033"
+    },
+    {
+      "tab": 2,
+      "index": 34,
+      "id": "Survival_034"
+    },
+    {
+      "tab": 2,
+      "index": 35,
+      "id": "Survival_035"
+    },
+    {
+      "tab": 2,
+      "index": 36,
+      "id": "Survival_036"
+    },
+    {
+      "tab": 2,
+      "index": 37,
+      "id": "Survival_037"
+    },
+    {
+      "tab": 2,
+      "index": 38,
+      "id": "Survival_038"
+    },
+    {
+      "tab": 2,
+      "index": 39,
+      "id": "Survival_039"
+    },
+    {
+      "tab": 2,
+      "index": 40,
+      "id": "Survival_040"
+    },
+    {
+      "tab": 2,
+      "index": 41,
+      "id": "Survival_041"
+    },
+    {
+      "tab": 2,
+      "index": 42,
+      "id": "Survival_042"
+    },
+    {
+      "tab": 2,
+      "index": 43,
+      "id": "Survival_043"
+    },
+    {
+      "tab": 2,
+      "index": 44,
+      "id": "Survival_044"
+    },
+    {
+      "tab": 2,
+      "index": 45,
+      "id": "Survival_045"
+    },
+    {
+      "tab": 2,
+      "index": 46,
+      "id": "Survival_046"
+    },
+    {
+      "tab": 2,
+      "index": 47,
+      "id": "Survival_047"
+    },
+    {
+      "tab": 2,
+      "index": 48,
+      "id": "Survival_048"
+    },
+    {
+      "tab": 2,
+      "index": 49,
+      "id": "Survival_049"
+    },
+    {
+      "tab": 2,
+      "index": 50,
+      "id": "Survival_050"
+    },
+    {
+      "tab": 2,
+      "index": 51,
+      "id": "Survival_051"
+    },
+    {
+      "tab": 2,
+      "index": 52,
+      "id": "Survival_052"
+    },
+    {
+      "tab": 2,
+      "index": 53,
+      "id": "Survival_053"
+    },
+    {
+      "tab": 2,
+      "index": 54,
+      "id": "Survival_054"
+    },
+    {
+      "tab": 2,
+      "index": 55,
+      "id": "Survival_055"
+    },
+    {
+      "tab": 2,
+      "index": 56,
+      "id": "Survival_056"
+    },
+    {
+      "tab": 2,
+      "index": 57,
+      "id": "Survival_057"
+    },
+    {
+      "tab": 2,
+      "index": 58,
+      "id": "Survival_058"
+    },
+    {
+      "tab": 2,
+      "index": 59,
+      "id": "Survival_059"
+    },
+    {
+      "tab": 3,
+      "index": 0,
+      "id": "Challenge_Level1_1"
+    },
+    {
+      "tab": 3,
+      "index": 1,
+      "id": "Challenge_Level1_2"
+    },
+    {
+      "tab": 3,
+      "index": 2,
+      "id": "Challenge_Level1_3"
+    },
+    {
+      "tab": 3,
+      "index": 3,
+      "id": "Challenge_Level2_1"
+    },
+    {
+      "tab": 3,
+      "index": 4,
+      "id": "Challenge_Level2_2"
+    },
+    {
+      "tab": 3,
+      "index": 5,
+      "id": "Challenge_Level2_3"
+    },
+    {
+      "tab": 3,
+      "index": 6,
+      "id": "Challenge_Level3_1"
+    },
+    {
+      "tab": 3,
+      "index": 7,
+      "id": "Challenge_Level3_1D"
+    },
+    {
+      "tab": 3,
+      "index": 8,
+      "id": "Challenge_Level3_2"
+    },
+    {
+      "tab": 3,
+      "index": 9,
+      "id": "Challenge_Level3_2D"
+    },
+    {
+      "tab": 3,
+      "index": 10,
+      "id": "Challenge_Level3_3"
+    },
+    {
+      "tab": 3,
+      "index": 11,
+      "id": "Challenge_Level3_3D"
+    },
+    {
+      "tab": 3,
+      "index": 12,
+      "id": "Challenge_Level4_1"
+    },
+    {
+      "tab": 3,
+      "index": 13,
+      "id": "Challenge_Level4_1D"
+    },
+    {
+      "tab": 3,
+      "index": 14,
+      "id": "Challenge_Level4_2"
+    },
+    {
+      "tab": 3,
+      "index": 15,
+      "id": "Challenge_Level4_2D"
+    },
+    {
+      "tab": 3,
+      "index": 16,
+      "id": "Challenge_Level4_3"
+    },
+    {
+      "tab": 3,
+      "index": 17,
+      "id": "Challenge_Level4_3D"
+    },
+    {
+      "tab": 3,
+      "index": 18,
+      "id": "Challenge_Level5_1"
+    },
+    {
+      "tab": 3,
+      "index": 19,
+      "id": "Challenge_Level5_2"
+    },
+    {
+      "tab": 3,
+      "index": 20,
+      "id": "Challenge_Level5_3"
+    },
+    {
+      "tab": 3,
+      "index": 21,
+      "id": "Challenge_Level6_1"
+    },
+    {
+      "tab": 3,
+      "index": 22,
+      "id": "Challenge_Level6_2"
+    },
+    {
+      "tab": 3,
+      "index": 23,
+      "id": "Challenge_Level6_3"
+    },
+    {
+      "tab": 3,
+      "index": 24,
+      "id": "Challenge_Level7_1"
+    },
+    {
+      "tab": 3,
+      "index": 25,
+      "id": "Challenge_Level7_2"
+    },
+    {
+      "tab": 3,
+      "index": 26,
+      "id": "Challenge_Level7_3"
+    },
+    {
+      "tab": 3,
+      "index": 27,
+      "id": "Challenge_Level8_1"
+    },
+    {
+      "tab": 3,
+      "index": 28,
+      "id": "Challenge_Level8_2"
+    },
+    {
+      "tab": 3,
+      "index": 29,
+      "id": "Challenge_Level8_3"
+    },
+    {
+      "tab": 3,
+      "index": 30,
+      "id": "Challenge_Level9_1"
+    },
+    {
+      "tab": 3,
+      "index": 31,
+      "id": "Challenge_Level9_2"
+    },
+    {
+      "tab": 3,
+      "index": 32,
+      "id": "Challenge_Level9_3"
+    },
+    {
+      "tab": 3,
+      "index": 33,
+      "id": "Challenge_Level10_1"
+    },
+    {
+      "tab": 3,
+      "index": 34,
+      "id": "Challenge_Level10_2"
+    },
+    {
+      "tab": 3,
+      "index": 35,
+      "id": "Challenge_Level10_3"
+    },
+    {
+      "tab": 3,
+      "index": 36,
+      "id": "Challenge_Level11_1"
+    },
+    {
+      "tab": 3,
+      "index": 37,
+      "id": "Challenge_Level11_2"
+    },
+    {
+      "tab": 3,
+      "index": 38,
+      "id": "Challenge_Level11_3"
+    },
+    {
+      "tab": 3,
+      "index": 45,
+      "id": "Challenge_Level14_1"
+    },
+    {
+      "tab": 3,
+      "index": 46,
+      "id": "Challenge_Level14_2"
+    },
+    {
+      "tab": 3,
+      "index": 47,
+      "id": "Challenge_Level14_3"
+    },
+    {
+      "tab": 3,
+      "index": 48,
+      "id": "Challenge_Level15_1"
+    },
+    {
+      "tab": 3,
+      "index": 49,
+      "id": "Challenge_Level15_2"
+    },
+    {
+      "tab": 3,
+      "index": 50,
+      "id": "Challenge_Level15_3"
+    },
+    {
+      "tab": 3,
+      "index": 51,
+      "id": "Challenge_Level16_1"
+    },
+    {
+      "tab": 3,
+      "index": 52,
+      "id": "Challenge_Level16_2"
+    },
+    {
+      "tab": 3,
+      "index": 53,
+      "id": "Challenge_Level16_3"
+    },
+    {
+      "tab": 3,
+      "index": 57,
+      "id": "Challenge_Level18_1"
+    },
+    {
+      "tab": 3,
+      "index": 58,
+      "id": "Challenge_Level18_2"
+    },
+    {
+      "tab": 3,
+      "index": 59,
+      "id": "Challenge_Level18_3"
+    },
+    {
+      "tab": 3,
+      "index": 60,
+      "id": "Challenge_Level_Diamond1_1"
+    },
+    {
+      "tab": 3,
+      "index": 61,
+      "id": "Challenge_Level_Diamond1_2"
+    },
+    {
+      "tab": 3,
+      "index": 62,
+      "id": "Challenge_Level_Diamond1_3"
+    },
+    {
+      "tab": 3,
+      "index": 63,
+      "id": "Challenge_Level_Diamond1_4"
+    },
+    {
+      "tab": 3,
+      "index": 64,
+      "id": "Challenge_Level_Diamond1_5"
+    },
+    {
+      "tab": 3,
+      "index": 65,
+      "id": "Challenge_Level_Diamond1_6"
+    },
+    {
+      "tab": 3,
+      "index": 66,
+      "id": "Challenge_Level_Diamond2_1"
+    },
+    {
+      "tab": 3,
+      "index": 67,
+      "id": "Challenge_Level_Diamond2_2"
+    },
+    {
+      "tab": 3,
+      "index": 68,
+      "id": "Challenge_Level_Diamond2_3"
+    },
+    {
+      "tab": 3,
+      "index": 69,
+      "id": "Challenge_Level_Diamond2_4"
+    },
+    {
+      "tab": 3,
+      "index": 70,
+      "id": "Challenge_Level_Diamond2_5"
+    },
+    {
+      "tab": 3,
+      "index": 71,
+      "id": "Challenge_Level_Diamond2_6"
+    },
+    {
+      "tab": 3,
+      "index": 72,
+      "id": "Challenge_Level_Diamond3_1"
+    },
+    {
+      "tab": 3,
+      "index": 73,
+      "id": "Challenge_Level_Diamond3_2"
+    },
+    {
+      "tab": 3,
+      "index": 74,
+      "id": "Challenge_Level_Diamond3_3"
+    },
+    {
+      "tab": 3,
+      "index": 75,
+      "id": "Challenge_Level_Diamond3_4"
+    },
+    {
+      "tab": 3,
+      "index": 76,
+      "id": "Challenge_Level_Diamond3_5"
+    },
+    {
+      "tab": 3,
+      "index": 77,
+      "id": "Challenge_Level_Diamond3_6"
+    },
+    {
+      "tab": 3,
+      "index": 96,
+      "id": "Challenge_Level_Diamond7_1"
+    },
+    {
+      "tab": 3,
+      "index": 97,
+      "id": "Challenge_Level_Diamond7_2"
+    },
+    {
+      "tab": 3,
+      "index": 98,
+      "id": "Challenge_Level_Diamond7_3"
+    },
+    {
+      "tab": 3,
+      "index": 99,
+      "id": "Challenge_Level_Diamond7_4"
+    },
+    {
+      "tab": 3,
+      "index": 100,
+      "id": "Challenge_Level_Diamond7_5"
+    },
+    {
+      "tab": 3,
+      "index": 101,
+      "id": "Challenge_Level_Diamond7_6"
+    },
+    {
+      "tab": 3,
+      "index": 102,
+      "id": "Challenge_Level_Diamond8_1"
+    },
+    {
+      "tab": 3,
+      "index": 103,
+      "id": "Challenge_Level_Diamond8_2"
+    },
+    {
+      "tab": 3,
+      "index": 104,
+      "id": "Challenge_Level_Diamond8_3"
+    },
+    {
+      "tab": 3,
+      "index": 105,
+      "id": "Challenge_Level_Diamond8_4"
+    },
+    {
+      "tab": 3,
+      "index": 106,
+      "id": "Challenge_Level_Diamond8_5"
+    },
+    {
+      "tab": 3,
+      "index": 107,
+      "id": "Challenge_Level_Diamond8_6"
+    },
+    {
+      "tab": 3,
+      "index": 108,
+      "id": "Challenge_Level_Diamond9_1"
+    },
+    {
+      "tab": 3,
+      "index": 109,
+      "id": "Challenge_Level_Diamond9_2"
+    },
+    {
+      "tab": 3,
+      "index": 110,
+      "id": "Challenge_Level_Diamond9_3"
+    },
+    {
+      "tab": 3,
+      "index": 111,
+      "id": "Challenge_Level_Diamond9_4"
+    },
+    {
+      "tab": 3,
+      "index": 112,
+      "id": "Challenge_Level_Diamond9_5"
+    },
+    {
+      "tab": 3,
+      "index": 113,
+      "id": "Challenge_Level_Diamond9_6"
+    },
+    {
+      "tab": 3,
+      "index": 126,
+      "id": "Challenge_Level_Diamond12_1"
+    },
+    {
+      "tab": 3,
+      "index": 127,
+      "id": "Challenge_Level_Diamond12_2"
+    },
+    {
+      "tab": 3,
+      "index": 128,
+      "id": "Challenge_Level_Diamond12_3"
+    },
+    {
+      "tab": 3,
+      "index": 129,
+      "id": "Challenge_Level_Diamond12_4"
+    },
+    {
+      "tab": 3,
+      "index": 130,
+      "id": "Challenge_Level_Diamond12_5"
+    },
+    {
+      "tab": 3,
+      "index": 131,
+      "id": "Challenge_Level_Diamond12_6"
+    }
+  ],
+  "excluded_modes": [
+    {
+      "tab": 3,
+      "index": 39,
+      "id": "Challenge_Level12_1"
+    },
+    {
+      "tab": 3,
+      "index": 40,
+      "id": "Challenge_Level12_2"
+    },
+    {
+      "tab": 3,
+      "index": 41,
+      "id": "Challenge_Level12_3"
+    },
+    {
+      "tab": 3,
+      "index": 42,
+      "id": "Challenge_Level13_1"
+    },
+    {
+      "tab": 3,
+      "index": 43,
+      "id": "Challenge_Level13_2"
+    },
+    {
+      "tab": 3,
+      "index": 44,
+      "id": "Challenge_Level13_3"
+    },
+    {
+      "tab": 3,
+      "index": 54,
+      "id": "Challenge_Level17_1"
+    },
+    {
+      "tab": 3,
+      "index": 55,
+      "id": "Challenge_Level17_2"
+    },
+    {
+      "tab": 3,
+      "index": 56,
+      "id": "Challenge_Level17_3"
+    },
+    {
+      "tab": 3,
+      "index": 78,
+      "id": "Challenge_Level_Diamond4_1"
+    },
+    {
+      "tab": 3,
+      "index": 79,
+      "id": "Challenge_Level_Diamond4_2"
+    },
+    {
+      "tab": 3,
+      "index": 80,
+      "id": "Challenge_Level_Diamond4_3"
+    },
+    {
+      "tab": 3,
+      "index": 81,
+      "id": "Challenge_Level_Diamond4_4"
+    },
+    {
+      "tab": 3,
+      "index": 82,
+      "id": "Challenge_Level_Diamond4_5"
+    },
+    {
+      "tab": 3,
+      "index": 83,
+      "id": "Challenge_Level_Diamond4_6"
+    },
+    {
+      "tab": 3,
+      "index": 84,
+      "id": "Challenge_Level_Diamond5_1"
+    },
+    {
+      "tab": 3,
+      "index": 85,
+      "id": "Challenge_Level_Diamond5_2"
+    },
+    {
+      "tab": 3,
+      "index": 86,
+      "id": "Challenge_Level_Diamond5_3"
+    },
+    {
+      "tab": 3,
+      "index": 87,
+      "id": "Challenge_Level_Diamond5_4"
+    },
+    {
+      "tab": 3,
+      "index": 88,
+      "id": "Challenge_Level_Diamond5_5"
+    },
+    {
+      "tab": 3,
+      "index": 89,
+      "id": "Challenge_Level_Diamond5_6"
+    },
+    {
+      "tab": 3,
+      "index": 90,
+      "id": "Challenge_Level_Diamond6_1"
+    },
+    {
+      "tab": 3,
+      "index": 91,
+      "id": "Challenge_Level_Diamond6_2"
+    },
+    {
+      "tab": 3,
+      "index": 92,
+      "id": "Challenge_Level_Diamond6_3"
+    },
+    {
+      "tab": 3,
+      "index": 93,
+      "id": "Challenge_Level_Diamond6_4"
+    },
+    {
+      "tab": 3,
+      "index": 94,
+      "id": "Challenge_Level_Diamond6_5"
+    },
+    {
+      "tab": 3,
+      "index": 95,
+      "id": "Challenge_Level_Diamond6_6"
+    },
+    {
+      "tab": 3,
+      "index": 114,
+      "id": "Challenge_Level_Diamond10_1"
+    },
+    {
+      "tab": 3,
+      "index": 115,
+      "id": "Challenge_Level_Diamond10_2"
+    },
+    {
+      "tab": 3,
+      "index": 116,
+      "id": "Challenge_Level_Diamond10_3"
+    },
+    {
+      "tab": 3,
+      "index": 117,
+      "id": "Challenge_Level_Diamond10_4"
+    },
+    {
+      "tab": 3,
+      "index": 118,
+      "id": "Challenge_Level_Diamond10_5"
+    },
+    {
+      "tab": 3,
+      "index": 119,
+      "id": "Challenge_Level_Diamond10_6"
+    },
+    {
+      "tab": 3,
+      "index": 120,
+      "id": "Challenge_Level_Diamond11_1"
+    },
+    {
+      "tab": 3,
+      "index": 121,
+      "id": "Challenge_Level_Diamond11_2"
+    },
+    {
+      "tab": 3,
+      "index": 122,
+      "id": "Challenge_Level_Diamond11_3"
+    },
+    {
+      "tab": 3,
+      "index": 123,
+      "id": "Challenge_Level_Diamond11_4"
+    },
+    {
+      "tab": 3,
+      "index": 124,
+      "id": "Challenge_Level_Diamond11_5"
+    },
+    {
+      "tab": 3,
+      "index": 125,
+      "id": "Challenge_Level_Diamond11_6"
+    },
+    {
+      "tab": 3,
+      "index": 132,
+      "id": "Challenge_Level_Diamond13_1"
+    },
+    {
+      "tab": 3,
+      "index": 133,
+      "id": "Challenge_Level_Diamond13_2"
+    },
+    {
+      "tab": 3,
+      "index": 134,
+      "id": "Challenge_Level_Diamond13_3"
+    },
+    {
+      "tab": 3,
+      "index": 135,
+      "id": "Challenge_Level_Diamond13_4"
+    },
+    {
+      "tab": 3,
+      "index": 136,
+      "id": "Challenge_Level_Diamond13_5"
+    },
+    {
+      "tab": 3,
+      "index": 137,
+      "id": "Challenge_Level_Diamond13_6"
+    },
+    {
+      "tab": 3,
+      "index": 138,
+      "id": "Challenge_Level_Diamond14_1"
+    },
+    {
+      "tab": 3,
+      "index": 139,
+      "id": "Challenge_Level_Diamond14_2"
+    },
+    {
+      "tab": 3,
+      "index": 140,
+      "id": "Challenge_Level_Diamond14_3"
+    },
+    {
+      "tab": 3,
+      "index": 141,
+      "id": "Challenge_Level_Diamond14_4"
+    },
+    {
+      "tab": 3,
+      "index": 142,
+      "id": "Challenge_Level_Diamond14_5"
+    },
+    {
+      "tab": 3,
+      "index": 143,
+      "id": "Challenge_Level_Diamond14_6"
+    },
+    {
+      "tab": 3,
+      "index": 144,
+      "id": "HybridPark_Level1_1"
+    },
+    {
+      "tab": 3,
+      "index": 145,
+      "id": "HybridPark_Level1_2"
+    },
+    {
+      "tab": 3,
+      "index": 146,
+      "id": "HybridPark_Level1_3"
+    }
+  ],
+  "plants": [
+    {
+      "id": "PlantBYWZ",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "备用物资"
+    },
+    {
+      "id": "PlantButterGloomShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "黄油忧郁菇"
+    },
+    {
+      "id": "PlantCactusBlover",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "仙人三叶草"
+    },
+    {
+      "id": "PlantCardless",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "全息卡牌投影"
+    },
+    {
+      "id": "PlantCatFlower",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "小猫向日葵"
+    },
+    {
+      "id": "PlantCatPot",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "猫砂盆"
+    },
+    {
+      "id": "PlantCatPumpkin",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "猫窝"
+    },
+    {
+      "id": "PlantCherryPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆炸弹"
+    },
+    {
+      "id": "PlantCoffeeleaf",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "咖啡伞"
+    },
+    {
+      "id": "PlantCornpultM",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "磁力玉米投手"
+    },
+    {
+      "id": "PlantCorntrop",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米地刺"
+    },
+    {
+      "id": "PlantDoomCobCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "毁灭加农炮"
+    },
+    {
+      "id": "PlantDoomShroomF",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "烈焰毁灭菇"
+    },
+    {
+      "id": "PlantDoomTanglekelp",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "毁灭海草"
+    },
+    {
+      "id": "PlantFeverStar",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "狂热星"
+    },
+    {
+      "id": "PlantFireSnowPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰火裂荚射手"
+    },
+    {
+      "id": "PlantFireTallnut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰炬高坚果"
+    },
+    {
+      "id": "PlantFirenut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火炬坚果"
+    },
+    {
+      "id": "PlantFumeShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大喷菇"
+    },
+    {
+      "id": "PlantFumeShroomC",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "樱桃大喷菇"
+    },
+    {
+      "id": "PlantGargantuarShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "红眼菇"
+    },
+    {
+      "id": "PlantGarlicChomper",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大蒜大嘴花"
+    },
+    {
+      "id": "PlantGarlicJalapeno",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "大蒜辣椒"
+    },
+    {
+      "id": "PlantGatlingCat",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "机枪香蒲"
+    },
+    {
+      "id": "PlantGloomShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "忧郁菇"
+    },
+    {
+      "id": "PlantSplitPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "裂荚射手"
+    },
+    {
+      "id": "PlantGloomSquash",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "窝瓜忧郁菇"
+    },
+    {
+      "id": "PlantGloompult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "忧郁菇投手"
+    },
+    {
+      "id": "PlantGoldMelonpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "黄金西瓜投手"
+    },
+    {
+      "id": "PlantGraveMine",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "墓碑埋雷者"
+    },
+    {
+      "id": "PlantGravebusterG",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "宝藏吞噬者"
+    },
+    {
+      "id": "PlantHamburger",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "汉堡射手"
+    },
+    {
+      "id": "PlantHotDog",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "热狗射手"
+    },
+    {
+      "id": "PlantHypnoDoomShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魅惑毁灭菇"
+    },
+    {
+      "id": "PlantHypnoGarlic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魅惑大蒜"
+    },
+    {
+      "id": "PlantHypnoShroomShooter",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "Cupid魅惑菇射手"
+    },
+    {
+      "id": "PlantIceCactus",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰仙人掌"
+    },
+    {
+      "id": "PlantIceCobCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰加农炮"
+    },
+    {
+      "id": "PlantIceKing",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰菇王"
+    },
+    {
+      "id": "PlantIceSeaShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "海冰菇"
+    },
+    {
+      "id": "PlantIceSpearPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰锥射手"
+    },
+    {
+      "id": "PlantIceSquash",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰菇窝瓜"
+    },
+    {
+      "id": "PlantIceSunMine",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒光土豆雷"
+    },
+    {
+      "id": "PlantIceSunShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒光菇"
+    },
+    {
+      "id": "PlantIceTallnut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "高冰果"
+    },
+    {
+      "id": "PlantIcenut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰冻坚果"
+    },
+    {
+      "id": "PlantImitaterW",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果模仿者"
+    },
+    {
+      "id": "PlantJalaCherryBomb",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "樱桃辣椒"
+    },
+    {
+      "id": "PlantJalaGhost",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔鬼辣椒"
+    },
+    {
+      "id": "PlantJalaJoker",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "黄油Joker"
+    },
+    {
+      "id": "PlantJalaNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火爆坚果"
+    },
+    {
+      "id": "PlantJalaSunShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "辣椒阳光菇"
+    },
+    {
+      "id": "PlantJalapult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "川菜投手"
+    },
+    {
+      "id": "PlantKabbageTail",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米卷香蒲"
+    },
+    {
+      "id": "PlantMagicStoneNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔法石坚果"
+    },
+    {
+      "id": "PlantMagnetMine",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "磁力土豆雷"
+    },
+    {
+      "id": "PlantMagnetShroomIce",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰磁力菇"
+    },
+    {
+      "id": "PlantMagnetnut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "磁力坚果"
+    },
+    {
+      "id": "PlantMariGoldMagnet",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "金盏吸金磁"
+    },
+    {
+      "id": "PlantMelonnut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "西瓜坚果"
+    },
+    {
+      "id": "PlantMelonpultSpike",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "地刺西瓜投手"
+    },
+    {
+      "id": "PlantMoonGodBean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "月神咖啡豆"
+    },
+    {
+      "id": "PlantNutFlower",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果向日葵"
+    },
+    {
+      "id": "PlantNutleaf",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果保护伞"
+    },
+    {
+      "id": "PlantNutpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果投手"
+    },
+    {
+      "id": "PlantPeaCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆大炮"
+    },
+    {
+      "id": "PlantPeaCat",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆香蒲"
+    },
+    {
+      "id": "PlantPeaLilyPad",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆睡莲"
+    },
+    {
+      "id": "PlantPeaPot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆花盆"
+    },
+    {
+      "id": "PlantPeaWell",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆许愿池"
+    },
+    {
+      "id": "PlantPinata",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "消消乐糖果"
+    },
+    {
+      "id": "PlantPlanternSix",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "6号路灯花"
+    },
+    {
+      "id": "PlantPotGarlic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大蒜花盆"
+    },
+    {
+      "id": "PlantPotSpike",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "地刺花盆"
+    },
+    {
+      "id": "PlantPowShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "辣椒大炮菇"
+    },
+    {
+      "id": "PlantPuffPot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "小盆菇"
+    },
+    {
+      "id": "PlantPumpkinCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "南瓜加农炮"
+    },
+    {
+      "id": "PlantPumpkinFire",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火焰南瓜壳"
+    },
+    {
+      "id": "PlantPumpkinFireIce",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰焰南瓜壳"
+    },
+    {
+      "id": "PlantPumpkinSun",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光南瓜掌"
+    },
+    {
+      "id": "PlantReCactus",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "双发仙人掌"
+    },
+    {
+      "id": "PlantRelife",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "生命重塑者"
+    },
+    {
+      "id": "PlantScaredySunShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光胆小菇"
+    },
+    {
+      "id": "PlantSeaNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "海坚果"
+    },
+    {
+      "id": "PlantSeaStar",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "海洋星"
+    },
+    {
+      "id": "PlantSnowBlover",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰三叶草"
+    },
+    {
+      "id": "PlantSnowCornpult",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "寒冰投射手"
+    },
+    {
+      "id": "PlantSnowPeaCat",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "寒冰香蒲"
+    },
+    {
+      "id": "PlantSnowShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "雪花寒冰菇"
+    },
+    {
+      "id": "PlantSpikeShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "雷果子"
+    },
+    {
+      "id": "PlantSpringFumeShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "QQ弹弹大喷菇"
+    },
+    {
+      "id": "PlantSquashKing",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "窝瓜王"
+    },
+    {
+      "id": "PlantSquidGloomShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "章鱼忧郁菇"
+    },
+    {
+      "id": "PlantStarleaf",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "杨桃保护伞"
+    },
+    {
+      "id": "PlantStressShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "增压大喷菇"
+    },
+    {
+      "id": "PlantSunBean",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光豆"
+    },
+    {
+      "id": "PlantSunBomb",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光炸弹"
+    },
+    {
+      "id": "PlantSunCactus",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "骄阳仙人掌"
+    },
+    {
+      "id": "PlantSunMine",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光土豆雷"
+    },
+    {
+      "id": "PlantSunPad",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "骄阳睡莲"
+    },
+    {
+      "id": "PlantSunPeashooter",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "骄阳豌豆射手"
+    },
+    {
+      "id": "PlantSunPot",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "阳光花盆"
+    },
+    {
+      "id": "PlantSunShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光向日葵"
+    },
+    {
+      "id": "PlantSunflowerPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆向日葵"
+    },
+    {
+      "id": "PlantSunpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光菇投手"
+    },
+    {
+      "id": "PlantTabooBean",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "禁忌咖啡豆"
+    },
+    {
+      "id": "PlantTabooDoomShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "禁忌毁灭菇"
+    },
+    {
+      "id": "PlantThreePeaterG",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大蒜三线射手"
+    },
+    {
+      "id": "PlantTwinKabbage",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "双重玉米卷香蒲"
+    },
+    {
+      "id": "PlantTwinSunShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "双子阳光向日葵"
+    },
+    {
+      "id": "PlantUmbrellaTorch",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火炬保护伞"
+    },
+    {
+      "id": "PlantVIPNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "至尊VIP坚果"
+    },
+    {
+      "id": "PlantWallnutSquash",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "窝瓜坚果"
+    },
+    {
+      "id": "PlantWallnutZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸坚果"
+    },
+    {
+      "id": "PlantWildPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "狂野机枪射手"
+    },
+    {
+      "id": "PlantWinterMelonCat",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰瓜香蒲"
+    },
+    {
+      "id": "PlantWinterMelonShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰瓜大喷菇"
+    },
+    {
+      "id": "PlantWinterMelonX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "极寒冰瓜投手"
+    },
+    {
+      "id": "PlantPeaShooterSingle",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "豌豆射手"
+    },
+    {
+      "id": "PlantSnowwood",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰炬树桩"
+    },
+    {
+      "id": "PlantBlover",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "三叶草"
+    },
+    {
+      "id": "PlantCabbageCobX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米卷重炮手"
+    },
+    {
+      "id": "PlantCabbagepult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "卷心菜投手"
+    },
+    {
+      "id": "PlantCactus",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "仙人掌"
+    },
+    {
+      "id": "PlantCaltrop",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "Caltrop"
+    },
+    {
+      "id": "PlantCatTail",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "猫尾草"
+    },
+    {
+      "id": "PlantCherryBomb",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "樱桃炸弹"
+    },
+    {
+      "id": "PlantChomper",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大嘴花"
+    },
+    {
+      "id": "PlantCobCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米加农炮"
+    },
+    {
+      "id": "PlantCoffeebean",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "咖啡豆"
+    },
+    {
+      "id": "PlantCornRotater",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米旋转机"
+    },
+    {
+      "id": "PlantCornpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米投手"
+    },
+    {
+      "id": "PlantDoomShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "毁灭菇"
+    },
+    {
+      "id": "PlantDoomShroomGar",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "红眼毁灭菇"
+    },
+    {
+      "id": "PlantFireSnowPeaG",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰火裂荚机枪射手"
+    },
+    {
+      "id": "PlantGarlic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大蒜"
+    },
+    {
+      "id": "PlantGatlingPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "机枪射手"
+    },
+    {
+      "id": "PlantGatlingPeaZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "GatlingPeaZ"
+    },
+    {
+      "id": "PlantGatlingPot",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "机枪花盆"
+    },
+    {
+      "id": "PlantGoldMagnet",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "吸金磁"
+    },
+    {
+      "id": "PlantGravebuster",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "墓碑吞噬者"
+    },
+    {
+      "id": "PlantHypnoPatch",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魅惑菇丛"
+    },
+    {
+      "id": "PlantHypnoShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魅惑菇"
+    },
+    {
+      "id": "PlantHypnoShroomIce",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰炬魅惑菇"
+    },
+    {
+      "id": "PlantIceShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰菇"
+    },
+    {
+      "id": "PlantJalapeno",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火爆辣椒"
+    },
+    {
+      "id": "PlantLilyPad",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "睡莲"
+    },
+    {
+      "id": "PlantLmitater",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "Lmitater"
+    },
+    {
+      "id": "PlantMagnetsShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "MagnetsShroom"
+    },
+    {
+      "id": "PlantMarigold",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "金盏花"
+    },
+    {
+      "id": "PlantMelonpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "西瓜投手"
+    },
+    {
+      "id": "PlantPeaShooter",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "双发射手"
+    },
+    {
+      "id": "PlantPlantern",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "路灯花"
+    },
+    {
+      "id": "PlantPopcornpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "爆米花投手"
+    },
+    {
+      "id": "PlantPot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "花盆"
+    },
+    {
+      "id": "PlantPotatoMine",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "土豆雷"
+    },
+    {
+      "id": "PlantPuffShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "小喷菇"
+    },
+    {
+      "id": "PlantPumpkin",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "南瓜壳"
+    },
+    {
+      "id": "PlantPumpkinFort",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "南瓜堡垒"
+    },
+    {
+      "id": "PlantScaredyShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "胆小菇"
+    },
+    {
+      "id": "PlantSeaShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "海蘑菇"
+    },
+    {
+      "id": "PlantSnowPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰射手"
+    },
+    {
+      "id": "PlantSpikeRock",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "地刺王"
+    },
+    {
+      "id": "PlantSpringFumeShroomIceCold",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "冰冰凉凉大喷菇"
+    },
+    {
+      "id": "PlantSquash",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "窝瓜"
+    },
+    {
+      "id": "PlantStarfruit",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "杨桃"
+    },
+    {
+      "id": "PlantSunFlower",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "向日葵"
+    },
+    {
+      "id": "PlantSunShroomO",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "SunShroomO"
+    },
+    {
+      "id": "PlantTallnut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "高坚果"
+    },
+    {
+      "id": "PlantTallnutPS",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "原始钢刺果"
+    },
+    {
+      "id": "PlantTanglekelp",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "缠绕海草"
+    },
+    {
+      "id": "PlantThreeCactus",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "三叶仙人掌"
+    },
+    {
+      "id": "PlantThreePeater",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "三线射手"
+    },
+    {
+      "id": "PlantTorchwood",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火炬树桩"
+    },
+    {
+      "id": "PlantTwinSunflower",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "双子向日葵"
+    },
+    {
+      "id": "PlantUmbrellaleaf",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "Umbrellaleaf"
+    },
+    {
+      "id": "PlantWallnut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果墙"
+    },
+    {
+      "id": "PlantWallnutBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutBowling"
+    },
+    {
+      "id": "PlantWinterMelon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "WinterMelon"
+    },
+    {
+      "id": "PlantApple",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "苹果闹钟"
+    },
+    {
+      "id": "PlantAppleGreen",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "逆时闹钟"
+    },
+    {
+      "id": "PlantBowlingEasterEgg",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "BowlingEasterEgg"
+    },
+    {
+      "id": "PlantBowlingWallnutShooterBoom",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "BowlingWallnutShooterBoom"
+    },
+    {
+      "id": "PlantBowlingWallnutShooterNormal",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "BowlingWallnutShooterNormal"
+    },
+    {
+      "id": "PlantBungiSquash",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "蹦极窝瓜"
+    },
+    {
+      "id": "PlantCabbageCob",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "玉米卷迫击炮"
+    },
+    {
+      "id": "PlantCabbagepultInside",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "内卷投手"
+    },
+    {
+      "id": "PlantCactusQX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "全息仙人掌"
+    },
+    {
+      "id": "PlantCaltropMelon",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "CaltropMelon"
+    },
+    {
+      "id": "PlantCaltropSnow",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰地刺"
+    },
+    {
+      "id": "PlantCaltropZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸地刺"
+    },
+    {
+      "id": "PlantCatGatlingPea",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "猫猫星机枪"
+    },
+    {
+      "id": "PlantCatTailTP",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "传送猫尾草"
+    },
+    {
+      "id": "PlantCatTailZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸猫尾草"
+    },
+    {
+      "id": "PlantCattailMagic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔法猫尾草"
+    },
+    {
+      "id": "PlantCherryBean",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "樱桃豆"
+    },
+    {
+      "id": "PlantCherryMine",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "樱桃土豆雷"
+    },
+    {
+      "id": "PlantChomperBlow",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "三叶大嘴花"
+    },
+    {
+      "id": "PlantChomperMagic",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魔法大嘴花"
+    },
+    {
+      "id": "PlantChomperPot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大嘴花盆"
+    },
+    {
+      "id": "PlantChomperZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸大嘴花"
+    },
+    {
+      "id": "PlantCoffeeBlover",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "咖啡三叶草"
+    },
+    {
+      "id": "PlantCoffeeSheild",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "护盾咖啡豆"
+    },
+    {
+      "id": "PlantCoffeebeanSale",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "促销豆"
+    },
+    {
+      "id": "PlantCornpultGene",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "基因玉米投手"
+    },
+    {
+      "id": "PlantCubeBox",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魔方盒子"
+    },
+    {
+      "id": "PlantDayVase",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "日月罐子"
+    },
+    {
+      "id": "PlantDiamondseed",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "钻石种子"
+    },
+    {
+      "id": "PlantDiceBomb",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "科技骰子炸弹"
+    },
+    {
+      "id": "PlantDisguiserBlover",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "伪装的三叶草"
+    },
+    {
+      "id": "PlantDisguiserCherry",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "伪装的樱桃炸弹"
+    },
+    {
+      "id": "PlantDisguiserGatling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "伪装的机枪射手"
+    },
+    {
+      "id": "PlantDisguiserSunFlower",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "伪装的向日葵"
+    },
+    {
+      "id": "PlantEMPCherry",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "脉冲小樱桃"
+    },
+    {
+      "id": "PlantEMPlantern",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "电磁路灯花"
+    },
+    {
+      "id": "PlantEnergyBean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "蓄能咖啡豆"
+    },
+    {
+      "id": "PlantFeverBlover",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "狂热三叶草"
+    },
+    {
+      "id": "PlantFirenutBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "FirenutBowling"
+    },
+    {
+      "id": "PlantFirework",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "潜艇烟花"
+    },
+    {
+      "id": "PlantFumeSeaShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大海菇"
+    },
+    {
+      "id": "PlantFumeShroomMagic",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魔法大喷菇"
+    },
+    {
+      "id": "PlantGWC",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "狗尾草"
+    },
+    {
+      "id": "PlantGarCobCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸加农炮"
+    },
+    {
+      "id": "PlantGardenSet",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "花园套装"
+    },
+    {
+      "id": "PlantGarlicBird",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "蒜鸟"
+    },
+    {
+      "id": "PlantGarlicBomb",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "大蒜炸弹"
+    },
+    {
+      "id": "PlantGarlicTallnut",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "大蒜高坚果"
+    },
+    {
+      "id": "PlantGarlicWood",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "大蒜火炬树桩"
+    },
+    {
+      "id": "PlantGatlingCabbage",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "机枪卷心菜投手"
+    },
+    {
+      "id": "PlantGhostbuster",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "幽灵吞噬者"
+    },
+    {
+      "id": "PlantGiftMachine",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "礼盒机"
+    },
+    {
+      "id": "PlantGoldCat",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "招财猫"
+    },
+    {
+      "id": "PlantGoldHammer",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "黄金锤子"
+    },
+    {
+      "id": "PlantGoldPea",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "吸金磁射手"
+    },
+    {
+      "id": "PlantGravebomber",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "墓碑爆破者"
+    },
+    {
+      "id": "PlantGuardNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果护卫"
+    },
+    {
+      "id": "PlantHWC",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "狐尾草"
+    },
+    {
+      "id": "PlantHammerLight",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "荧光木槌"
+    },
+    {
+      "id": "PlantHurtTallnut",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "受伤的高坚果"
+    },
+    {
+      "id": "PlantHypnoBean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魅惑咖啡豆"
+    },
+    {
+      "id": "PlantHypnoBlover",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魅惑三叶草"
+    },
+    {
+      "id": "PlantHypnoPot",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魅惑花盆"
+    },
+    {
+      "id": "PlantHypnoSeed",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "HypnoSeed"
+    },
+    {
+      "id": "PlantHypnoShroomGhost",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "鬼影魅惑菇"
+    },
+    {
+      "id": "PlantHypnoShroomLight",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "荧光魅惑菇"
+    },
+    {
+      "id": "PlantHypnoShroomSun",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "阳光魅惑菇"
+    },
+    {
+      "id": "PlantIceBomb",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "寒冰炸弹"
+    },
+    {
+      "id": "PlantIceKelp",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "寒冰海草"
+    },
+    {
+      "id": "PlantIceShroomGene",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "基因寒冰菇"
+    },
+    {
+      "id": "PlantIceStinky",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "水晶蜗牛"
+    },
+    {
+      "id": "PlantIcenutBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "IcenutBowling"
+    },
+    {
+      "id": "PlantInsaniKelp",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "怪怪水草"
+    },
+    {
+      "id": "PlantJalaNutBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "JalaNutBowling"
+    },
+    {
+      "id": "PlantJalaPurify",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "净化辣椒"
+    },
+    {
+      "id": "PlantJalaTorch",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火炬辣椒"
+    },
+    {
+      "id": "PlantJalaVase",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "泡椒罐子"
+    },
+    {
+      "id": "PlantJalapenopepe",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "泡椒炸弹"
+    },
+    {
+      "id": "PlantJewelBomb",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "宝石炸弹"
+    },
+    {
+      "id": "PlantKelpMine",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "缠绕水雷"
+    },
+    {
+      "id": "PlantLampShroom",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "灵感菇"
+    },
+    {
+      "id": "PlantLightBean",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "荧光豆"
+    },
+    {
+      "id": "PlantLilyLeaf",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "荷叶伞"
+    },
+    {
+      "id": "PlantLilyPadMagic",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魔法睡莲"
+    },
+    {
+      "id": "PlantLilyPot",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "花盆睡莲"
+    },
+    {
+      "id": "PlantLuckyBlover",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "幸运四叶草"
+    },
+    {
+      "id": "PlantMagicBean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "魔术咖啡豆"
+    },
+    {
+      "id": "PlantMagicRoot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔法树根"
+    },
+    {
+      "id": "PlantMagnetBomb",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "磁力樱桃炸弹"
+    },
+    {
+      "id": "PlantMagnetPumpkin",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "磁力南瓜壳"
+    },
+    {
+      "id": "PlantMagnetShroomDM",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "毁灭磁力菇"
+    },
+    {
+      "id": "PlantMagnetnutBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "MagnetnutBowling"
+    },
+    {
+      "id": "PlantMagnetshroomS",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "杨桃磁力菇"
+    },
+    {
+      "id": "PlantMarigoldG",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "财神金盏花"
+    },
+    {
+      "id": "PlantMedicPlantern",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "治愈路灯花"
+    },
+    {
+      "id": "PlantMedicPot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "治愈花盆"
+    },
+    {
+      "id": "PlantMelonnutBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "MelonnutBowling"
+    },
+    {
+      "id": "PlantMiniPinata",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "迷你软糖"
+    },
+    {
+      "id": "PlantMininut",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "Mininut"
+    },
+    {
+      "id": "PlantMoneyNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坚果存钱罐"
+    },
+    {
+      "id": "PlantNutSeed",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "瓜子"
+    },
+    {
+      "id": "PlantPanGoldBean",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "淘金豆"
+    },
+    {
+      "id": "PlantPeaShooterMagic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔法豌豆射手"
+    },
+    {
+      "id": "PlantPeaVase",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "罐子豌豆射手"
+    },
+    {
+      "id": "PlantPeashooterZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸豌豆射手"
+    },
+    {
+      "id": "PlantPiratePeater",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "海盗三线射手"
+    },
+    {
+      "id": "PlantPlanternTanglekelp",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "缠绕灯草"
+    },
+    {
+      "id": "PlantPlanternTime",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "时光路灯花"
+    },
+    {
+      "id": "PlantPorTallnut",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "传送门高坚果"
+    },
+    {
+      "id": "PlantPotQX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "全息投影花盆"
+    },
+    {
+      "id": "PlantPotSale",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "促销花盆"
+    },
+    {
+      "id": "PlantPotVampire",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "吸血花盆"
+    },
+    {
+      "id": "PlantPotatoCobCannon",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "土豆加农炮"
+    },
+    {
+      "id": "PlantPotatoMineQX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "全息土豆雷"
+    },
+    {
+      "id": "PlantPotatoMineR",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "火爆地雷"
+    },
+    {
+      "id": "PlantPotatoSquash",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "土豆窝瓜雷"
+    },
+    {
+      "id": "PlantPotatoStar",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "土杨桃"
+    },
+    {
+      "id": "PlantPresentBox",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "抽奖盒子"
+    },
+    {
+      "id": "PlantPresentBoxGreen",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "自费盒子"
+    },
+    {
+      "id": "PlantPrimalNut",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "原始坚果"
+    },
+    {
+      "id": "PlantPuffShroomElf",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "精灵小喷菇"
+    },
+    {
+      "id": "PlantPumpLantern",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "南瓜灯"
+    },
+    {
+      "id": "PlantPumpSled",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "巨型南瓜雪橇"
+    },
+    {
+      "id": "PlantPumpkinBig",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "巨型南瓜壳"
+    },
+    {
+      "id": "PlantPumpkinNut",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "坚果南瓜壳"
+    },
+    {
+      "id": "PlantPumpkinPea",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "豆荚壳"
+    },
+    {
+      "id": "PlantPumpkinPult",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "南瓜投手"
+    },
+    {
+      "id": "PlantPumpkinRobot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "机械防爆南瓜"
+    },
+    {
+      "id": "PlantPumpkinWizard",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "巫师南瓜"
+    },
+    {
+      "id": "PlantQueenSunFlower",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "向日葵女王"
+    },
+    {
+      "id": "PlantRichwood",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "宝藏树桩"
+    },
+    {
+      "id": "PlantRobot",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "植物组合机甲"
+    },
+    {
+      "id": "PlantSWC",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "鼠尾草"
+    },
+    {
+      "id": "PlantScaredyShroomElf",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "精灵胆小菇"
+    },
+    {
+      "id": "PlantSeaShroomMagic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔法海蘑菇"
+    },
+    {
+      "id": "PlantSealeaf",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "海叶伞"
+    },
+    {
+      "id": "PlantShootingStars",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "流星"
+    },
+    {
+      "id": "PlantSnowManPea",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "雪球射手"
+    },
+    {
+      "id": "PlantSpikeChomper",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "大王钢齿花"
+    },
+    {
+      "id": "PlantSplitPeaCat",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "裂荚香蒲"
+    },
+    {
+      "id": "PlantSquashCandy",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "窝瓜跳跳糖"
+    },
+    {
+      "id": "PlantSquashVase",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "罐子窝瓜"
+    },
+    {
+      "id": "PlantStarCaltrop",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "地刺杨桃"
+    },
+    {
+      "id": "PlantStarPeater",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "杨桃三线射手"
+    },
+    {
+      "id": "PlantStarRobot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "机械杨桃"
+    },
+    {
+      "id": "PlantSunFlagbean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "旗帜阳光豆"
+    },
+    {
+      "id": "PlantSunFlowerMagic",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魔法向日葵"
+    },
+    {
+      "id": "PlantSunFlowerQX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "全息向日葵"
+    },
+    {
+      "id": "PlantSunFlowerZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸向日葵"
+    },
+    {
+      "id": "PlantSunGodBean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "太阳神咖啡豆"
+    },
+    {
+      "id": "PlantSunShroomCharge",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "充能阳光菇"
+    },
+    {
+      "id": "PlantSunTransfer",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "阳光中转站"
+    },
+    {
+      "id": "PlantTallnutArmed",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "装甲高坚果"
+    },
+    {
+      "id": "PlantTallnutSurf",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "洋流高坚果"
+    },
+    {
+      "id": "PlantTallnutUmbrella",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "叶子高坚果"
+    },
+    {
+      "id": "PlantTanglekelpH",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "魅惑海草"
+    },
+    {
+      "id": "PlantThreeCornpult",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "三线玉米投手"
+    },
+    {
+      "id": "PlantThreeHybirdPeater",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "杂交三线射手"
+    },
+    {
+      "id": "PlantThreePeaterU",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "浴火三线射手"
+    },
+    {
+      "id": "PlantThreePeaterZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸三线射手"
+    },
+    {
+      "id": "PlantTorchwoodStar",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "杨桃树桩"
+    },
+    {
+      "id": "PlantTorchwoodZ",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "僵尸火炬树桩"
+    },
+    {
+      "id": "PlantUpgradebean",
+      "registered": true,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "升值豆"
+    },
+    {
+      "id": "PlantVIPNutBowling",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "VIPNutBowling"
+    },
+    {
+      "id": "PlantWallnutABC_A",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutABC_A"
+    },
+    {
+      "id": "PlantWallnutABC_B",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutABC_B"
+    },
+    {
+      "id": "PlantWallnutABC_C",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutABC_C"
+    },
+    {
+      "id": "PlantWallnutHole",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "坑洞坚果"
+    },
+    {
+      "id": "PlantWallnutHoleBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutHoleBowling"
+    },
+    {
+      "id": "PlantWallnutQX",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "全息激光坚果"
+    },
+    {
+      "id": "PlantWallnutSale",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "促销坚果"
+    },
+    {
+      "id": "PlantWallnutShooter",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutShooter"
+    },
+    {
+      "id": "PlantWallnutSquashBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutSquashBowling"
+    },
+    {
+      "id": "PlantWallnutZBowling",
+      "registered": false,
+      "obtainable": false,
+      "unlocked_after_completion": false,
+      "name": "WallnutZBowling"
+    },
+    {
+      "id": "PlantWildMine",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "狂野土豆雷"
+    },
+    {
+      "id": "PlantPuffShroomCluster",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "小喷菇丛"
+    },
+    {
+      "id": "PlantWaterPot",
+      "registered": true,
+      "obtainable": true,
+      "unlocked_after_completion": true,
+      "name": "盛水陶盆"
+    }
+  ]
+}

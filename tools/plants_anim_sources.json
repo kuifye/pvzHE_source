@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "note": [
+    "植物分页动画的烘焙来源登记表（唯一权威）。",
+    "gen_plants_anim.py 用它决定「每个角色从哪棵树取页」，gen_plant_world_size.py 用它读",
+    "每个批次的 catalog.json（源画布尺寸 / cell / source_bounds）来还原 1 美术像素 = 1 世界单位。",
+    "新增一批烘焙后只改这里，不要再去脚本里加路径分支或角色白名单。",
+    "",
+    "kind:",
+    "  attack-bake    Idle 与 Fire 共用并集画布（有攻击动画的角色优先取它）",
+    "  idle-bake      纯待机画布，构图更紧（无攻击动画的角色优先取它）",
+    "  multinode-bake 多节点场景合成到同一页，catalog 没有源画布宽（按 1:1 处理）",
+    "  manual         不可重建的手工目录，永不删除、永不修剪",
+    "",
+    "priority: 数字小的先试。kind 的先后（attack / idle）优先于 priority。",
+    "prefer:   这些角色强制先取本源（人工复核过的成对画布，优先级高于 kind/priority）",
+    "catalog:  该批次产出的 catalog.json，供尺寸表读取缩放信息",
+    "prunable: 该来源是否可重建；只有 prunable=true 的角色才允许被 --prune 删除"
+  ],
+  "sources": [
+    {
+      "path": "work/multinode-v123-pumpscale1/plants_anim",
+      "kind": "multinode-bake",
+      "priority": 10,
+      "catalog": "work/multinode-v123-pumpscale1/catalog.json",
+      "prunable": true,
+      "note": "v123 第三批：4 株南瓜壳按 --target-scale 1.0 重烘，修掉 128px 上限压缩"
+    },
+    {
+      "path": "work/gen-allplants-multinode-v2/plants_anim",
+      "kind": "multinode-bake",
+      "priority": 20,
+      "catalog": "work/gen-allplants-multinode-v2/catalog.json",
+      "prunable": true,
+      "note": "v123 第二批：12 株多节点（Head/Head1..3/Back 子节点合成到同一页）"
+    },
+    {
+      "path": "work/c36-attack-scale1/plants_anim",
+      "kind": "attack-bake",
+      "priority": 30,
+      "catalog": "work/c36-attack-scale1/catalog.json",
+      "prunable": true,
+      "note": "v123 第四批：C 类 36 株里带 Fire 的 27 株，1:1 共享画布"
+    },
+    {
+      "path": "work/c36-idle-scale1/plants_anim",
+      "kind": "idle-bake",
+      "priority": 40,
+      "catalog": "work/c36-idle-scale1/catalog.json",
+      "prunable": true,
+      "note": "v123 第四批：C 类 36 株里没有 Fire 的 9 株，1:1 待机画布"
+    },
+    {
+      "path": "work/gen-fire/plants_anim",
+      "kind": "attack-bake",
+      "priority": 100,
+      "catalog": "work/gen-fire/catalog.json",
+      "prunable": true,
+      "note": "全量攻击烘焙（含 Attack 剪辑的近战/范围植物）"
+    },
+    {
+      "path": "work/gen-idle/plants_anim",
+      "kind": "idle-bake",
+      "priority": 200,
+      "catalog": "work/gen-idle/catalog.json",
+      "prunable": true,
+      "note": "全量待机烘焙"
+    },
+    {
+      "path": "assets-src/plants_anim_extras",
+      "kind": "manual",
+      "priority": 900,
+      "prunable": false,
+      "note": "不可重建的手工目录，必须入库；默认最后兜底，prefer 名单里的角色提到最前",
+      "prefer": [
+        "CherryPea", "ImitaterW", "Lmitater", "JalaGhost", "JalaJoker", "Relife",
+        "WallnutSquash", "PotatoSquash", "BungiSquash", "SquashCandy",
+        "DoomTanglekelp", "Blover", "SnowBlover", "CoffeeBlover",
+        "CactusBlover", "FeverBlover", "HypnoBlover", "Gravebuster",
+        "GravebusterG", "Ghostbuster", "GraveMine", "Gravebomber",
+        "MagnetsShroom", "Magnetnut", "MagnetShroomIce", "MagnetshroomS",
+        "SunShroomCharge", "SunTransfer", "MagnetPumpkin", "Tanglekelp",
+        "IceKelp", "TanglekelpH", "PlanternTanglekelp", "KelpMine",
+        "InsaniKelp", "GuardNut", "HypnoShroomLight", "PuffShroomElf",
+        "MagnetShroomDM", "CactusQX", "CatTailTP", "CornpultGene",
+        "EnergyBean", "ThreePeater", "SplitPea", "FireSnowPea",
+        "FireSnowPeaG", "Squash", "IceSquash", "SquashKing", "Pumpkin",
+        "PumpkinFort", "PumpkinFire", "PumpkinFireIce", "PumpkinSun",
+        "CatPumpkin"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,491 @@
+{
+  "base_main": "5d6b445b9ad1c46572ccab11d9a5b94f94bfcd97",
+  "base_develop": "e27c39837adf9e9eac200b88ae74f805f76a9ccd",
+  "branches": [
+    {
+      "branch": "backup/animation-clips-local",
+      "sha": "fc5cf52ddb9d26fc046987d954953b5e02587cd8",
+      "archive_tag": "archive/phase1-20261122/backup/animation-clips-local",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "fc5cf52 Add reusable clip timeline and preserve full zombie animation events"
+      ]
+    },
+    {
+      "branch": "backup/battle-projectiles-local",
+      "sha": "c3f11c578f903e4d8f3e1119b3d6c212082b5483",
+      "archive_tag": "archive/phase1-20261122/backup/battle-projectiles-local",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "c3f11c5 Extract projectile updates from battle tick with differential regression coverage"
+      ]
+    },
+    {
+      "branch": "backup/local-import",
+      "sha": "0df45963e50a957bce9732dc1cd04c63da08b4f0",
+      "archive_tag": "archive/phase1-20261122/backup/local-import",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 2,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "0df4596 Fix detached part extraction and add animation audit tools",
+        "1b356eb Import native PSV port source and tooling baseline"
+      ]
+    },
+    {
+      "branch": "backup/main-before-merge-20261106",
+      "sha": "8cb132c8ec7e5e573f0315cd1e13005f3d7e60c1",
+      "archive_tag": "archive/phase1-20261122/backup/main-before-merge-20261106",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "backup/main-before-t08-t11-merge-20261120",
+      "sha": "ebc8ad5a4f6c8ffe292aa1157e9b04ae3398ac7e",
+      "archive_tag": "archive/phase1-20261122/backup/main-before-t08-t11-merge-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "backup/main-before-t13-passive-buffs-20261121",
+      "sha": "b4c0fbea5a08f24566f80cb5c995f90479ceb384",
+      "archive_tag": "archive/phase1-20261122/backup/main-before-t13-passive-buffs-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "backup/main-before-t14-contact-20261121",
+      "sha": "00086c8f896ff1533daf17a1ef4fb621422d4b6a",
+      "archive_tag": "archive/phase1-20261122/backup/main-before-t14-contact-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "backup/pre-github-sync-5b158f4",
+      "sha": "5b158f4c2f6d0f806f7e9c3ca9a4ee80f1b3d617",
+      "archive_tag": "archive/phase1-20261122/backup/pre-github-sync-5b158f4",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 11,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "5b158f4 Decompose plant shooting, zombie state processing and render layers",
+        "8ce4678 Organize native sources by responsibility without changing source bytes",
+        "9b94741 Record battle extraction acceptance and add the unified host regression entry",
+        "30408bf Finish scene dispatch boundary and preserve historical implementation notes",
+        "c357f08 Separate input routing from planting and pickup actions",
+        "4e5f2a6 Extract zombie updates, spawn and fragment physics with early-return coverage",
+        "29e3f2a Extract zombie damage and death with frozen differential coverage",
+        "7c574df Extract plant update and private mechanisms behind synchronous effects"
+      ]
+    },
+    {
+      "branch": "backup/project-layout-local",
+      "sha": "eb7c558551a55374964d3dbcde8bcc394f8033ff",
+      "archive_tag": "archive/phase1-20261122/backup/project-layout-local",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "eb7c558 Organize local artifacts and move new builds out of native sources"
+      ]
+    },
+    {
+      "branch": "backup/reference-materials-local",
+      "sha": "87d72f21ceb5701c3df758b54227fb17ab6eae7a",
+      "archive_tag": "archive/phase1-20261122/backup/reference-materials-local",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "87d72f2 Classify local PvZ reference materials and record path mappings"
+      ]
+    },
+    {
+      "branch": "backup/tooling-layout-local",
+      "sha": "5764a25594d68430eee67fcd659a5d34a89264eb",
+      "archive_tag": "archive/phase1-20261122/backup/tooling-layout-local",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "5764a25 Separate historical tools and add a supported animation pipeline entry point"
+      ]
+    },
+    {
+      "branch": "chore/project-layout",
+      "sha": "093896fd10eb15a0e4ea902373ca2b323832703b",
+      "archive_tag": "archive/phase1-20261122/chore/project-layout",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "chore/reference-materials",
+      "sha": "bc2771a6b780787bbe8b7d5b7bc7d1706f752769",
+      "archive_tag": "archive/phase1-20261122/chore/reference-materials",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "develop",
+      "sha": "e27c39837adf9e9eac200b88ae74f805f76a9ccd",
+      "archive_tag": "archive/phase1-20261122/develop",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "feat/plant-terrain-cond",
+      "sha": "730e8d6f90b2dec24f8dcef4f9f1f3aa76dbe34d",
+      "archive_tag": "archive/phase1-20261122/feat/plant-terrain-cond",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "fix/animate-native-guards",
+      "sha": "8ac20a199d76bd64af188298ae072e32d2519e0b",
+      "archive_tag": "archive/phase1-20261122/fix/animate-native-guards",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 2,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "8ac20a1 Test native atlas page zero, media pixels and binary record layout",
+        "7ad2cd0 Fix strict GCC warning in host sampler test initialization"
+      ]
+    },
+    {
+      "branch": "fix/aquatic-dolphin-snorkel-pole-20261121",
+      "sha": "ef9920912b27d6f30a214552bbac6e2bf193970e",
+      "archive_tag": "archive/phase1-20261122/fix/aquatic-dolphin-snorkel-pole-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "fix/zombie-pose-atomic-screendoor-20261121",
+      "sha": "960740882896c0cb8b34bdafc07a31665b9a2d97",
+      "archive_tag": "archive/phase1-20261122/fix/zombie-pose-atomic-screendoor-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/animate-runtime",
+      "sha": "6b94287470e6a1c87672759f1d1b258c08067362",
+      "archive_tag": "archive/phase1-20261122/refactor/animate-runtime",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "6b94287 chore(animation): 提交僵尸精灵视觉遮罩/巨人大头预览等未提交改动"
+      ]
+    },
+    {
+      "branch": "refactor/animation-clips",
+      "sha": "ff72b73fb4365764d597e976978464267afb4219",
+      "archive_tag": "archive/phase1-20261122/refactor/animation-clips",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/app-battle-update-phases-20261121",
+      "sha": "b513d6f5690abe2cfd4b29a8dcb99776dc276b7c",
+      "archive_tag": "archive/phase1-20261122/refactor/app-battle-update-phases-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/app-progress-transactions-20261121",
+      "sha": "0c863ccbcfe323694c95456f604d5c27d4f854f2",
+      "archive_tag": "archive/phase1-20261122/refactor/app-progress-transactions-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/app-scene-result-flow-20261121",
+      "sha": "4ee7d11746c01279e5c330b270bfdd65406d377c",
+      "archive_tag": "archive/phase1-20261122/refactor/app-scene-result-flow-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/battle-projectiles",
+      "sha": "50d701ed4420023f277ef06185663bd3805a2506",
+      "archive_tag": "archive/phase1-20261122/refactor/battle-projectiles",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/checkpoint-validated-commit-20261121",
+      "sha": "3f97af8333cb91929694baf52c0c34665b3121bc",
+      "archive_tag": "archive/phase1-20261122/refactor/checkpoint-validated-commit-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/persistence-lifecycle-integration-20261121",
+      "sha": "b243b7790ff92a5015f7ab3858c40a1a472132c0",
+      "archive_tag": "archive/phase1-20261122/refactor/persistence-lifecycle-integration-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/plant-magnet-respawn-20261121",
+      "sha": "babf2a1281e05cdb0febd4dff0298402ddc94aff",
+      "archive_tag": "archive/phase1-20261122/refactor/plant-magnet-respawn-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/plant-projectile-pipeline-20261120",
+      "sha": "c858abb5ebc168fd4c187180bd93c86e73b38e73",
+      "archive_tag": "archive/phase1-20261122/refactor/plant-projectile-pipeline-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/profile-catalog-lifecycle-20261121",
+      "sha": "840ef8d626283a2ea24dfad5ced52f97b77d2822",
+      "archive_tag": "archive/phase1-20261122/refactor/profile-catalog-lifecycle-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/profile-stable-slots-20261121",
+      "sha": "6d04051189fd6268ca91303dd678a8c91071c0fc",
+      "archive_tag": "archive/phase1-20261122/refactor/profile-stable-slots-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/render-phase1-20261120",
+      "sha": "947955f82bc59689bb910e65a866dedbf9efb731",
+      "archive_tag": "archive/phase1-20261122/refactor/render-phase1-20261120",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 91,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "947955f docs(T07): redirect initial interrupt notes to executable lifecycle design",
+        "003a578 docs(T07): record production lifecycle, 64-case matrix and precise verification limits",
+        "2af9a19 test(T07): cover 64 crossed control/charm/death schedules using real gameplay kernel",
+        "e446020 test(T07): forbid PNG/cache lookups in authored Garg event-frame metadata path",
+        "dc3bb96 ci(T07): execute actual production special-action lifecycle tests on host",
+        "34cb8f9 test(T07): adapt actual visual resolver host probe to registered special-action hints",
+        "0c51b65 test(T07): guard production lifecycle and rule out PNG cache coupling",
+        "5aabc67 test(T07): distinguish absent Garg action from held Necro cast in mixed test"
+      ]
+    },
+    {
+      "branch": "refactor/render-projectile-overlay-stages-20261121",
+      "sha": "93810ed26b5ad09b3f011c7c87e66b3bf4ad5bfe",
+      "archive_tag": "archive/phase1-20261122/refactor/render-projectile-overlay-stages-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/save-record-checkpoint-recovery-20261121",
+      "sha": "ff337c9959126be3702f84b3c4f3e38ebb14b926",
+      "archive_tag": "archive/phase1-20261122/refactor/save-record-checkpoint-recovery-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t08-pose-cache-20261120",
+      "sha": "be76439dfc171d1aadbd883be0fabdd690d4bc23",
+      "archive_tag": "archive/phase1-20261122/refactor/t08-pose-cache-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t09-t11-closure-20261120",
+      "sha": "c6021e12a1c3ff3d776e31d3500eba11168d4994",
+      "archive_tag": "archive/phase1-20261122/refactor/t09-t11-closure-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t09-zombie-status-20261120",
+      "sha": "ae6a412714b4ce5d32b76dde90e7e35e3aa06d28",
+      "archive_tag": "archive/phase1-20261122/refactor/t09-zombie-status-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t10-headless-pool-20261120",
+      "sha": "fde9ad78ec3f2f41a85f2bfa417b87e32e6f3696",
+      "archive_tag": "archive/phase1-20261122/refactor/t10-headless-pool-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t11-ordered-quad-20261120",
+      "sha": "94fbeb9c7e9853794ef1b5ca9d5977ee5c2e5c20",
+      "archive_tag": "archive/phase1-20261122/refactor/t11-ordered-quad-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t13-passive-buff-lifecycle-20261121",
+      "sha": "cec9e69f0097fc28381fd01b1cbaccbf4e4ba96e",
+      "archive_tag": "archive/phase1-20261122/refactor/t13-passive-buff-lifecycle-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t14-zombie-contact-phases-20261121",
+      "sha": "254fddac4d6faa116d2da0b28053401487b1fe29",
+      "archive_tag": "archive/phase1-20261122/refactor/t14-zombie-contact-phases-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t15-t20-audit-fixes-20261121",
+      "sha": "dc1b7deb8ea7f50a31a2855e330d3dcb51579dea",
+      "archive_tag": "archive/phase1-20261122/refactor/t15-t20-audit-fixes-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/t21-t22-projectile-index-png-warm-20261121",
+      "sha": "c6f742bfc88faf620dd0c490c7174e97c32be78d",
+      "archive_tag": "archive/phase1-20261122/refactor/t21-t22-projectile-index-png-warm-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/target-and-zombie-priority-20261120",
+      "sha": "e7523b79f5e404e6e7aab51e02e7d94684cff0aa",
+      "archive_tag": "archive/phase1-20261122/refactor/target-and-zombie-priority-20261120",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/tooling-layout",
+      "sha": "86c27faf79e95a185cfe23152a8c88f5773c7728",
+      "archive_tag": "archive/phase1-20261122/refactor/tooling-layout",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/world-pickups-20261121",
+      "sha": "c3b06f0271c28dde5d6f18037eca8b97568b6e8b",
+      "archive_tag": "archive/phase1-20261122/refactor/world-pickups-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "refactor/zombie-boss-module-20261121",
+      "sha": "fda9c3e52c716b789bbb5dee71087fa1df1c2f87",
+      "archive_tag": "archive/phase1-20261122/refactor/zombie-boss-module-20261121",
+      "ancestor_of_develop": true,
+      "commits_outside_develop": 0,
+      "disposition": "integrated ancestry",
+      "unique_commit_subjects": []
+    },
+    {
+      "branch": "wip/conveyor-20261105",
+      "sha": "0d0e00d007e17aaf4754d553a405dc41eef126c4",
+      "archive_tag": "archive/phase1-20261122/wip/conveyor-20261105",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 2,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "0d0e00d WIP snapshot 2: conveyor rules (later state)",
+        "03aaf02 WIP snapshot: conveyor rules work in progress (not for merge)"
+      ]
+    },
+    {
+      "branch": "wip/live-snapshot",
+      "sha": "383a1100b9d5b6780c35dfa6baffb0b175b24a68",
+      "archive_tag": "archive/phase1-20261122/wip/live-snapshot",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 2,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "383a110 Live snapshot 2: conveyor UI + debug hooks in progress",
+        "8177ec5 Live snapshot: conveyor UI wiring in progress"
+      ]
+    },
+    {
+      "branch": "wip/nas-full-snapshot-20261109",
+      "sha": "e9f316cb8f9e72401d9ca0876f88634cd5fa1fd7",
+      "archive_tag": "archive/phase1-20261122/wip/nas-full-snapshot-20261109",
+      "ancestor_of_develop": false,
+      "commits_outside_develop": 1,
+      "disposition": "historical alternative retained as tag; do not replay over current runtime",
+      "unique_commit_subjects": [
+        "e9f316c chore: 全量 NAS 工作快照分岔（v152–v159，2026-11-09）"
+      ]
+    }
+  ]
+}
