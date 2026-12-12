@@ -77,7 +77,7 @@ static const AwardDescription AWARD_DESCRIPTIONS[] = {
     {"PlantIceShroom", "寒冰菇能短暂的冻结屏幕上所有僵尸。"},
     {"PlantIceSquash", "冰菇窝瓜会压扁第一个接近它的僵尸，并冻结全场。"},
     {"PlantIceSunShroom", "寒光菇可以冻结僵尸，并提供相对应的阳光。"},
-    {"PlantIcenut", "发射冰弹攻击僵尸，被啃碎后冻结附近的僵尸。"},
+    {"PlantIcenut", "发射冰弹攻击僵尸，被啃碎后冻结全场的僵尸。"},
     {"PlantImitaterW", "坚果模仿者能随机变成一种小坚果。"},
     {"PlantJalaCherryBomb", "樱桃辣椒可以摧毁三条线上的敌人。"},
     {"PlantJalaNut", "那天坚果墙居然也在场！"},

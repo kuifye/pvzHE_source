@@ -21,13 +21,14 @@
  *   插一关   -> 内容库加一项 + 这里插一行
  *   换顺序   -> 调两行
  *   改奖励   -> td_plant_unlocks.h 改一行
+ *   v317 删关 -> 6 行同时删，并记下它们在旧表的下标（写进 TD_ORDER_V10_REMOVED）
  *   章节边界 / 显示编号 -> 自动推导；改顺序时提升 TD_ORDER_VERSION
  */
 #ifndef TD_LEVEL_ORDER_H
 #define TD_LEVEL_ORDER_H
 
 /* Current order version. */
-#define TD_ORDER_VERSION 10
+#define TD_ORDER_VERSION 11
 #define TD_ORDER_V7_APPENDED_COUNT 4
 
 static const char *const TD_MAIN_ORDER[] = {
@@ -95,13 +96,7 @@ static const char *const TD_MAIN_ORDER[] = {
     "Dave6_08",
     "Dave6_10",
     "Dave6_11",
-    "Dave6_12",
-    "Dave6_13",
     "Dave6_14",
-    "Dave6_15",
-    "Dave6_16",
-    "Dave6_17",
-    "Dave6_18",
     "Dave6_20",
     "Level5_1",
     "Level5_2",
@@ -195,5 +190,16 @@ static const int TD_ORDER_V5_REMOVED[] = {54, 56, 59, 65, 75};
  * 并把 TD_ORDER_VERSION 加 1、迁移表镜像成 TD_ORDER_V10_REMOVED。 */
 static const int TD_ORDER_V9_REMOVED[] = {139};
 #define TD_ORDER_V9_REMOVED_COUNT ((int)(sizeof(TD_ORDER_V9_REMOVED)/sizeof(TD_ORDER_V9_REMOVED[0])))
+
+/* Version 10 indices of the Chapter 6 snow-fog stages removed in version 11.
+ * 用户 2026-12-12：雪雾段 9 关压到 3 关（原 6-12 / 6-15 / 6-20），
+ * 中间 Dave6_12/13/15/16/17/18 下线，第六章 20 关 -> 14 关；
+ * 其后显示编号前移，保留的三关变成 6-12 / 6-13 / 6-14。
+ * 内容库 TD_LEVEL_TABLE[] 里的这 6 项原样保留（名字是稳定 ID，奖励/预置/裁剪仍按名查），
+ * 恢复只需把对应行插回上面的表，并再加一层迁移。
+ * 被删关的植物奖励已并入保留关，见 td_plant_unlocks.h 的 v317 段。
+ * 下标是 **v10 表**（143 关）里的位置：64/65/67/68/69/70。 */
+static const int TD_ORDER_V10_REMOVED[] = {64, 65, 67, 68, 69, 70};
+#define TD_ORDER_V10_REMOVED_COUNT ((int)(sizeof(TD_ORDER_V10_REMOVED)/sizeof(TD_ORDER_V10_REMOVED[0])))
 
 #endif /* TD_LEVEL_ORDER_H */

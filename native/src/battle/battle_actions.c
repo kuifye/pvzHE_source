@@ -92,7 +92,8 @@ static void plant_carry_apply(Plant *p, const PlantCarryState *st, int ok) {
     p->hypno_sleep = st->hypno_sleep;
     /* A sleep-immune upgrade should not inherit environmental night sleep.
      * Preserve hypnotist sleep and Sun Peashooter's separate charging sleep. */
-    if(battle_night_darkness(g_level)>0 && !p->hypno_sleep &&
+    /* v318：与 battle_plants_dark_sleep 同口径 —— 天亮后不再按夜晚处理搬运。 */
+    if(battle_map_is_night(g_level) && battle_night_darkness(g_level)>0 && !p->hypno_sleep &&
        !battle_plants_dark_sleep(g_level,p->type) &&
        strcmp(pdef(p->type)->saveName,"PlantSunPeashooter"))p->asleep=0;
     p->freeze      = st->freeze;

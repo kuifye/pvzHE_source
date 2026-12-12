@@ -75,6 +75,9 @@ int shop_buy_packet(int index, unsigned char *owned, int64_t *coins) {
     if (index != 2 || owned[2] || *coins < 75) return 0;
     owned[2] = 1; *coins -= 75; return 1;
 }
+int shop_orig_plant_index(const char *plant) { (void)plant; return -1; }
+int shop_packet_plant_index(const char *plant) { (void)plant; return -1; }
+const char *shop_packet_plant_at(int index) { (void)index; return "PlantPeashooter"; }
 ''' + production + r'''
 
 int main(void) {

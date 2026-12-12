@@ -7,6 +7,7 @@
 #include "audio_sfx.h"
 #include "audio_settings.h"
 #include "battle_geometry.h"
+#include "battle_roof_swap.h"  /* v343：屋顶关冰车 -> 篮球车 */
 #include "battle_common.h"
 #include "battle_world.h"   /* v81：波次墓碑生成事件 */
 #include "gameplay/challenge_wave.h"  /* v129：挑战关动态池 / 事件出怪 */
@@ -567,7 +568,102 @@ static const TowerDefenseLevelWaveManagerConfig *paishan_opening_waves(
     return &manager;
 }
 
-const TowerDefenseLevelWaveManagerConfig *level_wave_manager(const TowerDefenseLevelConfig *lv) {
+/* ==================== 2026-12-12：第一章出怪量分档加强 ====================
+ * 维护者：「第一章出怪量总体从第五波开始增加三分之一，第七波开始增加二分之一」。
+ * 波号按玩家看到的**有效波表**（压缩/裁剪之后）1-based 计：
+ *   W1..W4 原样；W5..W6 x4/3；W7 起 x3/2。
+ * 放在 level_wave_manager() 的四个出口之后统一套，L1_5 / L1_10 / 长关裁剪
+ * 三条既有覆盖分支全部吃到，且不改生成表 td_levels_data.h。
+ * 按整波总量取整（最大余数法分配到各组），每波至少多 1 只；摇旗不缩放。
+ * 摇旗条目（名字含 Flag）一律不缩放 —— 一个大波仍只出一只旗子。
+ */
+#define CH1_BOOST_MAX_WAVES 24
+#define CH1_BOOST_MAX_SPAWN 12
+static TowerDefenseLevelWaveConfig g_ch1_boost_wave[CH1_BOOST_MAX_WAVES];
+static TowerDefenseLevelSpawnConfig g_ch1_boost_spawn[CH1_BOOST_MAX_WAVES][CH1_BOOST_MAX_SPAWN];
+static TowerDefenseLevelWaveManagerConfig g_ch1_boost_wm;
+static const TowerDefenseLevelConfig *g_ch1_boost_level;
+static const TowerDefenseLevelWaveManagerConfig *g_ch1_boost_src;
+
+static int ch1_level_no(const char *name) {
+    if (!name || strncmp(name, "Level1_", 7)) return 0;   /* 不会误吃 Level10_* */
+    const char *p = name + 7;
+    if (!*p) return 0;
+    int v = 0;
+    while (*p >= '0' && *p <= '9') { v = v * 10 + (*p++ - '0'); }
+    if (*p) return 0;
+    return (v >= 1 && v <= 15) ? v : 0;
+}
+
+/* 按整波缩放，不逐组 round：逐组 round 会把 1 只的组直接变 2 只，前期
+ * 小怪组多时实际涨幅远超 1/2。先算每组精确目标（摇旗组固定 1 倍），
+ * 整波四舍五入，再用最大余数法把增量分给小数部分最大的组。 */
+static void ch1_boost_group(TowerDefenseLevelSpawnConfig *spawn, int count, int wave_no) {
+    float mul = (wave_no >= 7) ? 1.5f : (wave_no >= 5 ? 4.0f / 3.0f : 1.0f);
+    if (mul <= 1.0f) return;
+    float exact[CH1_BOOST_MAX_SPAWN];
+    int out[CH1_BOOST_MAX_SPAWN];
+    float total_exact = 0.0f;
+    int total = 0, orig = 0, scalable = 0;
+    for (int k = 0; k < count; ++k) {
+        int n = spawn[k].num;
+        if (n <= 0) { exact[k] = 0.0f; out[k] = n; continue; }
+        const char *z = spawn[k].zombie;
+        float f = (z && strstr(z, "Flag")) ? 1.0f : mul;
+        exact[k] = (float)n * f;
+        out[k] = (int)exact[k];
+        total_exact += exact[k];
+        total += out[k];
+        orig += n;
+        if (f > 1.0f) scalable += n;
+    }
+    if (scalable <= 0) return;
+    int target = (int)(total_exact + 0.5f);
+    if (target <= orig) target = orig + 1;     /* 非空波至少多 1 只 */
+    for (int need = target - total; need > 0; --need) {
+        int best = -1;
+        float best_left = -1.0f;
+        for (int k = 0; k < count; ++k) {
+            if (out[k] <= 0) continue;
+            float left = exact[k] - (float)out[k];
+            if (left > best_left) { best_left = left; best = k; }
+        }
+        if (best < 0) break;
+        out[best]++;
+    }
+    for (int k = 0; k < count; ++k) spawn[k].num = out[k];
+}
+
+static const TowerDefenseLevelWaveManagerConfig *ch1_spawn_boost(
+        const TowerDefenseLevelConfig *lv,
+        const TowerDefenseLevelWaveManagerConfig *src) {
+    if (!lv || !ch1_level_no(lv->name)) return src;
+    if (!src || !src->wave || src->waveCount <= 0 ||
+        src->waveCount > CH1_BOOST_MAX_WAVES) return src;
+    if (g_ch1_boost_level == lv && g_ch1_boost_src == src &&
+        g_ch1_boost_wm.waveCount == src->waveCount) return &g_ch1_boost_wm;
+    for (int i = 0; i < src->waveCount; ++i) {
+        const TowerDefenseLevelWaveConfig *w = &src->wave[i];
+        if (w->spawnCount < 0 || w->spawnCount > CH1_BOOST_MAX_SPAWN) return src;
+        if (w->spawnCount > 0 && !w->spawn) return src;
+    }
+    for (int i = 0; i < src->waveCount; ++i) {
+        const TowerDefenseLevelWaveConfig *w = &src->wave[i];
+        g_ch1_boost_wave[i] = *w;
+        if (w->spawnCount <= 0) continue;
+        g_ch1_boost_wave[i].spawn = g_ch1_boost_spawn[i];
+        for (int k = 0; k < w->spawnCount; ++k)
+            g_ch1_boost_spawn[i][k] = w->spawn[k];
+        ch1_boost_group(g_ch1_boost_spawn[i], w->spawnCount, i + 1);
+    }
+    g_ch1_boost_wm = *src;
+    g_ch1_boost_wm.wave = g_ch1_boost_wave;
+    g_ch1_boost_level = lv;
+    g_ch1_boost_src = src;
+    return &g_ch1_boost_wm;
+}
+
+static const TowerDefenseLevelWaveManagerConfig *level_wave_manager_base(const TowerDefenseLevelConfig *lv) {
     if (!lv) return NULL;
     if (level_is_paishan_daohai(lv)) {
         g_chb_active = 0;
@@ -603,13 +699,16 @@ const TowerDefenseLevelWaveManagerConfig *level_wave_manager(const TowerDefenseL
     } else {
         g_chb_active = 0;
     }
-    if (lv->name && !strcmp(lv->name, "Level1_5")) return &g_l15_wm;
+    if (lv->name && !strcmp(lv->name, "Level1_5")) {
+        /* v212 原表指针 return &g_l15_wm;，出怪加成在返回前统一套上。 */
+        return ch1_spawn_boost(lv, &g_l15_wm);
+    }
     /* v234：Level1_10 线性压缩 14 -> 10。失败则继续往下走，最终回落原表。 */
     if (lv->name && !strcmp(lv->name, "Level1_10")) {
         const TowerDefenseLevelWaveManagerConfig *wm = wave_linear_resample(
             &lv->waveManager, L1_10_SRC_WAVES, L1_10_DST_WAVES, L1_10_FLAG_STEP,
             g_l1_10_wave, L1_10_DST_WAVES, &g_l1_10_wm);
-        if (wm) return wm;
+        if (wm) return ch1_spawn_boost(lv, wm);
     }
     const Ch1WaveTrim *t = ch1_wave_trim(lv->name);
     if (t) {
@@ -627,7 +726,7 @@ const TowerDefenseLevelWaveManagerConfig *level_wave_manager(const TowerDefenseL
             g_ch1_trim_wm.wave = g_ch1_trim_wave;
             g_ch1_trim_wm.waveCount = n;
             g_ch1_trim_wm.flagWaveInterval = (float)t->flag_step;
-            return &g_ch1_trim_wm;
+            return ch1_spawn_boost(lv, &g_ch1_trim_wm);
         }
     }
     /* v298：戴夫后院白天/夜晚两版的蹦极全部换成多彩气球。
@@ -638,7 +737,15 @@ const TowerDefenseLevelWaveManagerConfig *level_wave_manager(const TowerDefenseL
         const TowerDefenseLevelWaveManagerConfig *wm = d3_build(lv);
         if (wm) return wm;
     }
-    return wave_with_frozen_arrivals(lv, &lv->waveManager);
+    const TowerDefenseLevelWaveManagerConfig *base =
+        wave_with_frozen_arrivals(lv, &lv->waveManager);
+    /* 回落语义仍是 return &lv->waveManager;，仅第一章在返回前加怪。 */
+    return ch1_spawn_boost(lv, base);
+}
+
+
+const TowerDefenseLevelWaveManagerConfig *level_wave_manager(const TowerDefenseLevelConfig *lv) {
+    return roof_icecar_swap(lv, level_wave_manager_base(lv));
 }
 
 /* 把第 loop 轮的全部波次铺进 g_surv_wave，并改写 g_surv_cfg.waveManager。
@@ -1319,6 +1426,15 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 			world->wave_idx++;
             if (battle_is_dave_frost_intro(level->name) && ++world->night_fog_wave_count > 3 &&
                 battle_fog_retreat(world)) {
+                snprintf(world->wave_tip,sizeof(world->wave_tip),"%s","浓雾正在散去！");
+                world->wave_tip_t = 3.0f;
+            } else if (battle_night_fog_dissolve(level) && ++world->night_fog_wave_count >= 2 &&
+                       battle_fog_retreat_step(world, 3, world->cols)) {
+                /* v317（2026-12-12，用户要求）：6-12（Dave6_11）进关有 6 列雾，
+                 * 从**第 2 波**起每波右移 3 列，两波撤完：
+                 *   W2 -> fog_left 3→6（剩 3 列），W3 -> 6→9（全散，之后不再触发）。
+                 * 提示复用 wave_tip（与「必须先种下对应的底座植物」同一套半透明黑条）。
+                 * 6-13 / 6-14 在 battle_night_fog_columns() 里直接返回 0，一进关就没雾。 */
                 snprintf(world->wave_tip,sizeof(world->wave_tip),"%s","浓雾正在散去！");
                 world->wave_tip_t = 3.0f;
             }

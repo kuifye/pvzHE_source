@@ -6176,7 +6176,9 @@ static void draw_fog(const Game *world) {
             if (cv < 0) cv = 0; else if (cv > 255) cv = 255;
             if (lv < 0) lv = 0; else if (lv > 255) lv = 255;
             unsigned int tint = RGBA8(cv, cv, lv, fade);
-            float dx = W2SX(GRID_X + (float)x * CELL_W + world->fog_offset + retreat * CELL_W * 2.0f + FOG_CEL_X_OFFSET);
+            /* v317：右滑量跟随本关实际步长（6-12 是 3 列，6-1..6-3 仍是 2 列）。 */
+            int step = world->fog_retreat_step > 0 ? world->fog_retreat_step : 2;
+            float dx = W2SX(GRID_X + (float)x * CELL_W + world->fog_offset + retreat * CELL_W * (float)step + FOG_CEL_X_OFFSET);
             float dy = W2SY(GRID_Y + (float)y * CELL_H + FOG_CEL_Y_OFFSET);
             float u  = (float)(cel * FOG_CEL_W);
             vita2d_draw_texture_part_tint_scale_rotate(tex, dx, dy, u, 0.0f,

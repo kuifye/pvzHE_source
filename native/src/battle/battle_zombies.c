@@ -2257,6 +2257,12 @@ static void zombie_hypno_ice_death(BattleZombiesContext *ctx, Zombie *z) {
             t->slow = 15.0f;
         }
     }
+    /* 2026-12-12：此前只有伤害/冻结，没有画面。复用植物侧冰焰魅惑菇的
+     * IceFire 整行火焰（kind 15），从死亡僵尸所在列向两侧铺开。 */
+    battle_plants_fire_line_visual(ctx->world, z->row, zombie_grid_col(z->x), 15);
+    /* 仓库没有冰焰专属爆炸音（IceFirePea 的 Ignite 只是命中音），
+     * 与植物侧火焰型爆炸同口径复用 ExplodeJalapeno。 */
+    audio_sfx_play("ExplodeJalapeno");
 }
 
 /* ---- v307：荧光魅惑菇附魔的死亡闪光（TowerDefenseCharacterBuffRadiance）----
@@ -2448,6 +2454,9 @@ static int zombie_try_jalapeno(BattleZombiesContext *ctx, Zombie *z, float dt) {
         }
     }
     audio_sfx_play(is_torch ? "ReverseExplosion" : "ExplodeJalapeno");
+    /* 2026-12-12：此前自爆只有音效、没有火焰画面。复用火爆辣椒的 Fire
+     * 整行火焰（kind 14），从自爆僵尸所在列向两侧铺开。 */
+    battle_plants_fire_line_visual(ctx->world, z->row, zombie_grid_col(z->x), 14);
     z->used = 0;
     return 1;
 }

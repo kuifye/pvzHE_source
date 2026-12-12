@@ -10,6 +10,7 @@
 #include "plant_behavior.h"
 #include "battle_night_light.h"
 #include "battle_night_rules.h"
+#include "battle_map.h"
 #include "render.h"
 
 /* Low-resolution interpolated darkness mesh: light is evaluated on the CPU,
@@ -60,7 +61,10 @@ static void draw_night_mask_pc(const NightLight *lights,int n,float darkness){
 
 void battle_render_night_draw(const Game *world, const TowerDefenseLevelConfig *level) {
     if(!world)return;
-    float darkness=battle_night_darkness(level);
+    /* v318（2026-12-12）：运行期天亮（6-14 终波切 DaveHighlandDay）后暗度必须立刻归零。
+     * battle_night_darkness() 只看关卡原始 map（DaveHighlandSnow），天亮后仍返回 240；
+     * 以运行期地图为准，否则「天亮了！」只有提示、画面照旧全黑。 */
+    float darkness=battle_map_is_night(level)?battle_night_darkness(level):0.0f;
     if(darkness<=0)return;
     NightLight lights[NIGHT_LIGHT_MAX];
     int n = 0;
@@ -231,7 +235,9 @@ static void draw_snow(float time, float left, float top, float width, float heig
 
 void battle_render_night_snow(const Game *world, const TowerDefenseLevelConfig *level) {
     if (!world) return;
-    if (battle_is_dave_chapter_six(level))
+    /* v318：雪粒子原本只看关卡名，6-14 终波切白天后仍会继续飘雪。
+     * 以运行期地图为准：天亮了就停雪（后半段的寒冰光环地面霜不受影响）。 */
+    if (battle_is_dave_chapter_six(level) && battle_map_is_night(level))
         draw_snow(world->t, -14.0f, -14.0f, SCREEN_W + 28.0f, SCREEN_H + 28.0f,
                   NIGHT_SNOW_FAR_COUNT, NIGHT_SNOW_NEAR_COUNT, 0);
     if (world->izm_mode) return;

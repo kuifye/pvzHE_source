@@ -136,10 +136,12 @@ int battle_zombie_vehicle_ice(const BattleZombieVehicleContext *ctx, Zombie *z, 
  * 兜底与碾压判定（zombie_update_crush）保持一致：没有精灵条的按
  * 「渲染高 × 0.7」估宽（zombie_body_box.h 表头约定的兜底），h 用同一份
  * zombie_sprite_world_h()；表里的 -1 也走这条。 */
-void battle_zombie_body_cols(const Zombie *z, int *out_c0, int *out_c1) {
-    int base = z ? terrain_zombie_col(z->row, z->x) : 0;
-    if (out_c0) *out_c0 = base;
-    if (out_c1) *out_c1 = base;
+/* v359：与整数版同源的**连续**身体框 [lo,hi]，列坐标不取整。
+ * 普通僵尸仍约一格宽；载具仍按 ZBODY_W/ZBODY_DX 铺开；hypno/dig 翻转照旧。
+ * 地面 / 高原换算都走 terrain_point_grid_col_f()，与整数版逐条对齐。 */
+void battle_zombie_body_col_span(const Zombie *z, float *out_lo, float *out_hi) {
+    if (out_lo) *out_lo = 0.0f;
+    if (out_hi) *out_hi = 0.0f;
     if (!z) return;
     float hz = zombie_sprite_world_h(z->type);
     if (hz <= 0.0f) hz = 140.0f;
@@ -156,11 +158,22 @@ void battle_zombie_body_cols(const Zombie *z, int *out_c0, int *out_c1) {
     if (back  < 0.0f) back  = 0.0f;
     /* Body edges are already screen-space points: do not subtract the
      * historical humanoid anchor offset a second time. */
-    int c0 = terrain_point_grid_col(z->row,z->x - front);
-    int c1 = terrain_point_grid_col(z->row,z->x + back);
-    if (c0 > c1) { int t = c0; c0 = c1; c1 = t; }
-    if (out_c0) *out_c0 = c0;
-    if (out_c1) *out_c1 = c1;
+    float lo = terrain_point_grid_col_f(z->row, z->x - front);
+    float hi = terrain_point_grid_col_f(z->row, z->x + back);
+    if (lo > hi) { float t = lo; lo = hi; hi = t; }
+    if (out_lo) *out_lo = lo;
+    if (out_hi) *out_hi = hi;
+}
+
+void battle_zombie_body_cols(const Zombie *z, int *out_c0, int *out_c1) {
+    int base = z ? terrain_zombie_col(z->row, z->x) : 0;
+    if (out_c0) *out_c0 = base;
+    if (out_c1) *out_c1 = base;
+    if (!z) return;
+    float lo = 0.0f, hi = 0.0f;
+    battle_zombie_body_col_span(z, &lo, &hi);
+    if (out_c0) *out_c0 = (int)floorf(lo);
+    if (out_c1) *out_c1 = (int)floorf(hi);
 }
 
 int battle_zombie_spans_col(const Zombie *z, int col) {

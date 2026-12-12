@@ -24,6 +24,8 @@ int battle_plants_magnet_mine_explode(Game*, const BattlePlantEffects*, Plant*, 
 void battle_plants_explode(Game*,const BattlePlantEffects*,const PbExplode*,int r,int c,int air_ok);
 /* 爆炸视觉特效入口：亡语爆炸路径用，见 battle_plants.c 的实现注释。 */
 void battle_plants_explode_visual(Game*,const PbExplode*,int r,int c,const char *name);
+/* 僵尸侧复用整行火焰特效（kind 14 = Fire / 15 = IceFire），铺法同火爆辣椒。 */
+void battle_plants_fire_line_visual(Game*,int row,int col,int kind);
 void battle_plants_death_spawn(Game*,const BattlePlantEffects*,Plant*,int r,int c);
 /* WallnutSquash 亡语砸击：plant_destroy 在它被啃死/砸死时调用，对所在格僵尸
  * 结算一次跳砸（1800）并保留 roll_pending 播完 Roll 动画再移除本体。 */

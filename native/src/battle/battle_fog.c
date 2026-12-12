@@ -121,6 +121,10 @@ void battle_fog_reset(Game *w, const TowerDefenseLevelConfig *lv) {
 	w->fog_offset = 0.0f;
 	w->fog_blow_t = 0.0f;
 	w->fog_phase = 0.0f;
+	/* v317：撤退动画状态必须每局从零开始，否则上一局没播完就退出会带脏值进来。 */
+	w->fog_retreat_left = 0;
+	w->fog_retreat_t = 0.0f;
+	w->fog_retreat_step = 0;
 	fog_look_seed(w);
 
 	int begin = battle_fog_begin_column(lv);
@@ -131,6 +135,7 @@ void battle_fog_reset(Game *w, const TowerDefenseLevelConfig *lv) {
 	if (left > FOG_GRID_X - 1) left = FOG_GRID_X - 1;
 	w->fog_on = 1;
 	w->fog_left = left;
+	w->fog_retreat_left = left;
 	/* 和原版 Board::StartLevel 一样：雾先整片推到屏外，再用 2 秒滑进来。 */
 	w->fog_blow_t = FOG_ENTER_SEC;
 	w->fog_offset = battle_fog_max_offset(w);
@@ -257,14 +262,24 @@ static void fog_clear_motes(Game *w, int cols, int rows, float dt) {
     }
 }
 
-int battle_fog_retreat(Game *w) {
+int battle_fog_retreat_step(Game *w, int step, int limit) {
     if (!w || !w->fog_on) return 0;
+    if (step <= 0) step = 1;
+    /* limit<=0 / 越界 = 撤到屏幕尽头（fog_left==cols 时渲染循环自然不画）。 */
+    if (limit <= 0 || limit > w->cols) limit = w->cols;
     int left = w->fog_retreat_t > 0.0f ? w->fog_retreat_left : w->fog_left;
-    int limit = w->cols - 2;
     if (left >= limit) return 0;
-    w->fog_retreat_left = left + 2 < limit ? left + 2 : limit;
+    int next = left + step;
+    if (next > limit) next = limit;
+    w->fog_retreat_left = next;
+    w->fog_retreat_step = next - left;
     if (w->fog_retreat_t <= 0.0f) w->fog_retreat_t = FOG_RETREAT_SEC;
     return 1;
+}
+
+int battle_fog_retreat(Game *w) {
+    if (!w) return 0;
+    return battle_fog_retreat_step(w, 2, w->cols - 2);
 }
 
 void battle_fog_update(Game *w, float dt) {

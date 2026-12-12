@@ -34,5 +34,5 @@ int main(void){png_sprite_cache_init();add(0,"a__part000.png",0x1000);int local=
  png_sprite_cache_clear_requests();assert(!g_request_count&&g_cache[2].valid); /* transitions cancel I/O, not resident ownership */
  puts("PASS exact pages, gray keys, legacy strips, request deduplication, visible protection, deferred retirement and churn records");}
 ''')
- subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(PC/'include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(d/'policy.c'),'-o',str(d/'policy')],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(PC/'include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(PC/'pvz_cache_stubs.c'),str(d/'policy.c'),'-o',str(d/'policy')],check=True)
  subprocess.run([str(d/'policy')],check=True)

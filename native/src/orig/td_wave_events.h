@@ -195,6 +195,14 @@ static const TDWaveEvent WAVE_EVENTS[] = {
     { "Level2_15", 17, WAVE_EV_PORTAL_CHANGE, "", 0, 0, 0, 0, 0.00f },
     { "Level2_6", 10, WAVE_EV_MAP_CHANGE, "FrontlawnNightDeep", 0, 0, 0, 0, 30.00f },
     { "Level2_6", 10, WAVE_EV_TIPS, "太阳开始慢慢升起了！", 0, 0, 0, 0, 2.00f },
+    /* v318（2026-12-12，用户要求）：第六章收尾也来一次天亮。
+     * 6-14 = Dave6_20，波表复用 Level5_10（21 波），wave 为 0-based → 20 = 最后一波。
+     * 切 DaveHighlandDay，与 3-10 收尾同一张白天雪原图；MAP_GEOM 三者
+     * （Day / Night / Snow）行数、间距、yoffset 完全一致，所以切图不会错位。
+     * 暗度与深夜入睡已改为以运行期地图为准（battle_map_is_night），
+     * 否则这里只会弹提示、画面仍停在最暗的 240。 */
+    { "Dave6_20", 20, WAVE_EV_MAP_CHANGE, "DaveHighlandDay", 0, 0, 0, 0, 60.00f },
+    { "Dave6_20", 20, WAVE_EV_TIPS, "天亮了！", 0, 0, 0, 0, 2.00f },
     { "Level7_20", 0, WAVE_EV_LINE_USE, "LineUseSet", 4, 0, 0, 0, 0.00f },
     { "Level7_20", 0, WAVE_EV_LINE_USE, "LineUseSet", 5, 0, 0, 0, 0.00f },
     { "Level7_20", 7, WAVE_EV_LINE_USE, "LineUseSet", 4, 1, 0, 0, 0.00f },

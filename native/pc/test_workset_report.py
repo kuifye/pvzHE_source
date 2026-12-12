@@ -19,5 +19,5 @@ int main(void){png_sprite_cache_init();png_sprite_cache_set_policy(1);png_sprite
 '''
 with tempfile.TemporaryDirectory() as t:
  p=Path(t);(p/'report.c').write_text(c)
- subprocess.run(['gcc','-std=gnu11','-O1','-g','-fsanitize=address,undefined','-fno-omit-frame-pointer','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(p/'report.c'),'-o',str(p/'report')],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-g','-fsanitize=address,undefined','-fno-omit-frame-pointer','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(R/'native/pc/perf/platform/pvz_cache_stubs.c'),str(p/'report.c'),'-o',str(p/'report')],check=True)
  subprocess.run([str(p/'report')],check=True)

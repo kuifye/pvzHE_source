@@ -119,6 +119,22 @@ static inline float terrain_hl_dy(int row) {
            - (GRID_Y + (float)row * CELL_H);
 }
 
+/* v316：判定专用墙顶高度（world，正值）—— 只和挡子弹有关，不参与渲染。
+ *
+ * 物理上台面是一块平面，高度 Z 处处相同；但高台贴图行高 107、平地网格 99.45，
+ * 同一个 Z 投影到屏幕上就变成 43 / 35.45 / 27.9（每行漂移 7.55）。判定若跟着
+ * 投影走，同一道挡墙会沿纵深倾斜 15 世界单位，于是「第 1 行被打穿、第 3 行却
+ * 被吃掉」—— 豌豆炸弹只消失一部分、双发穿墙，都是这一条造成的。
+ *
+ * 这里给判定一个与投影无关的常量 = 台子的真实高度。取值依据：62 株有枪口植物
+ * 里最高的出膛点是 96.79（花盆 +24 之上的豌豆向日葵），取 100 留余量。
+ * 绘制 / 落位 / 出膛一律仍用 terrain_hl_dy()，画面逐像素不变。 */
+#define DAVE_HIGHLAND_WALL_Z 100.0f
+static inline float terrain_hl_wall_dy(int row) {
+    (void)row;                     /* 三行同一个墙顶：台子是一块平面 */
+    return -DAVE_HIGHLAND_WALL_Z;  /* 符号沿用 terrain_hl_dy（负值 = 更高） */
+}
+
 /* 世界 x 是否落在高台**台面**上（不含两侧坡道）。
  * 判「僵尸是不是站上了高台」必须用这个：坡道上的僵尸高度非 0，
  * 拿 terrain_dy_x()!=0 当判据会把「正在爬坡」的也算成高台单位。 */
@@ -213,6 +229,15 @@ static inline int terrain_point_grid_col(int row,float x){
     if(terrain_is_dave_highland()&&row>=0&&row<DAVE_HIGHLAND_ROWS&&wx>=DAVE_HIGHLAND_X0&&wx<DAVE_HIGHLAND_X0+DAVE_HIGHLAND_COLS*DAVE_HIGHLAND_COL_W)
         return DAVE_HIGHLAND_C0+(int)floorf((wx-DAVE_HIGHLAND_X0)/DAVE_HIGHLAND_COL_W);
     return (int)floorf((wx-GRID_X)/CELL_W);
+}
+/* v359：与上者完全同口径的**连续**格列（不取整），只给需要亚格容差的
+ * 接触框用。普通关仍是 (wx-GRID_X)/CELL_W；高原关仍按 DAVE_HIGHLAND_COL_W。 */
+static inline float terrain_point_grid_col_f(int row, float x) {
+    float wx = x / WORLD_SCALE + CAM_X;
+    if (terrain_is_dave_highland() && row >= 0 && row < DAVE_HIGHLAND_ROWS &&
+        wx >= DAVE_HIGHLAND_X0 && wx < DAVE_HIGHLAND_X0 + DAVE_HIGHLAND_COLS * DAVE_HIGHLAND_COL_W)
+        return DAVE_HIGHLAND_C0 + (wx - DAVE_HIGHLAND_X0) / DAVE_HIGHLAND_COL_W;
+    return (wx - GRID_X) / CELL_W;
 }
 static inline int terrain_zombie_col(int row,float x){
     float wx=(x-24.0f)/WORLD_SCALE+CAM_X;

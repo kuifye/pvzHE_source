@@ -54,6 +54,25 @@
 #include "battle_catapult_rows.h"
 #include "zombie_pogo.h"
 
+/* v338：战斗判定用的植物像素中心 —— 与渲染 plant_visual_pose() 同源。
+ *
+ *   渲染 px = grid_plant_cx(c,span) + plant_base_visual_x(...) + S(terrain_dx_cell(r,c))
+ *   判定 px = grid_plant_cx(c,span)                                + S(terrain_dx_cell(r,c))
+ *
+ * 差的只有 plant_base_visual_x：那是「贴图内容对齐格子」的美术微调，
+ * 属于画面，不属于碰撞箱。除此之外两者逐值相等。
+ *
+ * 为什么不能直接用 terrain_cell_cx(r,c)：它只包了单格格心 cell_cx(col)，
+ * 多格植物（加农炮 / 热狗射手 span=2）会少算半格 = S(CELL_W*0.5)。
+ * 为什么不能直接用 cell_cx(c)：戴夫后院高台那 3x5 格是独立网格，
+ * terrain_dx_cell 非 0 时判定圆会偏 41~50 屏幕像素，超过 0.625 格半径。
+ *
+ * 纯逻辑列号 / 列差判定（zombie_col、abs(zc-c)）**不要**用它 —— 那是网格语义。
+ */
+static inline float plant_hit_cx(int row, int col, int span) {
+    return grid_plant_cx(col, span) + S(terrain_dx_cell(row, col));
+}
+
 typedef struct {
     Game *world;
     const BattlePlantEffects *effects;
@@ -2045,6 +2064,10 @@ static int cell_has_sunpad(const Game *w, int r, int c) {
  * 带 sleep 动画的 24 株（pb_sleeps_at_day）。任何落位路径都得过这里 ——
  * 否则用模仿卡 / 保龄球变出来的蘑菇会绕开咖啡豆直接醒着。 */
 int battle_plants_dark_sleep(const TowerDefenseLevelConfig *level,int type){
+    /* v318：天亮后（6-14 终波切白天图）不再有深夜入睡。
+     * 原判据只看关卡原始 map，Dave6_20 的 darkness 恒为 240，
+     * 会令天亮后新种的植物继续睡。统一改用运行期地图。 */
+    if (!battle_map_is_night(level)) return 0;
     if ((!battle_is_dave_chapter_six(level) && battle_night_darkness(level)<=0) ||
         type<1 || type>TD_PLANT_COUNT) return 0;
     const TowerDefensePlantRow *d=pdef(type);
@@ -2796,7 +2819,7 @@ static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, in
                (abs(z->row - r) <= ml->gridRows);
     }
     {
-        float px = cell_cx(c);
+        float px = plant_hit_cx(r, c, 1);
         float py = cell_cy(r);
         if (ml->stress_cross) {
             float dx=fabsf(z->x-px), dy=fabsf(cell_cy(z->row)-py);
@@ -2853,7 +2876,7 @@ static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, in
  * 返回位掩码：bit0 右 / bit1 下 / bit2 左 / bit3 上。 */
 static int stress_hit_dirs(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c, int air_ok) {
     int mask = 0;
-    float px = cell_cx(c), py = cell_cy(r);
+    float px = plant_hit_cx(r, c, 1), py = cell_cy(r);
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
         Zombie *z = &ctx->world->zombies[i];
         if (!z->used || z->hypno) continue;
@@ -3231,7 +3254,7 @@ if (pb_is_chomper(p->type)) {
     p->melee_timer += dt;
     if (p->melee_timer >= 1.5f) {
         p->melee_timer = 0;
-        float px = cell_cx(c);
+        float px = plant_hit_cx(r, c, 1);
         /* 只吃身前：原作 ChomperComponent 的 suckShape 在正前方，
          * 且 BiteForwardSideTolerance=4 表明是严格的「朝前」判定。
          * v193c：三叶大嘴花 suckUse=true（ChomperBlowDefinition.res），
@@ -3277,7 +3300,7 @@ static int comp_garlicchomper_try(BattlePlantsContext *ctx, Plant *p, int r, int
 
     /* 索敌：身前同一行、贴地、最近的一只。蒜系咬不到飞行单位
      * （原作 AttackComponent 的线段判定是贴地的，与其余大嘴花同口径）。 */
-    float px = cell_cx(c);
+    float px = plant_hit_cx(r, c, 1);
     float back = S(CELL_W * 0.35f);
     float front = S(CELL_W * GARLIC_CHOMPER_RANGE_CELLS);
     int pick = -1;
@@ -3346,7 +3369,7 @@ static void snowshroom_spawn_wave(BattlePlantsContext *ctx, Plant *p) {
 			b->hit_radius = S(22.0f);
 			/* v126：x 放宽到 ±0.7 格（允许视觉跨格），起始高度与下落速度各自
 			 * 独立随机 —— 原来 x 只有 ±半格、y 恒 -40、vy 恒 400，一排排像点名。 */
-			b->x = cell_cx(c) + ctx->effects->rndf(-S(CELL_W) * 0.7f, S(CELL_W) * 0.7f);
+			b->x = plant_hit_cx(r, c, 1) + ctx->effects->rndf(-S(CELL_W) * 0.7f, S(CELL_W) * 0.7f);
 			b->y = -S(ctx->effects->rndf(10.0f, 220.0f));
 			b->vy = S(ctx->effects->rndf(320.0f, 520.0f));
 			b->ox = b->x; b->oy = b->y;
@@ -3557,7 +3580,7 @@ if (pb_is_fan(p->type)) {
      * 全场索敌，这里改用通用 check_ray_hit 打一条全屏水平射线
      * （all_line=1），命中即开火，语义对齐原作。 */
 float oy = cell_shot_y(r);
-int has = check_ray_hit(ctx, cell_cx(c), oy, GROUND_RIGHT_S, oy,
+int has = check_ray_hit(ctx, plant_hit_cx(r, c, 1), oy, GROUND_RIGHT_S, oy,
     air_ok, 1, r, 0) >= 0;
 /* v49：上面这条射线是水平的（oy 固定在本行高度），
      * 只能命中本行；补全屏判定，扇形本该探到邻行。 */
@@ -3679,7 +3702,7 @@ static void comp_guardnut_update(BattlePlantsContext *ctx, Plant *p, int r, int 
     if (p->melee_timer < interval) return;
     p->melee_timer = 0.0f;
 
-    float px = cell_cx(c);
+    float px = plant_hit_cx(r, c, 1);
     float x0 = px + S(GUARD_NUT_BOX_OFF_X - GUARD_NUT_BOX_W * 0.5f);
     float x1 = px + S(GUARD_NUT_BOX_OFF_X + GUARD_NUT_BOX_W * 0.5f);
     float half_h = S(GUARD_NUT_BOX_H) * 0.5f;
@@ -3742,7 +3765,7 @@ static void comp_wizard_update(BattlePlantsContext *ctx, Plant *p, int r, int c,
 
     int proj = proj_by_name("PumpkinWizard");
     if (proj <= 0) return;
-    float bx = cell_cx(c);
+    float bx = plant_hit_cx(r, c, 1);
     float by = cell_cy(r) - S(40.0f);      /* 从头顶那团火里出来 */
     unsigned char picked[ZOMBIE_COUNT];
     memset(picked, 0, sizeof(picked));
@@ -3810,7 +3833,7 @@ static void comp_lily_magic_update(BattlePlantsContext *ctx, Plant *p, int r, in
     if (p->fire_timer < LILY_MAGIC_SEC) return;
     int proj = proj_by_name("MagicShock");
     if (proj <= 0) return;
-    float px = cell_cx(c);
+    float px = plant_hit_cx(r, c, 1);
     Zombie *best = NULL;
     float best_dx = 1e9f;
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
@@ -3905,7 +3928,7 @@ void battle_plants_hypno_light_announce(Game *w, int r, int c) {
                 Plant *q = &w->plants[rr][cc][sl];
                 if (!q->used || !pb_is_hypno_light(q->type)) continue;
                 if (q->asleep || q->flash_n >= HYPNO_LIGHT_MAX_FLASH) continue;
-                float bx = cell_cx(cc) + S(20.0f);
+                float bx = plant_hit_cx(rr, cc, 1) + S(20.0f);
                 float by = cell_cy(rr) - S(30.0f);
                 if (!plant_spawn_bullet_angled(&ctx, bx, by, rr, proj, 0.0f,
                                                HYPNO_LIGHT_FLASH_SPEED,
@@ -4211,7 +4234,7 @@ static int plant_shot_lane_has_target(BattlePlantsContext *ctx, int r, int c,
  * 「只有本行有僵尸才开火」会让三行检索形同虚设。
  * 判据与 check_ray_hit 一致：非魅惑 / 非濒死 / 非地下 / 非蹦极，且在前方。 */
 static int magnet_cornpult_in_rows(BattlePlantsContext *ctx, int r, int c) {
-    float sx = cell_cx(c);
+    float sx = plant_hit_cx(r, c, 1);
     for (int k = 0; k < ZOMBIE_COUNT; ++k) {
         Zombie *z = &ctx->world->zombies[k];
         if (!z->used || z->hypno || z->dying) continue;
@@ -4466,7 +4489,7 @@ static void plant_fire_lane_corn_rotater(BattlePlantsContext *ctx, Plant *p, int
     PbShot ps;
     if (!pb_shot(p->type, &ps)) return;
     float dmg = d->projectileDamage > 0.0f ? d->projectileDamage : 20.0f;
-    float bx = cell_cx(c);
+    float bx = plant_hit_cx(row, c, 1);
     float by = cell_shot_y(row) - S(plant_fire_lift_at(ctx->world, row, c));
     int air_ok = pb_shot_can_hit_air(p->type);
     audio_sfx_play_pick("ProjectileThrow", 2);
@@ -4596,7 +4619,7 @@ static void fire_queen_ring(BattlePlantsContext *ctx, int r, int c, int ptype,
     int n = (d->fireNum > 0) ? d->fireNum : 1;
     float dmg = d->projectileDamage > 0.0f ? d->projectileDamage : 20.0f;
     int air_ok = pb_shot_can_hit_air(ptype);   /* 仅 Spike 弹种能打气球；纯追踪(FirePea)不再能 */
-    float bx = cell_cx(c);
+    float bx = plant_hit_cx(r, c, 1);
     /* v228：环射（女王/全圆弹幕）的出膛点同样跟随底座。 */
     float by = cell_shot_y(r) - S(plant_fire_lift_at(ctx->world, r, c));
     audio_sfx_play_pick("ProjectileThrow", 2); /* 与通用枪口一致 */
@@ -4662,7 +4685,7 @@ static int queen_ring_update(BattlePlantsContext *ctx, Plant *p, int r, int c,
 static void fire_marigold_ring(BattlePlantsContext *ctx, int r, int c, int ptype,
                                const TowerDefensePlantRow *d) {
     int n = (d->fireNum > 0) ? d->fireNum : 8;
-    float bx = cell_cx(c);
+    float bx = plant_hit_cx(r, c, 1);
     /* v228：环射出膛点同样跟随底座。 */
     float by = cell_shot_y(r) - S(plant_fire_lift_at(ctx->world, r, c));
     int air_ok = pb_shot_can_hit_air(ptype);
@@ -5139,6 +5162,14 @@ static void explosion_visual_cell(Game *world, int row, int col, float delay, in
         break;
     }
 }
+/* 2026-12-12：僵尸侧整行火焰视觉入口（辣椒僵尸自爆 / 冰炬魅惑菇亡语）。
+ * 与植物侧 explosion_visual() 的 LINE 分支走同一套铺法：从源列向两侧
+ * 每格延迟 0.025s 展开；kind 14 = 火爆辣椒 Fire，15 = 冰焰 IceFire。
+ * 伤害早已在调用方一次性结算，这里只补画面，池满静默丢弃。 */
+void battle_plants_fire_line_visual(Game *world, int row, int col, int kind) {
+    for (int cc = -1; cc <= COLS; ++cc)
+        explosion_visual_cell(world, row, cc, 0.025f * (float)abs(cc - col), kind);
+}
 /* v218：爆炸视觉按植物名查 kind 的公共表。
  *
  * 抽成独立函数是为了让「爆炸坚果（保龄球）复用樱桃炸弹那一发」不用把
@@ -5487,19 +5518,49 @@ static void explode_settle(BattlePlantsContext *ctx, const PbExplode *ex,
     plant_destroy(ctx->world, p, PLANT_DIE_EXPLODE, NULL);
 }
 
+/* v359：地雷接触框 = 本格 + 左右各 0.25 格（总宽 1.5 格 / 120 屏幕像素）。
+ * 0.25 = 旧本格 1 格与 v316 本格±1 列之间的中间档；只影响「踩雷」触发，
+ * 引爆后的整行 1800 伤害形状完全不动。 */
+#define MINE_CONTACT_PAD 0.25f
+
 /* 接触引爆判定：与原伤害结算保持同一 explode_grid_hit 窗口。
  * LINE 用 jalaMask 逐行，ROW/CROSS 判断是否跨列，SLASH 看任意有效目标；
  * 不加入新过滤条件（例如 dying/hypno），避免改变旧版触发范围。
  * 本函数只判断是否触发，不执行伤害，不消耗随机数。 */
 static int plant_explode_contact_trigger(BattlePlantsContext *ctx,
-        const PbExplode *ex, int r, int c, int air_ok) {
+        int type, const PbExplode *ex, int r, int c, int air_ok) {
     int trigger = 0;
-    /* ---- 接触引爆（土豆雷家族）：上膛后踩进判定框才炸 ---- */
+
+    /* v358（2026-12-12，用户报「火爆地雷一出土就炸」）：
+     * 土豆雷家族的**接触框**一律是自身所在格（v359 起再加 0.25 格微容差），
+     * v316 把 ex.method==PB_EXP_LINE 的触发窗放宽到「本格 ±1 列」，
+     * 依据是 ExplodePreviewRectangle 的 160x49 预览框 —— 那是**伤害预览**，
+     * 不是 PotatoComponent 的 CanAttackOnContact 触发框。原作
+     * TowerDefensePlantPotatoMineR.cs 只是把 readyTime=15 交给 PotatoComponent，
+     * 触发走的就是普通土豆雷那套；LINE 只决定引爆后伤害铺满整行。
+     * 后果：僵尸还在隔壁格、甚至只是从右侧接近，上膛一完成就炸，
+     * 看起来像「一出土就直接爆炸」。这里提前分流到「本格 + 0.25 格微容差」窗口。 */
+    if (pb_is_potato_mine(type)) {
+        for (int i = 0; i < ZOMBIE_COUNT; i++) {
+            Zombie *z = &ctx->world->zombies[i];
+            if (!z->used) continue;
+            if (z->air && !air_ok) continue;
+            if (z->row != r) continue;
+            /* v358 的本格判定保留；v359 再按身体框给 0.25 格亚格容差。 */
+            if (explode_grid_hit(ex, r, c, z)) { trigger = 1; break; }
+            float zlo = 0.0f, zhi = 0.0f;
+            battle_zombie_body_col_span(z, &zlo, &zhi);
+            if (zhi >= (float)c - MINE_CONTACT_PAD &&
+                zlo <= (float)c + 1.0f + MINE_CONTACT_PAD) { trigger = 1; break; }
+        }
+        return trigger;
+    }
+
+    /* ---- 接触引爆（其余形态）：上膛后踩进判定框才炸 ---- */
     if (ex->method == PB_EXP_LINE) {
-        /* v316 火爆地雷（PlantPotatoMineR）：**伤害**铺满整行，但**触发**
-         * 按原作 ExplodePreviewRectangle 的 160x49 像素框，约 2 格宽，
-         * 即「僵尸踩到本格或左右相邻一格」。原来只判 z->row == rr，
-         * 僵尸刚在屏幕最右端冒头就会把整行点着 —— 那不是踩雷，是遥控。 */
+        /* 非地雷的 LINE 形态（辣椒系）本来就走引信无条件自爆，
+         * 不会进到这条接触分支；这里保留 row 内 ±1 列的旧兜底，
+         * 土豆雷家族已在上面提前按本格窗口返回。 */
         for (unsigned m = ex->jalaMask; m; m &= m - 1) {
             int bit = __builtin_ctz(m);
             int rr = r + bit - PB_JALA_BIAS;
@@ -5643,7 +5704,7 @@ static int plant_try_explosion(BattlePlantsContext *ctx, Plant *p, int r, int c,
         p->explode_timer = 0.0f;
         trigger = 1;
     } else {
-        trigger = plant_explode_contact_trigger(ctx, &ex, r, c, air_ok);
+        trigger = plant_explode_contact_trigger(ctx, p->type, &ex, r, c, air_ok);
     }
 
     if (trigger) {
@@ -5830,7 +5891,7 @@ static void plant_update_spikes(BattlePlantsContext *ctx, Plant *p, int r, int c
      * 这里给框两端各放宽半个僵尸身位（约 18 世界像素），
      * 让站在格子边缘的僵尸也能被扎到。 */
     const float half = (sk.width * 0.5f + 18.0f) * WORLD_SCALE;
-    const float px = cell_cx(c);
+    const float px = plant_hit_cx(r, c, 1);
     const int in_box = plant_spike_has_target(ctx, r, px, half);
 
     p->spike_timer += dt;
@@ -5862,7 +5923,7 @@ static int squash_begin(BattlePlantsContext *ctx,Plant *p,const PbMelee *ml,int 
         Zombie *z=&ctx->world->zombies[i];
         if(!z->used || z->dying || z->hypno || (z->air && !air_ok) || zombie_underground_hidden(z)) continue;
         if(!melee_in_range(ctx,ml,r,c,z)) continue;
-        float d=fabsf(z->x-cell_cx(c)); if(d<distance){distance=d;best=i;}
+        float d=fabsf(z->x-plant_hit_cx(r,c,1)); if(d<distance){distance=d;best=i;}
     }
     if(best<0) return 0;
     p->squash_phase=1; p->squash_elapsed=0.0f;
@@ -5871,7 +5932,7 @@ static int squash_begin(BattlePlantsContext *ctx,Plant *p,const PbMelee *ml,int 
     if (!strcmp(pdef(p->type)->saveName,"PlantBungiSquash"))
         p->visual_action.kind=PLANT_VISUAL_JUMP_UP;
     else
-        p->visual_action.kind=p->squash_target_x<cell_cx(c) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
+        p->visual_action.kind=p->squash_target_x<plant_hit_cx(r,c,1) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
     p->visual_action.elapsed=0.0f;
     audio_sfx_play("SquasHmm");
     return 1;
@@ -5906,7 +5967,7 @@ static void squash_update(BattlePlantsContext *ctx,Plant *p,int r,int c,float dt
         /* LOOK：看向目标（LookLeft/Right @lookAnimeTimeScale2，之后保持末帧）。 */
         if(is_bungi) { p->visual_action.kind=PLANT_VISUAL_JUMP_UP; p->visual_action.elapsed=0.0f; }
         else {
-            p->visual_action.kind=p->squash_target_x<cell_cx(c) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
+            p->visual_action.kind=p->squash_target_x<plant_hit_cx(r,c,1) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
             p->visual_action.elapsed=t*2.0f;
         }
     } else if(t<rise_end) {
@@ -6012,7 +6073,7 @@ static void bungi_squash_update(BattlePlantsContext *ctx, Plant *p, int r, int c
         p->visual_action.kind = PLANT_VISUAL_JUMP_DOWN;
         p->visual_action.elapsed = 0.0f;
         {
-            const float px = cell_cx(c);
+            const float px = plant_hit_cx(r, c, 1);
             const float rad = S(CELL_W * 0.625f);
             for (int i = 0; i < ZOMBIE_COUNT; ++i) {
                 Zombie *z = &ctx->world->zombies[i];
@@ -6651,7 +6712,7 @@ static int plant_is_scaredy(int type) {
 #define SCAREDY_HALF_W_S  S(67.0f)
 
 static int scaredy_has_scare_target(BattlePlantsContext *ctx, int r, int c) {
-    float px = cell_cx(c);
+    float px = plant_hit_cx(r, c, 1);
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
         Zombie *z = &ctx->world->zombies[i];
         if (!z->used || z->hypno) continue;
@@ -6871,7 +6932,7 @@ static void elf_release_spores(BattlePlantsContext *ctx, Plant *p, int r, int c)
     v.life        = 2.0f;
     /* 出膛点：原作 `GetGroundHeight(y) + 10`，也就是脚下略高一点，
      * 这样 36 向里朝下的那几发不会立刻钻地。 */
-    fire_volley_at(ctx, cell_cx(c), cell_cy(r) + S(10.0f + roof_dy_col(ctx->world, c) + terrain_dy_cell(r, c)), r, &v, proj,
+    fire_volley_at(ctx, plant_hit_cx(r, c, 1), cell_cy(r) + S(10.0f + roof_dy_col(ctx->world, c) + terrain_dy_cell(r, c)), r, &v, proj,
                    ELF_SPORE_DMG, 0, 0);
 }
 
@@ -7120,7 +7181,7 @@ static void chomper_pull_target(BattlePlantsContext *ctx, Plant *p, int r, int c
     Zombie *z = battle_zombie_resolve(ctx->world->zombies, p->bite_target);
     if (!chomp_target_available(z, r) || !chomp_can_swallow(z) || chomp_target_evades(z)) return;
     /* 嘴前 = 格心前方 0.55 格（右向植物）。被吸住时不许再啃别的植物。 */
-    float mouth = cell_cx(c) + S(CELL_W * CHOMPER_MOUTH_CELLS);
+    float mouth = plant_hit_cx(r, c, 1) + S(CELL_W * CHOMPER_MOUTH_CELLS);
     float dx = mouth - z->x;
     float step = S(CELL_W * CHOMPER_PULL_CELLS_PER_SEC) * dt;
     if (step <= 0.0f) return;
@@ -7138,7 +7199,7 @@ static void plant_update_bite_pending(BattlePlantsContext *ctx, Plant *p, int r,
     float event_t = profile ? (float)profile->event / profile->fps : 0.0f;
     if (profile && before < event_t && before + dt >= event_t) {
         int classic = !strcmp(d->saveName, "PlantChomper");
-        Zombie *z = classic ? chomp_find_target(ctx, r, cell_cx(c), d->saveName)
+        Zombie *z = classic ? chomp_find_target(ctx, r, plant_hit_cx(r, c, 1), d->saveName)
                             : battle_zombie_resolve(ctx->world->zombies, p->bite_target);
         if (classic && z && !chomp_can_swallow(z)) {
             plant_deal_damage(ctx, z, 40.0f, ctx->effects->damage_zombie);
@@ -7212,7 +7273,7 @@ static void plant_update_blow_pending(BattlePlantsContext *ctx, Plant *p, int r,
 
 static void sunpea_wake_tick(BattlePlantsContext *ctx, Plant *p, int r, int c, float dt) {
     Game *w = ctx->world;
-    float px = cell_cx(c);
+    float px = plant_hit_cx(r, c, 1);
     /* 阳光落地线：battle_world_update_pickups() 里 `if (s->y < cell_cy(3))`
      * 才继续下落，所以 y 到这里就算「已落地」。 */
     float land_y = cell_cy(3);

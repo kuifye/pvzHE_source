@@ -58,6 +58,8 @@ static inline int zombie_are_hostile(const Zombie *a, const Zombie *b) {
  *   battle_zombie_in_grid_window() -> 是否与「格中心 + 行列半径」爆炸窗口相交
  * 只给爆炸 / 灰烬用；子弹碰撞、索敌、啃食仍按锚点算（原作口径）。 */
 void battle_zombie_body_cols(const Zombie *z, int *out_c0, int *out_c1);
+/* v359：同一身体框的连续格列版 [lo,hi]，供亚格容差的接触引爆使用。 */
+void battle_zombie_body_col_span(const Zombie *z, float *out_lo, float *out_hi);
 int  battle_zombie_spans_col(const Zombie *z, int col);
 int  battle_zombie_in_grid_window(int r0, int c0, int range_rows,
                                   int range_cols, const Zombie *z);

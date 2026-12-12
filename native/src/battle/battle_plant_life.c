@@ -15,6 +15,7 @@
 #include "audio_sfx.h"
 #include "battle_hit_flash.h"  /* 受击闪亮：plant_apply_damage 统一置位 */
 #include "battle_world.h"     /* v305：battle_inspiration_plant_gone */
+#include "battle_common.h"    /* v319：冻结免疫位统一判定 */
 #include "battle_geometry.h"  /* v319：伪装向日葵按格中心喷阳光（cell_cx/cell_cy） */
 
 /* ---- v134 按槽位地址反推本体格位 ------------------------------------
@@ -512,6 +513,23 @@ void plant_destroy(Game *w, Plant *p, PlantDeathCause cause,
         /* 死亡生成（原作 DestroySet 一族）：
          * 备用物资掉免费种子卡 / 僵尸坚果出友方巨人。 */
         battle_plants_death_spawn(w, fx, p, row, col);
+    }
+
+    /* v319（2026-12-12，用户要求）：冰冻坚果（PlantIcenut）亡语 ——
+     * 死亡时冻结全场僵尸。图鉴原文是「被啃碎后冻结附近的僵尸」，
+     * 本次按用户口径改成全场，文案同步改在 td_award_descriptions.h /
+     * td_plant_intros.h。时长 3 秒与冰菇窝瓜 / 冰菇王 / 寒光菇同档；
+     * 不带 cold_effect_all 的那 20 点 EventHurt（用户只要求冻结）。
+     * 免疫走统一表：死灵法师 / 骷髅 / 机器人 / 气球飞行态不冻。 */
+    if (cause_runs_deathrattle(cause) &&
+        !strcmp(pb_save_name(type), "PlantIcenut")) {
+        audio_sfx_play("Frozen");
+        for (int i = 0; i < ZOMBIE_COUNT; ++i) {
+            Zombie *z = &w->zombies[i];
+            if (!z->used || z->dying || z->hypno || z->air) continue;
+            if (zombie_buff_immune(z, TD_BUF_FROZEN)) continue;
+            z->freeze = 3.0f;
+        }
     }
 
     /* WallnutSquash 亡语砸击：活着当坚果被啃，被啃死/砸死时跳砸一次

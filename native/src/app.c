@@ -1369,7 +1369,7 @@ int app_shop_orig_grant(const char *key,int count) {
 static int progress_record_valid(ProgressRecord *s){
  if (s->order_version == 4) {
     int frontier = s->max_unlocked;
-    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT +
+    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT +
                                       TD_ORDER_V4_REMOVED_COUNT)
         return 0;
     for (int i = 0; i < TD_ORDER_V4_REMOVED_COUNT; ++i)
@@ -1378,14 +1378,14 @@ static int progress_record_valid(ProgressRecord *s){
  }
  if (s->order_version == 5) {
     int frontier = s->max_unlocked;
-    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT)
+    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT)
         return 0;
     for (int i = 0; i < TD_ORDER_V5_REMOVED_COUNT; ++i)
         if (TD_ORDER_V5_REMOVED[i] < frontier) --s->max_unlocked;
     s->order_version = 6;
  }
  if (s->order_version == 6) {
-    int old_count = TD_MAIN_ORDER_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT;
+    int old_count = TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT;
     if (s->max_unlocked < 0 || s->max_unlocked >= old_count ||
         s->completed_count < 0 || s->completed_count > APP_MAX_COMPLETED_LEVELS) return 0;
     if (s->max_unlocked == old_count - 1) {
@@ -1427,10 +1427,26 @@ static int progress_record_valid(ProgressRecord *s){
   * 恰好停在 9-20 的（== 139）不减 —— 迁移后同一位置就是原 9-21。
   * completed_levels 存的是关卡名（稳定 ID），无需改动。 */
  if (s->order_version == 9) {
-    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V9_REMOVED_COUNT) return 0;
+    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT + TD_ORDER_V9_REMOVED_COUNT) return 0;
     for (int i = 0; i < TD_ORDER_V9_REMOVED_COUNT; ++i)
         if (TD_ORDER_V9_REMOVED[i] < s->max_unlocked) --s->max_unlocked;
     s->order_version = 10;
+ }
+ /* v11（2026-12-12，用户要求）：第六章雪雾段 9 关压到 3 关，
+  * Dave6_12/13/15/16/17/18 下线（第六章 20 关 -> 14 关）。
+  * max_unlocked 是 v10 表（143 关）的下标；落在这 6 个位置之后、以及
+  * 恰好停在被删关上的都要前移 —— 用 `<` 而非 `<=`，迁移后停在被删关的
+  * 玩家会落到同一位置的下一关，不会卡死。
+  * completed_levels 存关卡名（稳定 ID），被删关的通关记录保留但不再展示。 */
+ if (s->order_version == 10) {
+    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT) return 0;
+    /* 必须拿原始 frontier 做比较：本层一次删 6 个，若边减边比，
+     * 基准会随 --s->max_unlocked 一起漂移，后面的删除点会被漏算（off-by-one）。
+     * v4/v5 两层历史上也是这种写法，但都已固化，不再改动。 */
+    int frontier = s->max_unlocked;
+    for (int i = 0; i < TD_ORDER_V10_REMOVED_COUNT; ++i)
+        if (TD_ORDER_V10_REMOVED[i] < frontier) --s->max_unlocked;
+    s->order_version = 11;
  }
  if (s->adventure_clear_count < 0) return 0;
 

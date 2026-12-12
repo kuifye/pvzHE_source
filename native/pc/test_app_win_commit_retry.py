@@ -45,6 +45,7 @@ harness = r'''
 enum { SCENE_AWARD=10, SCENE_MODES=11 };
 typedef struct {
     int completed_count, max_unlocked, level_index;
+    int adventure_clear_count;
     char completed_levels[8][64];
     int64_t coins;
     char award_plant[64];
@@ -60,6 +61,7 @@ static int app_level_completed(const char *name) {
     return 0;
 }
 static Level *app_level(void) { return &level; }
+static Level *app_level_at(int i) { (void)i; return &level; }
 static int app_mark_level_completed(const char *name) {
     if(app_level_completed(name))return 1;
     if(app.completed_count==8)return 0;

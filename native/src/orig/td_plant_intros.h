@@ -63,7 +63,7 @@ static const PlantIntro TD_PLANT_INTROS[] = {
 	{ "PlantIceSunMine", "触发式爆炸型寒光菇！" },
 	{ "PlantIceSunShroom", "寒光菇可以冻结僵尸，并提供相对应的阳光。" },
 	{ "PlantIceTallnut", "高冰果具有极强的防守能力！还能发射子弹！" },
-	{ "PlantIcenut", "发射冰弹攻击僵尸，被啃碎后冻结附近的僵尸。" },
+	{ "PlantIcenut", "发射冰弹攻击僵尸，被啃碎后冻结全场的僵尸。" },
 	{ "PlantImitaterW", "坚果模仿者能随机变成一种小坚果。" },
 	{ "PlantJalaCherryBomb", "樱桃辣椒可以摧毁三条线上的敌人。" },
 	{ "PlantJalaGhost", "魔鬼辣椒能燃烧两条斜线范围内的所有僵尸。" },

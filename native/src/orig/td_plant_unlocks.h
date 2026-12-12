@@ -262,8 +262,15 @@ static const PlantUnlockReward PLANT_UNLOCK_REWARDS[] = {
  *   - PlantSquashVase（罐子窝瓜）：本批被 全息土豆雷 从 9-4 换下；
  *   - PlantDiceBomb（科技骰子炸弹）：本批被 机械防爆南瓜 从 9-8 换下（原 Level9_12 死条目已删）；
  *   - PlantHammerLight（荧光木槌）：从 8-10 换下，但仍在挑战关预置卡组（CH_L084/086/124）可获取，非硬孤儿。 */
-    /* Current 20-stage order lives in td_level_order.h. Bonus plants from
-     * removed stages follow the recipient's original reward. */
+    /* Current 14-stage order lives in td_level_order.h.
+     * v317（2026-12-12，用户要求）：雪雾段 9 关压到 3 关，
+     * Dave6_12/13/15/16/17/18 下线；被删关的奖励按「跟着承接关走」并入保留的三关，
+     * 每关 3~4 张（奖励页一页一张，会连翻，用户已确认接受）：
+     *   6-12（Dave6_11）：火焰南瓜壳 / 冰坚果 / 辣椒小喷菇 / 冰阳光菇
+     *   6-13（Dave6_14）：寒冰仙人掌 / 雪花地刺 / 荧光魅惑菇
+     *   6-14（Dave6_20）：极寒冰瓜投手 / 雪花寒冰菇 / 寒冰炸弹 / 治愈路灯花
+     * 辣椒小喷菇全表只此一条来源（v316 原本登在 Dave6_12），必须跟着前移，
+     * 否则删关后直接绝迹。被删关的旧通关记录由下面 LEGACY 表继续认。 */
     {"Dave6_01", "PlantNutFlower"},
     {"Dave6_02", "PlantSeaShroomMagic"},
     {"Dave6_02", "PlantStarCaltrop"},
@@ -275,18 +282,16 @@ static const PlantUnlockReward PLANT_UNLOCK_REWARDS[] = {
     {"Dave6_08", "PlantPotatoMineR"},
     {"Dave6_10", "PlantJalapult"},
     {"Dave6_11", "PlantPumpkinFire"},
-    {"Dave6_12", "PlantIcenut"},
-    /* v316（用户 2026-12-03）：「给 6-12 加一种植物奖励，名字叫辣椒小喷菇」。
-     * 这一关原本只发冰坚果；同一关多条 = 一关发两张卡，奖励页会一页页翻。 */
-    {"Dave6_12", "PlantJalaPuffShroom"},
-    {"Dave6_13", "PlantIceSunShroom"},
+    {"Dave6_11", "PlantIcenut"},
+    {"Dave6_11", "PlantJalaPuffShroom"},
+    {"Dave6_11", "PlantIceSunShroom"},
     {"Dave6_14", "PlantIceCactus"},
-    {"Dave6_15", "PlantCaltropSnow"},
-    {"Dave6_16", "PlantHypnoShroomLight"},
-    {"Dave6_17", "PlantSnowShroom"},
-    {"Dave6_18", "PlantIceBomb"},
-    {"Dave6_18", "PlantMedicPlantern"},
+    {"Dave6_14", "PlantCaltropSnow"},
+    {"Dave6_14", "PlantHypnoShroomLight"},
     {"Dave6_20", "PlantWinterMelonX"},
+    {"Dave6_20", "PlantSnowShroom"},
+    {"Dave6_20", "PlantIceBomb"},
+    {"Dave6_20", "PlantMedicPlantern"},
     {"Dave6_21", "PlantMelonnut"},
     {"Dave6_22", "PlantPumpLantern"},
     {"Dave6_22", "PlantFireSnowPea"},
@@ -358,6 +363,15 @@ static const PlantUnlockReward PLANT_UNLOCK_LEGACY_REWARDS[] = {
     {"Dave6_03", "PlantStarCaltrop"},
     {"Dave6_09", "PlantPotatoMineR"},
     {"Dave6_19", "PlantMedicPlantern"},
+    /* v317：雪雾段缩编下线 6 关，旧存档在这 6 关拿过的仍继续认。 */
+    {"Dave6_12", "PlantIcenut"},
+    {"Dave6_12", "PlantJalaPuffShroom"},
+    {"Dave6_13", "PlantIceSunShroom"},
+    {"Dave6_15", "PlantCaltropSnow"},
+    {"Dave6_16", "PlantHypnoShroomLight"},
+    {"Dave6_17", "PlantSnowShroom"},
+    {"Dave6_18", "PlantIceBomb"},
+    {"Dave6_18", "PlantMedicPlantern"},
     {"Level2_12", "PlantSpringFumeShroom"},
     {"Level2_8", "PlantTabooDoomShroom"},
     {"Level3_13", "PlantSeaStar"},

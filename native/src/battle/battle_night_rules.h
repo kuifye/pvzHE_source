@@ -24,11 +24,24 @@ static inline float battle_night_darkness(const TowerDefenseLevelConfig *lv){
   return 70.0f+170.0f*(float)(n-1)/19.0f;
  return 222.0f;
 }
+/* v317（2026-12-12，用户要求）：雪雾段缩到 3 关，
+ *   6-12 = Dave6_11 / 6-13 = Dave6_14 / 6-14 = Dave6_20。
+ * 只有 6-12 保留开局雾，由第 2 波起「每波右移 3 列」的演出散掉；
+ * 6-13 / 6-14 一进关就是无雾的雪地（battle_night_darkness 仍生效，只是不画雾）。 */
+static inline int battle_is_dave_snow_fog(const char *name){
+ return name && (!strcmp(name,"Dave6_11") || !strcmp(name,"Dave6_14") || !strcmp(name,"Dave6_20"));
+}
+/* 需要「进关有雾、按波散掉」的雪雾关：只有 6-12。 */
+static inline int battle_night_fog_dissolve(const TowerDefenseLevelConfig *lv){
+ return lv && lv->name && !strcmp(lv->name,"Dave6_11");
+}
 static inline int battle_night_fog_columns(const TowerDefenseLevelConfig *lv){
  int intro=battle_night_fog_intro(lv);
  if(intro==1)return 6;
  if(intro==2)return 1;
  if(intro)return intro+1;
+ if(battle_is_dave_snow_fog(lv ? lv->name : NULL))
+  return battle_night_fog_dissolve(lv) ? 6 : 0;
  if(battle_night_darkness(lv)>0)return 6;
  return 0;
 }

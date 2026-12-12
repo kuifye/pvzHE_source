@@ -24,6 +24,10 @@ void battle_fog_reset(Game *w, const TowerDefenseLevelConfig *lv);
  * 由 battle.c 在植物更新之后调用（原版 UpdateGame 的顺序）。 */
 void battle_fog_update(Game *w, float dt);
 int battle_fog_retreat(Game *w);
+/* 按指定步长右移首雾列：step 列/次，limit 是上限列号（传 w->cols = 可以撤到全屏无雾）。
+ * 返回 1 = 本次真的推进了，0 = 已到上限或本关无雾。
+ * battle_fog_retreat() 等价于 step=2 / limit=cols-2 的旧行为，留给 6-1..6-3 引导关。 */
+int battle_fog_retreat_step(Game *w, int step, int limit);
 
 /* 以 (col,row) 为心清雾。size 语义与原版 ClearFogAroundPlant() 完全一致：
  *   size == 4 → 宽 7 高 5 的扁平菱形（|dx|<=3 且 |dy|<=2 且 |dx|+|dy|<=4，31 格几何上限）

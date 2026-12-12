@@ -30,6 +30,10 @@ static inline int battle_projectile_ground_hit(const Game *map, Bullet *b,
     if (!map) return 0;
     if (projectile_hit_roof(map->is_roof ? map : NULL, b)) return 1;
     if (!terrain_is_dave_highland()) return 0;
+    /* v316：仙人掌族置 terrain_lock 直穿台阶。这个位过去是死的 —— 它们其实靠
+     * 出膛抬 63/77 屏幕像素把 fly_z 顶过旧门槛才「穿」过去；墙顶统一到 100
+     * 之后必须真在这里放行。屋顶判定在本句之前，不受影响。 */
+    if (b->terrain_lock) return 0;
 
     const float left = W2SX(DAVE_HIGHLAND_X0);
     const float right = W2SX(DAVE_HIGHLAND_X0 + DAVE_HIGHLAND_COLS * DAVE_HIGHLAND_COL_W);
@@ -42,12 +46,14 @@ static inline int battle_projectile_ground_hit(const Game *map, Bullet *b,
     const float to_y = b->y + row_offset;
     float first = INFINITY;
     for (int row = 0; row < DAVE_HIGHLAND_ROWS; ++row) {
-        if (b->fly_z - body_radius >= -terrain_hl_dy(row)) continue;
+        if (b->fly_z - body_radius >= -terrain_hl_wall_dy(row)) continue;
         const float top = W2SY(GRID_Y + row * CELL_H);
         const float bottom = top + S(CELL_H);
         if (old_x > left && old_x < right && from_y >= top && from_y < bottom) {
-            first = 0.0f;
-            break;
+            /* v316：起点落在本行矩形里 = 从台面上发射，这一行对它不构成墙。
+             * 旧写法 first=0 会当场销毁：墙顶抬到 100 之后，台面上每株植物的
+             * 子弹出生点都在矩形内，会被自己的台子吃掉。跳过该行即可自由飞出。 */
+            continue;
         }
         float t;
         if (battle_segment_rect_entry(old_x, from_y, b->x, to_y, left, top, right, bottom, &t))

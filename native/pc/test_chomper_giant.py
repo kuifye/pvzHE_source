@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory() as temp:
 #include <assert.h>
 #include <stdio.h>
 #include "battle_plants.c"
-Game g;float GRID_X=248,GRID_Y=75,CELL_W=80,CELL_H=98,CAM_X=90.6f,CAM_Y=0;static int sounds;
+Game g;const TowerDefenseLevelConfig *g_level;float GRID_X=248,GRID_Y=75,CELL_W=80,CELL_H=98,CAM_X=90.6f,CAM_Y=0;static int sounds;
 static const TowerDefensePlantRow plant={.saveName="PlantChomperBlow"};
 static const TowerDefensePlantRow classic={.saveName="PlantChomper"};
 const TowerDefensePlantRow *pdef(int type){return type==1?&classic:&plant;}

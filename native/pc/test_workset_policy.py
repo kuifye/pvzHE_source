@@ -62,7 +62,7 @@ int main(int argc,char**argv){assert(argc==2);png_sprite_cache_init();png_sprite
  return 0;
 }''')
  exe=d/'workset'
- subprocess.run(['gcc','-std=gnu11','-O1','-g','-fsanitize=address,undefined','-fno-omit-frame-pointer','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(d/'workset.c'),'-o',str(exe)],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-g','-fsanitize=address,undefined','-fno-omit-frame-pointer','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(R/'native/pc/perf/platform/pvz_cache_stubs.c'),str(d/'workset.c'),'-o',str(exe)],check=True)
  rows=[]
  for policy in ['lru','dynamic']:
   result=subprocess.run([str(exe),policy],check=True,text=True,capture_output=True);row=json.loads(result.stdout);rows.append(row);print(json.dumps(row))

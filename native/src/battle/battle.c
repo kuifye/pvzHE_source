@@ -674,10 +674,10 @@ static void gloom_spawn(const Bullet *b, Zombie *target) {
  *
  * FirePeaS（普通豌豆被点燃后的火豌豆）：
  *   直击 40；红热闪红 0.3 秒；
- *   v235（维护者 2026-11-12）：「增加 10 点灼烧伤害，灼烧两次」——
- *     重新挂上燃烧，10 dps × 2 秒 = 合计 20（第 1 秒、第 2 秒各结算一次，
- *     挂身火焰也因此正好补两团——BURN_SPLAT_INTERVAL = 1.0s）。
- *     v194 曾经把这段持续伤害整段关掉，现在按新数值恢复，不要按旧值 40dps 改。
+ *   灼烧：v242 起走离散跳伤，20 点 × 2 跳 = 40，每 1 秒跳一次；
+ *     v366（用户 2026-12-12）「烧灼伤害增加两跳」—— 跳数 2 -> 4，
+ *     即 20 点 × 4 跳 = 80、持续 4 秒（挂身火焰每跳补一团，同步变四团）。
+ *     v194 曾经把这段持续伤害整段关掉，v235 恢复；别按旧值 40dps 改。
  *   对命中点 1.25 格内的其它僵尸造成 10 点二次伤害，并挂红热（不挂燃烧：
  *     原作的 BuffBurn 在 hitTargetEventList，只作用于直击目标）。
  *
@@ -685,9 +685,10 @@ static void gloom_spawn(const Bullet *b, Zombie *target) {
  *   直击 15；命中挂燃烧 3 秒合计 30（10dps）、红热闪红 0.3 秒；
  *   同格其它僵尸吃 30% 直伤并挂红热（随直击伤害联动）。
  *
- * 坚果头免疫（v194）：名字带 "Wallnut" 的僵尸（坚果僵尸 / 套盒坚果僵尸 /
- * 坚果草耙僵尸…）**完全不吃火焰的附加效果** —— 火豌豆打它只等于普通豌豆
- * （直伤减半回 20），不挂燃烧、不挂红热、也不会被火豌豆的溅射波及。
+ * 坚果头（v194 的豁免已在 v366 撤销）：用户 2026-12-12「坚果僵尸改回吃
+ * 火焰豌豆伤害」—— 名字带 "Wallnut" 的僵尸现在和普通僵尸完全一样：吃 40
+ * 直伤、吃灼烧跳伤、也会被 1.25 格溅射波及。zombie_is_wallnut_head() 只剩
+ * powshroom_after_hit()（火爆菇）在用，别再往火豌豆链路里加回来。
  *
  * 两者共同规则：如果直击目标还是「有护甲的梯子僵尸 / 铁门僵尸」，
  * 梯子或铁门会把烧灼与溅射一起吸收 —— 只结算直击弹伤，不挂燃烧、
@@ -698,20 +699,19 @@ static void gloom_spawn(const Bullet *b, Zombie *target) {
  * 所以这里按**整名**比较，别用 strstr。 */
 #define FIRE_PEA_SPLASH_SCALE 0.3f
 #define FIREPEA_BURN_DPS      10.0f   /* v216 平衡性调整：30->10，3 秒合计 30 */
-/* v242：火炬版火豌豆 FirePeaS 灼烧改为**离散跳伤**——烧 2 次、每次 20
- * （合计 40），每 1 秒跳一次（与挂身火焰周期对齐）。女王弹 FirePea 不受影响。 */
+/* v242：火炬版火豌豆 FirePeaS 灼烧改为**离散跳伤**，每 1 秒跳一次（与挂身火焰
+ * 周期对齐）；v366（用户 2026-12-12）跳数 2 -> 4（「烧 n 下改成烧 n+2 下」），
+ * 单跳仍是 20 —— 合计 40 -> 80、持续 4 秒。女王弹 FirePea 不受影响。 */
 #define FIREPEAS_BURN_TICK_DMG  20.0f
-#define FIREPEAS_BURN_TICKS      2
+#define FIREPEAS_BURN_TICKS      4
 #define FIREPEAS_BURN_TICK_INT   1.0f
 #define FIREPEAS_SPLASH_DMG   10.0f   /* v194：30 -> 10（1.25 格二次伤害） */
 #define FIREPEA_SPLASH_RADIUS 1.25f   /* 格 */
-/* 火豌豆直伤 40 = 普通豌豆 20 的两倍；打在坚果头上按「只等于普通豌豆」
- * 折半。乘系数而不是写死 20，是为了以后弹伤被 buff 时仍然同比例。 */
-#define FIRE_NUT_DIRECT_SCALE 0.5f
-
 /* 坚果头僵尸：所有名字带 Wallnut 的（ZombieNormalWallnut / WallnutABC /
- * RakerWallnut / GargantuarWallnutZ ...）。用户 2026-11-12 口径：
- * 「全部带坚果头的」「火焰豌豆打他只等于普通豌豆，也不会燃烧」。 */
+ * RakerWallnut / GargantuarWallnutZ ...）。
+ * v366（用户 2026-12-12）「坚果僵尸改回吃火焰豌豆伤害」之后，火豌豆那条
+ * 链路（直击折半 / 燃烧 / 红热 / 溅射）全部不再看这个判定；现在只有
+ * powshroom_after_hit()（火爆菇）的附加效果还在用它。 */
 static int zombie_is_wallnut_head(const Zombie *z) {
     if (!z || !z->used) return 0;
     const TowerDefenseZombieDef *d = zdef(z);
@@ -741,15 +741,14 @@ static void fire_pea_after_hit(const Bullet *b, Zombie *hit) {
 
     /* 直击目标还有完整梯子/铁门：烧灼 + 溅射整体被吸收。 */
     if (zombie_absorbs_pea_fire(hit)) return;
-    /* v194：坚果头免疫火焰 —— 连烧都不算烧，溅射也不产生。 */
-    if (zombie_is_wallnut_head(hit)) return;
 
     /* v200：烧到本体就解冻；护甲全吸收的那次上面已经 return，不算烧到。 */
     battle_zombies_fire_thaw(hit);
 
     /* v194 曾把点燃火豌豆的持续烧灼整段关掉（只做直伤 + 溅射）；
      * v235（维护者 2026-11-12）恢复烧灼，初版「10 点 × 两次」= 20 连续；
-     * v242：火炬版 FirePeaS 改为离散跳伤 2 次 × 20 = 40（每 1 秒一次）。
+     * v242：火炬版 FirePeaS 改为离散跳伤 2 次 × 20 = 40（每 1 秒一次）；
+     * v366（用户 2026-12-12）：跳数 +2 -> 4 次 × 20 = 80（4 秒）。
      * 女王弹 FirePea 仍走连续 10dps × 3s = 30（见 FIREPEA_BURN_DPS）。
      * v283（维护者 2026-11-14）：「把火炬坚果的灼伤伤害去掉」——
      * 火炬坚果（PlantFirenut）点出来的火豌豆带 Bullet.no_burn，只保留
@@ -785,8 +784,6 @@ static void fire_pea_after_hit(const Bullet *b, Zombie *hit) {
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
         /* 溅射目标自身带完整梯子/铁门：这次溅射被吸收。 */
         if (zombie_absorbs_pea_fire(z)) continue;
-        /* v194：坚果头僵尸连同溅射一起免疫。 */
-        if (zombie_is_wallnut_head(z)) continue;
 
         /* v200：火豌豆的二次溅射同样是火焰命中，一并解冻。 */
         battle_zombies_fire_thaw(z);
@@ -1218,10 +1215,6 @@ static void bullet_hit(Bullet *b, Zombie *z) {
     int fire_pea = projectile_is_fire_pea(b);
     int icefire = projectile_is_icefire_pea(b);   /* v303 */
     int melon = projectile_is_melon(b);
-    /* v194：坚果头免疫火焰 —— 火豌豆打在它身上只等于普通豌豆（40 -> 20）。
-     * 放在扣血之前改 b->dmg；附加效果（燃烧 / 红热 / 溅射）由
-     * fire_pea_after_hit() 开头的 wallnut 判定整体跳过。 */
-    if (fire_pea && zombie_is_wallnut_head(z)) b->dmg *= FIRE_NUT_DIRECT_SCALE;
     /* Restore the base damage after each hit so successive pierced targets
      * get their own multiplier based on whether they are currently airborne. */
     {

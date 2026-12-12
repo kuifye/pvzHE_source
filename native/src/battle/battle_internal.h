@@ -3177,6 +3177,7 @@ typedef struct {
     int night_fog_wave_count;
     int fog_retreat_left;
     float fog_retreat_t;
+    int fog_retreat_step;       /* v317：本次撤退推进的列数（渲染的右滑量） */
 	int   fog_left;                                /* 首雾列（0-based），原版 LeftFogColumn() */
 	float fog_cel[FOG_GRID_X][FOG_GRID_Y];          /* 逐格浓度（原版 mGridCelFog） */
 	unsigned char fog_look[FOG_GRID_X][FOG_GRID_Y];/* 逐格形状种子（原版 mGridCelLook） */
