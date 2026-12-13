@@ -906,14 +906,14 @@ static const TowerDefensePlantRow TD_PLANTS[] = {
  * 射程 3.0 格与母本一致，写在 plant_behavior.c::pb_shot_range() 的手写表里。
  *
  * ax..ah 全 0：pck 里没有它的 Custom0 立绘。战场本体走
- * animation/plant_idle_catalog.h 的 `Idle.png@hue240` —— 同一个源 PNG
+ * animation/plant_idle_catalog.h 的 `Idle.png@hue50` —— 同一个源 PNG
  * 挂上色相后缀就是另一页独立纹理，解码完原地点做 HSV 色相 +240°
  * （小喷菇绿相 ≈120° → 红相 0°），见 rendering/sprite_hue.h 与
  * png_sprite_cache.c::key_variant()。卡面用同一页，见
  * rendering/render.c::draw_jala_puff_card()。
  *
  * 两条玩法特性都不在本表（数据表没有对应字段）：
- *   · 「温暖上下左右四格」= battle/battle_night_rules.h 的
+ *   · 「温暖周围九格（3x3）」= battle/battle_night_rules.h 的
  *     battle_night_heat_plant() 白名单，消费方是
  *     battle_plants.c::battle_night_plant_is_heat_source()；
  *   · 「5% 概率打出 50 点辣椒伤害」= battle_plants.c 的

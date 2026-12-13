@@ -219,7 +219,7 @@ int plant_render_draw(const PlantRenderPose *pose);
 
 /* ---- v316：辣椒小喷菇的卡面 -------------------------------------------
  * 这株没有 Custom0 卡面，关卡/选卡的艺术窗只能靠自己的待机页填。本函数把
- * `@hue240` 色相变体的首帧按"只画艺术窗内容"的惯例画进 (x,y,width,height)，
+ * `@hue50` 色相变体的首帧按"只画艺术窗内容"的惯例画进 (x,y,width,height)，
  * 卡框仍由调用方先画。render.c 与 plant_card.c 两条卡面路径共用这一份几何。
  * 返回 1 = 已画；0 = 页面还没就绪（调用方什么也别补，下一帧会画出来）。 */
 int plant_draw_jala_puff_card(float x, float y, float width, float height,

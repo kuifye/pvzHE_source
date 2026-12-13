@@ -368,11 +368,11 @@ static const PlantIdleProfile PLANT_IDLE_PROFILES[] = {
     {"PlantTallnutSurf", "plants_anim/TallnutSurf/Idle.png", 17, 12.000000f},
     {"PlantThreeCornpult", "plants_anim/ThreeCornpult/Idle.png", 19, 12.000000f},
 /* ==== v316：辣椒小喷菇 ==================================================
- * 同一份母本页 + `@hue240` 后缀。后缀不是文件名 —— png_sprite_cache.c::
+ * 同一份母本页 + `@hue50` 后缀。后缀不是文件名 —— png_sprite_cache.c::
  * key_variant() 会把它剥掉再 fopen，同时据此判定「这是色相变体」，
- * 解码完成后由 sprite_hue_rotate_texture() 原地做 HSV 色相 +240°
- * （小喷菇绿相 ≈120° → 红相 0°；S/V 原样，S=0 的像素跳过）。
+ * 解码完成后由 sprite_hue_rotate_texture() 原地做 HSV 色相 +50°
+ * （小喷菇品红相 311° + 50° → 砖红 1°；S/V 原样，S=0 的像素跳过）。
  * 帧数 / fps 与母本逐项一致。灰卡会再叠一个 @gray，key_variant 循环剥后缀，
  * 两种滤镜按「先色相、后降饱和」顺序应用。 */
-    {"PlantJalaPuffShroom", "plants_anim/PuffShroom/Idle.png@hue240", 17, 12.000000f},
+    {"PlantJalaPuffShroom", "plants_anim/PuffShroom/Idle.png@hue50", 17, 12.000000f},
 };

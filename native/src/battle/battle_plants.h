@@ -199,7 +199,7 @@ void battle_plants_apply_magic_root_haste(Game *w, Plant *up, int base_type);
  * 逐株依据见 docs-开发日志/V307_MAGIC_SHROOM_20261115.md。 */
 void battle_plants_hypno_light_announce(Game *w, int r, int c);
 
-/* The active pepper sun-shroom warms the four orthogonal neighbors. */
+/* The active heat-source plant warms all 9 cells of its 3x3 neighborhood (v360). */
 int battle_night_plant_is_heat_source(const Plant *p);
 void battle_night_warm_cells(const Game *world, unsigned char cells[GRID_MAX_ROWS][GRID_MAX_COLS]);
 void battle_plants_heat_cell(Game *world, int row, int col);

@@ -31,6 +31,13 @@ static const PlantActionProfile profiles[] = {
      * 第 9 帧是喷口张开那一拍。三株错峰由 plant_sprite.c 在绘制期切分，
      * 这里只负责让动作「存在」。 */
     {"PlantPuffShroomCluster", "plants_anim/PuffShroom/Fire.png", PLANT_VISUAL_FIRE, 13, 9, 12.000000f},
+    /* v346（用户 2026-12-13「开火时没有射击动画」）：辣椒小喷菇与上面那条
+     * 小喷菇丛是同一类问题 —— 三张生成表里都没有本名条目，
+     * plant_visual_prepare() 查不到 profile 就直接 return，
+     * visual_action.kind 永远是 0，画面永远停在 Idle，孢子凭空飞出去。
+     * 时长 / event 与母本逐项一致：13 帧 @12fps = 1.083s，第 9 帧喷口张开。
+     * 路径必须带 @hue50：不带就画母本的品红紫开火页，红色只在待机时成立。 */
+    {"PlantJalaPuffShroom", "plants_anim/PuffShroom/Fire.png@hue50", PLANT_VISUAL_FIRE, 13, 9, 12.000000f},
     {"PlantSeaShroom", "plants_anim/seashroom/Fire.png", PLANT_VISUAL_FIRE, 14, 7, 12.0f},
 #include "plant_action_catalog.h"
 #include "plant_multinode_actions.h"

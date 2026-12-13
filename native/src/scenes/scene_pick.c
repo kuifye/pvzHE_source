@@ -82,7 +82,7 @@ static const char *const dave6_midnight_lines[] = {
 };
 static const char *const dave6_intro_lines[] = {
     "深夜寒雾会让植物结霜。", "蓝色会逐渐加深，三秒后结冰休眠。", "冰系和火系抗冻，咖啡豆可以叫醒冻住的植物。",
-    "我在草坪上种了一株辣椒阳光菇。", "它能温暖上下左右四格。", "因为它很辣！"
+    "我在草坪上种了一株辣椒阳光菇。", "它能温暖周围九格。", "因为它很辣！"
 };
 #define DAVE_CACTUS_GIFT_LINE 6
 static const char *const dave_shop_key_lines[] = {

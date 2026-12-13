@@ -37,6 +37,12 @@ static inline int plant_is_fire_element(const char *name) {
         "PlantJalaJoker",
         "PlantJalaNut",
         "PlantJalaNutBowling",
+        /* v346（用户 2026-12-13）：辣椒小喷菇确实是火系 —— 它能给四邻供暖
+         * （battle_night_rules.h::battle_night_heat_plant），却因为不在本名单里
+         * 自己会结霜、在图鉴上没有「火焰类」标签、第六章没有火系光晕、
+         * 种在阳光垫上照样吃烧灼。注意本表 plant_element_contains() 是二分
+         * 查找，插入位置必须保持字典序。 */
+        "PlantJalaPuffShroom",
         "PlantJalaPurify",
         "PlantJalaSunShroom",
         "PlantJalaTorch",

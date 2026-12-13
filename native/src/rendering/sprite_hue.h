@@ -19,8 +19,12 @@
 #include <vita2d.h>
 #include <stddef.h>
 
-/* 小喷菇 → 红：绿相 h≈120°，红相 h≈0/360°，故 +240°。 */
-#define SPRITE_HUE_RED_DEG 240
+/* 小喷菇 → 辣椒红（v340 实测校准）：
+ * 源页 Idle__part000.png 的伞盖主色是 h≈311°（品红紫），+50° → ≈1°（砖红）；
+ * 柄 h≈98° → 148°（浅青绿），所以成品是「红伞 + 青柄」。
+ * v316 原本写 +240°（误以为母本是绿相 120°），实测 311+240=191 出来是青色，
+ * 与「辣椒」不符，故改为 50。 */
+#define SPRITE_HUE_RED_DEG 50
 
 /* 纯像素运算，不涉及 GPU。rgba 为 byte0=R/byte1=G/byte2=B/byte3=A，
  * stride 为每行字节数。degrees 可为负，内部取模。 */

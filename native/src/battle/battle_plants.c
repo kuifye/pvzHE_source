@@ -7705,16 +7705,23 @@ int battle_night_plant_is_heat_source(const Plant *p) {
            battle_night_heat_plant(pdef(p->type)->saveName);
 }
 
+/* v360（2026-12-13）：热源供暖范围从十字四格扩为 3x3 九格（含四个对角与
+ * 热源自身格），与 battle_night_warmth_reaches() 的僵尸保暖口径一致。 */
 void battle_night_warm_cells(const Game *w, unsigned char cells[GRID_MAX_ROWS][GRID_MAX_COLS]) {
     if (w->izm_mode) return;
     for (int r = 0; r < w->rows; ++r) {
         for (int c = 0; c < w->cols; ++c) {
             for (int slot = 0; slot < TD_SLOT_COUNT; ++slot) {
                 if (!battle_night_plant_is_heat_source(&w->plants[r][c][slot])) continue;
-                if (r > 0) cells[r - 1][c] = 1;
-                if (r + 1 < w->rows) cells[r + 1][c] = 1;
-                if (c > 0) cells[r][c - 1] = 1;
-                if (c + 1 < w->cols) cells[r][c + 1] = 1;
+                for (int dr = -1; dr <= 1; ++dr) {
+                    int rr = r + dr;
+                    if (rr < 0 || rr >= w->rows) continue;
+                    for (int dc = -1; dc <= 1; ++dc) {
+                        int cc = c + dc;
+                        if (cc < 0 || cc >= w->cols) continue;
+                        cells[rr][cc] = 1;
+                    }
+                }
                 break;
             }
         }
@@ -7858,7 +7865,9 @@ void battle_plants_update(Game *world, float dt, const BattlePlantEffects *effec
     unsigned char cold_cells[GRID_MAX_ROWS][GRID_MAX_COLS] = {{0}};
     battle_cold_aura_cells(world, cold_source, cold_cells);
     unsigned char warm_cells[GRID_MAX_ROWS][GRID_MAX_COLS] = {{0}};
-    if (battle_is_dave_chapter_six(g_level)) battle_night_warm_cells(world, warm_cells);
+    /* v360（2026-12-13）：去掉六章门控 —— 极寒投手的寒气光环全章节生效，
+     * 火系热源的解冻保护也必须全章节生效（用户报的 bug / 技术债）。 */
+    battle_night_warm_cells(world, warm_cells);
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             int warmed = warm_cells[r][c];

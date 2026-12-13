@@ -142,7 +142,7 @@ int draw_original_plant_card_rect_ex(const char *name,float x,float y,float widt
     /* v268：盛水陶盆用自己的卡图，不依赖下面的原作图集，提前拦下。 */
     if(draw_water_pot_card(name,x,y,width,height,color,gray)) return 1;
     /* v316：辣椒小喷菇没有图集卡面（PLANT_CARD_ART 无此行），艺术窗改用
-     * 战场本体的 @hue240 色相变体首帧。放在图集判定之前 —— 图集里根本没
+     * 战场本体的 @hue50 色相变体首帧。放在图集判定之前 —— 图集里根本没
      * 它的格子，晚拦一步就只剩空窗。 */
     if(!strcmp(name,"PlantJalaPuffShroom")) {
         (void)plant_draw_jala_puff_card(x,y,width,height,gray,color);

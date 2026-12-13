@@ -74,7 +74,7 @@ static inline int battle_night_heat_plant(const char *name) {
                     !strcmp(name, "PlantJalaNut") || !strcmp(name, "PlantPotatoMineR") ||
                     !strcmp(name, "PlantPumpkinFire") || !strcmp(name, "PlantFeverStar") ||
                     /* v316：辣椒小喷菇 —— 用户要求「和辣椒阳光菇一样可以温暖
-                     * 上下左右四格」。消费方 battle_plants.c::
+                     * 周围九格（v360 起，3x3 含对角）」。消费方 battle_plants.c::
                      * battle_night_plant_is_heat_source() -> battle_night_warm_cells()。
                      * 迷雾驱散（battle_fog.c:329）只额外认 PlantJalaSunShroom，
                      * 这株不驱雾、只供暖。 */

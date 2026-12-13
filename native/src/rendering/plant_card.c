@@ -96,7 +96,7 @@ int plant_card_draw_name(const char *save_name, float x, float y, float w, float
     if (draw_puff_cluster_card(save_name,x,y,w,h,plant_tint_for(save_name))) return 1;
     /* v267：盛水陶盆没有卡面，用 zen_v2 首帧。 */
     if (draw_water_pot_card(save_name,x,y,w,h,plant_tint_for(save_name))) return 1;
-    /* v316：辣椒小喷菇没有图集卡面，用战场本体的 @hue240 色相变体首帧
+    /* v316：辣椒小喷菇没有图集卡面，用战场本体的 @hue50 色相变体首帧
      * （与 render.c 主路径同一个函数，几何不会漂移）。 */
     if (!strcmp(save_name, "PlantJalaPuffShroom")) {
         (void)plant_draw_jala_puff_card(x,y,w,h,0,plant_tint_for(save_name));

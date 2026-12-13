@@ -916,18 +916,18 @@ int plant_render_draw(const PlantRenderPose *pose) {
 
 /* ---- v316：辣椒小喷菇的卡面 -------------------------------------------
  * 这株在 pck 里没有 Custom0 卡面，scenes/plant_card_art.h 里也没有它的行
- * （那张表给的是图集坐标，不是路径，没法挂 `@hue240`）。照常走图集只会在
+ * （那张表给的是图集坐标，不是路径，没法挂 `@hue50`）。照常走图集只会在
  * 艺术窗里留一片空白。
  *
  * 这里按本工程既有的「只画艺术窗内容、卡框由调用方先画」惯例（同
  * render.c::draw_puff_cluster_card / plant_card.c::draw_water_pot_card），
- * 把战场本体的**待机首帧**直接画进艺术窗：那一页挂的是 `@hue240` 色相变体，
+ * 把战场本体的**待机首帧**直接画进艺术窗：那一页挂的是 `@hue50` 色相变体，
  * 画出来就是红色小喷菇，与战场上看到的一致；不需要新素材、不需要重打数据包。
  *
  * 几何按母本小喷菇的画布 37x41 反推：艺术窗按整幅 64x64 的语义给，
  * 取画布高 = 窗高的 0.78、底边落在窗高 0.94 处 —— 视觉比例与原作卡面一致。
  * tint 透传（灰卡 / 飞卡淡出都要它），gray 走同一份页的降饱和变体（
- * `@hue240@gray`，见 png_sprite_cache.c::key_variant 的叠加剥离）。 */
+ * `@hue50@gray`，见 png_sprite_cache.c::key_variant 的叠加剥离）。 */
 #define JALA_PUFF_CARD_PLANT "PlantJalaPuffShroom"
 int plant_draw_jala_puff_card(float x, float y, float width, float height,
                               int gray, unsigned int tint) {

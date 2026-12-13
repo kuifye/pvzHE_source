@@ -32,6 +32,13 @@ static const PacketCategoryEntry PACKET_EXTRA_ENTRIES[] = {
     {"GeneralPlantNoSun",       "White", "PlantWaterPot"},
     {"GeneralPlantNoLeaf",      "White", "PlantWaterPot"},
     {"GeneralPlantNoOriginal",  "White", "PlantWaterPot"},
+    /* v340：辣椒小喷菇（v316 原创植物）—— 与上面两档同一条路子。
+     * v316 忘了这一步：图鉴有、战场能种，但选卡网格遍历卡池表时查不到它，
+     * 一张卡也不显示。4 个 bank 与前两档完全对齐；同样不限 Total。 */
+    {"GeneralPlant",            "White", "PlantJalaPuffShroom"},
+    {"GeneralPlantNoSun",       "White", "PlantJalaPuffShroom"},
+    {"GeneralPlantNoLeaf",      "White", "PlantJalaPuffShroom"},
+    {"GeneralPlantNoOriginal",  "White", "PlantJalaPuffShroom"},
 };
 
 #define PACKET_BASE_COUNT  ((int)(sizeof(PACKET_CATEGORY_ENTRIES) / sizeof(PACKET_CATEGORY_ENTRIES[0])))

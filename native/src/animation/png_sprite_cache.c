@@ -28,11 +28,11 @@
 #define PNG_DESAT_SUFFIX_LEN 5
 /* v316：色相变体。与灰版同一套机制 —— 同一个源 PNG 挂不同后缀就是另一页
  * 独立的 vita2d_texture，解码完首次绘制前原地做一次 HSV 色相旋转。
- * 目前只有「辣椒小喷菇」用（小喷菇绿相 +240° = 红相），所以角度写死；
+ * 目前只有「辣椒小喷菇」用（小喷菇品红相 +50° = 辣椒红），所以角度写死；
  * 以后要别的角度，再加一条后缀即可，调用方只需在 catalog 的路径后带上
  * 这个后缀，其余全链路不用改。 */
-#define PNG_HUE_SUFFIX "@hue240"
-#define PNG_HUE_SUFFIX_LEN 7
+#define PNG_HUE_SUFFIX "@hue50"
+#define PNG_HUE_SUFFIX_LEN 6
 
 static void page_key(char *out, size_t n, const char *base, int desaturate) {
     if(!n)return;
@@ -42,12 +42,12 @@ static void page_key(char *out, size_t n, const char *base, int desaturate) {
     out[copy]=0;
 }
 /* 从缓存键剥掉变体后缀，得到真正要 fopen 的相对路径。
- * 返回值是变体位掩码：0 = 普通键；1 = 灰版（@gray）；2 = 色相版（@hue240）；
+ * 返回值是变体位掩码：0 = 普通键；1 = 灰版（@gray）；2 = 色相版（@hue50）；
  * 3 = 两种都挂（灰卡画色相变体时会出现，见下）。
  *
  * v316：后缀可以**叠加**。画灰卡时 plant_sprite 会把 gray=1 传下去，
- * page_key() 在已有 `@hue240` 的键尾再加 `@gray`，得到
- * `.../Idle.png@hue240@gray` —— 只认单个后缀的旧写法会把它当成普通键，
+ * page_key() 在已有 `@hue50` 的键尾再加 `@gray`，得到
+ * `.../Idle.png@hue50@gray` —— 只认单个后缀的旧写法会把它当成普通键，
  * 于是 fopen 一个不存在的文件名，灰卡整帧消失。这里循环剥到没有为止。 */
 static int key_variant(const char *key, char *buf, size_t n) {
     static const struct { const char *suffix; size_t len; int variant; } kSuffixes[] = {
@@ -60,7 +60,11 @@ static int key_variant(const char *key, char *buf, size_t n) {
         int hit = 0;
         for (unsigned i = 0; i < sizeof(kSuffixes) / sizeof(kSuffixes[0]); ++i) {
             size_t sl = kSuffixes[i].len;
-            if (len <= sl || strcmp(key + len - sl, kSuffixes[i].suffix)) continue;
+            /* v346：必须是 strncmp 而不是 strcmp。剥掉一层后剩余末尾还有别的后缀，
+             * 例如 `...@hue50@gray` 剥走 `@gray` 之后，key + len - sl 指向
+             * `@hue50@gray`，strcmp 与 `@hue50` 比较必然不等 —— 循环只剥一层，
+             * 文件名里留着 @hue50 去 fopen，灰卡整帧消失。只比尾部 sl 个字符即可。 */
+            if (len <= sl || strncmp(key + len - sl, kSuffixes[i].suffix, sl)) continue;
             len -= sl;
             variant |= kSuffixes[i].variant;
             hit = 1;
@@ -359,8 +363,22 @@ static int page_format(char *out,size_t capacity,const char *source,int page){
   if(capacity){memcpy(out,memo->page_path,copy);out[copy]=0;}CACHE_STAT(++g_metrics.page_key_hits);return memo->length;
  }
  CACHE_STAT(++g_metrics.page_key_misses);
- const char *dot=strrchr(source,'.');if(!dot)return -1;
- int count=snprintf(out,capacity,"%.*s__part%03d.png",(int)(dot-source),source,page);
+ /* v346：变体后缀必须原样带到页名尾部。
+  * source 形如 ".../Idle.png@hue50"：旧的 strrchr('.') 落在 .png 上，
+  * "%.*s__part%03d.png" 只保留点号之前的部分，@hue50 整段被丢掉 ——
+  * 页键退化成母本的普通键，key_variant() 读到 variant=0，
+  * sprite_hue_rotate_texture() 一次都不会被调用。
+  * 现在先在 '@' 处切开：页名插在 ".png" 之前，后缀接在页名之后。
+  *   Idle.png@hue50  ->  Idle__part000.png@hue50
+  * key_variant() 循环剥后缀后得到真实文件 Idle__part000.png、variant=2；
+  * 灰卡再叠一层 => Idle__part000.png@hue50@gray、variant=3（先色相后降饱和）。
+  * 后缀里不含 '.'，所以 dot 只在 [source, '@') 范围内找。 */
+ const char *tail=strchr(source,'@');
+ const char *stop=tail?tail:source+strlen(source);
+ const char *dot=NULL;
+ for(const char *p=source;p<stop;++p) if(*p=='.') dot=p;
+ if(!dot)return -1;
+ int count=snprintf(out,capacity,"%.*s__part%03d.png%s",(int)(dot-source),source,page,tail?tail:"");
  if(count>0&&count<160&&(size_t)count<capacity&&strlen(source)<160){strcpy(memo->source,source);memcpy(memo->page_path,out,(size_t)count+1);memo->hash=hash;memo->page=page;memo->length=count;memo->valid=1;}
  return count;
 }
