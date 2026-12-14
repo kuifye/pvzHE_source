@@ -11,9 +11,7 @@ void battle_world_update_armor_fly(Game *world, float dt);
  * 于是 ST_WIN 之后天空阳光仍在掉。这里用一个统一判据代替那个开关：
  * 只有 ST_PLAY 才允许产出，两个 spawn 函数是全项目唯一的掉落物入口。 */
 int battle_world_drops_enabled(const Game *world);
-/* v142：**胜利判定的那一帧**就把场上已有的阳光 / 钱币全部自动收集。
- * v133 原本挂在「点下奖励」那一帧，用户实机看过之后要求改成胜利即收：
- * 奖励卡跳出来的同时掉落物就开始飞，不再等玩家去点奖励卡。 */
+/* 进入结算时只自动回收阳光。尚未拾取的钱币与礼物保留供触摸。 */
 void battle_world_collect_end_pickups(Game *world);
 
 void battle_world_spawn_sun(Game *world, float x, float y, int value);
@@ -24,6 +22,7 @@ void battle_world_spawn_brain_sun(Game *world, float x, float y, int value);
 /* v214：天空阳光（Sun.from_sky=1）。骄阳豌豆射手只认这一种 —— 维护者口径
  * 「必须天上的阳光，产出来的不行」。与其它入口同受 drops_enabled 门禁。 */
 void battle_world_spawn_sky_sun(Game *world, float x, float y, int value);
+int battle_world_drop_guide_sun(Game *world);
 /* v303 全息向日葵的「科技阳光」：同样落进阳光池、同样可点可自动收集，
  * 差别只在收集完成时进的是 Game.tech_discount（卡槽降价池）而不是阳光栏。
  * 贴图换成维护者提供的科技阳光（assets/game/TechSun.png）。 */

@@ -9,6 +9,9 @@ enum { ACH_ADVENTURE, ACH_GOLD, ACH_IZOMBIE, ACH_VASE, ACH_SPUDOW,
 extern const char *const achievement_names[ACHIEVEMENT_COUNT];
 extern const char *const achievement_descriptions[ACHIEVEMENT_COUNT];
 void achievements_load(void);
+/* Synchronous, nestable and limited to one update on the same profile. */
+void achievements_batch_begin(void);
+void achievements_batch_end(void);
 void achievements_unlock(int id);
 int achievements_earned(int id);
 int achievements_count(void);

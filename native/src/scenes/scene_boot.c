@@ -22,9 +22,14 @@
 #define BOOT_SCREEN_W   960.0f
 #define BOOT_SCREEN_H   544.0f
 #define BOOT_FADE_IN    0.25f
-#define BOOT_HOLD       0.50f
+/* v362 用户要求：授权页与宝开 LOGO 各延长 1 秒显示时间（1.0s → 2.0s）。
+ * 只拉长全亮段，淡入淡出节奏不变，两页之间仍是「黑 → 黑」衔接。
+ * 这段时间同时被 main.c 的启动预加载当作时间片，不白等。
+ * v364：加载条改成从 0 走满的完整演出（1.5s）之后，总启动时长被拉长，
+ * 维护者要求把两页各收 0.2 秒 → 全亮段 1.50 → 1.30，每页 1.80 秒。 */
+#define BOOT_HOLD       1.30f
 #define BOOT_FADE_OUT   0.25f
-/* 0.25 + 0.50 + 0.25 = 1.00 秒，两段各占一秒 */
+/* 0.25 + 1.30 + 0.25 = 1.80 秒，两段各占 1.8 秒 */
 #define BOOT_SLIDE_SEC  (BOOT_FADE_IN + BOOT_HOLD + BOOT_FADE_OUT)
 /* 标题画面出现后的防误触窗口：避免上一段末尾残留的按键把它瞬间点掉 */
 #define BOOT_TITLE_GUARD 0.20f
@@ -62,6 +67,27 @@ void boot_release_art(void) {
 
 int boot_active(void) {
 	return s_phase != BOOT_DONE;
+}
+
+/* v363：画面静止窗口 —— 启动预加载用它决定能不能装解码最贵的那几张。
+ * 淡入淡出阶段画面在变化，一次性几十毫秒的解码会掉一帧、看得出来；
+ * 全亮段整屏静止，同样的耗时完全不可见。标题页由调用方直接放行，
+ * 不走这里（标题阶段的 s_t 由主循环推进，不能用来判窗口）。 */
+int boot_static_window(void) {
+	if (s_phase != BOOT_LICENSE && s_phase != BOOT_LOGO) return 0;
+	return s_t >= BOOT_FADE_IN && s_t < BOOT_FADE_IN + BOOT_HOLD;
+}
+
+/* v365：全亮段还剩多少秒。
+ * 单张图的解码是**不可中断**的（时间片只能在两张图之间切），所以「每帧只给
+ * 6ms」并不能阻止一帧被 30~200ms 的单张解码撑爆。启动预加载因此改成：
+ * 淡入淡出阶段一张都不装（画面在变，掉帧必被看见），只在全亮段装；
+ * 而全亮段末尾要留出「最贵单张」的余量，否则最后一张会在窗口边界起跑、
+ * 直接拖进淡出段 —— 那一帧就露出来了。调用方用本函数算这个余量。 */
+float boot_static_window_remaining(void) {
+	if (s_phase != BOOT_LICENSE && s_phase != BOOT_LOGO) return 0.0f;
+	float left = (BOOT_FADE_IN + BOOT_HOLD) - s_t;
+	return left > 0.0f ? left : 0.0f;
 }
 
 int boot_title_ready(void) { return s_phase == BOOT_TITLE; }

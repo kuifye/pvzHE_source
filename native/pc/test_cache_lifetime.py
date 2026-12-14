@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 import subprocess,tempfile
 R=Path(__file__).resolve().parents[2]
@@ -21,5 +22,5 @@ int main(void){
  puts("PASS cache reinitialization retires old textures before clearing records");
 }
 ''')
- subprocess.run(['gcc','-O2','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(d/'cache.c'),'-o',str(d/'cache')],check=True)
+ subprocess.run(['gcc','-O2','-ffunction-sections','-fdata-sections','-Wl,-dead_strip' if sys.platform=='darwin' else '-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(d/'cache.c'),'-o',str(d/'cache')],check=True)
  subprocess.run([str(d/'cache')],check=True)

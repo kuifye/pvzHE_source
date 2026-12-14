@@ -170,11 +170,6 @@ static void projectile_effect_pea_bomb(const BattleProjectileEffects *fx, const 
     fx->pea_bomb(b); projectile_candidates_changed();
 }
 
-static int col_of_screen_x(float sx) {
-    /* v165：与 battle.c 的落点附加效果共用同一个换算（本体坐标，无 -24）。 */
-    return grid_col_of_x(sx);
-}
-
 /* 自转分两类，来源都是各弹种 .tres 的 rotateScale（Melon/WinterMelon/Cabbage/
  * Kernal/Butter = 5.0，Star = 2.0），但**语义**不同：
  *
@@ -262,7 +257,7 @@ static Zombie *find_balloon_target(const BattleProjectileWorld *world, Bullet *b
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
         if (z->x > GROUND_RIGHT_S) continue;
         float dx = z->x - b->x;
-        float dy = cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - b->y;
+        float dy = terrain_shot_y_x(world->map,z->row,z->x) - b->y;
         float d2 = dx * dx + dy * dy;
         if (d2 < best_d2) { best_d2 = d2; best = z; }
     }
@@ -305,7 +300,7 @@ static Zombie *find_highest_hp_tracking_target(const BattleProjectileWorld *worl
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
         if (z->x > GROUND_RIGHT_S) continue;   /* 与既有 groundRight 口径一致 */
         float dx = z->x - b->x;
-        float dy = cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - b->y;
+        float dy = terrain_shot_y_x(world->map,z->row,z->x) - b->y;
         float d2 = dx * dx + dy * dy;
         /* v331b：先看档位（飞行 > 非免疫 > 免疫），同档才比血量；
          * 同血（0.5 以内）时取最近的，避免来回跳目标。 */
@@ -377,7 +372,7 @@ static Zombie *find_tracking_target(const BattleProjectileWorld *world, Bullet *
             if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
             if (z->x > GROUND_RIGHT_S) continue;   /* 对齐 groundRight */
             float dx = z->x - b->x;
-            float dy = cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - b->y;
+            float dy = terrain_shot_y_x(world->map,z->row,z->x) - b->y;
             float score = dx * dx + dy * dy;
             if (score < best) {
                 best = score;
@@ -426,7 +421,7 @@ static int duck_tube_hit(const BattleProjectileWorld *world,Bullet *b,float old_
     float lo=fminf(old_x,b->x),hi=fmaxf(old_x,b->x);
     for(int i=0;i<GRAVE_POOL_MAX;i++){
         Grave *p=&world->graves[i];if(!p->used||p->kind!=GRAVE_KIND_DUCK_TUBE||p->hp<=0)continue;
-        float y=cell_shot_y(p->row)+S(terrain_dy_x(p->row,p->anchor_x));
+        float y=terrain_shot_y_x(world->map,p->row,p->anchor_x);
         if(fabsf(b->y-y)>S(30.0f))continue;
         float radius=S(24.0f)+b->hit_radius;
         if(p->anchor_x+radius<lo||p->anchor_x-radius>hi)continue;
@@ -464,7 +459,7 @@ static void update_pierce(const BattleProjectileWorld *world, Bullet *b, float d
             return;
         }
         b->x = z->x - S(14.0f);
-        b->y = cell_bottom(z->row) + S(terrain_dy_x(z->row,z->x)) - S(59.0f) - S(54.0f);
+        b->y = cell_bottom(z->row) + S(terrain_surface_dy_x(world->map,z->row,z->x)) - S(59.0f) - S(54.0f);
         return;
     }
     float previous_x = b->x, previous_y = b->y;
@@ -514,7 +509,7 @@ static void update_pierce(const BattleProjectileWorld *world, Bullet *b, float d
             projectile_refresh_member(hit);
             b->blow_carry = k + 1;
             b->x = hit->x - S(14.0f);
-            b->y = cell_bottom(hit->row) + S(terrain_dy_x(hit->row,hit->x)) - S(59.0f) - S(54.0f);
+            b->y = cell_bottom(hit->row) + S(terrain_surface_dy_x(world->map,hit->row,hit->x)) - S(59.0f) - S(54.0f);
             return;
         }
         projectile_effect_damage_body(effects, hit, b->dmg);
@@ -544,8 +539,7 @@ static void update_angle(const BattleProjectileWorld *world, Bullet *b, float dt
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
         if (b->pierce_left > 0 && (b->hitmask[k >> 6] & (1ull << (k & 63)))) continue;
         float cx = z->x;
-        float ground_dy = terrain_dy_x(z->row, z->x);
-        if (world->map) ground_dy += roof_dy_x(world->map, z->x);
+        float ground_dy = terrain_surface_dy_x(world->map,z->row,z->x);
         float base_y = cell_bottom(z->row) + S(ground_dy - 59.0f);
         float cy = base_y - (z->air ? S(54.0f) : 0.0f);
         float rr = b->hit_radius + S(28.0f);
@@ -684,8 +678,8 @@ static Zombie *magnet_lob_pick(const BattleProjectileWorld *world, Bullet *b,
                                int ccol, int crow, int armor_only) {
     Zombie *best = NULL;
     float bd = 1e9f;
-    float cx = cell_cx(ccol);
-    float cy = cell_shot_y(crow);
+    float cx = terrain_cell_cx(crow,ccol);
+    float cy = terrain_cell_shot_y(world->map,crow,ccol);
     ProjectileRowCandidateQuery magnet_rows = projectile_query(world, crow - 1, crow + 1, 0, 1);
     for (int k = projectile_row_candidate_next(&magnet_rows); k >= 0;
          k = projectile_row_candidate_next(&magnet_rows)) {
@@ -693,9 +687,9 @@ static Zombie *magnet_lob_pick(const BattleProjectileWorld *world, Bullet *b,
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
         if (armor_only && !z->armor) continue;
         if (z->row < crow - 1 || z->row > crow + 1) continue;
-        int zc = zombie_col(z->x);
+        int zc = terrain_zombie_col(z->row,z->x);
         if (zc < ccol - 1 || zc > ccol + 1) continue;
-        float dd = fabsf(z->x - cx) + fabsf(cell_shot_y(z->row) - cy);
+        float dd = fabsf(z->x - cx) + fabsf(terrain_shot_y_x(world->map,z->row,z->x) - cy);
         if (dd < bd) { bd = dd; best = z; }
     }
     return best;
@@ -725,7 +719,7 @@ static void update_magnet_lob(const BattleProjectileWorld *world, Bullet *b, flo
             b->mag_t = 0.0f;
             b->vx = 0.0f;
             b->vy = 0.0f;
-            int ccol = col_of_screen_x(b->target_x);
+            int ccol = terrain_point_grid_col(b->target_row,b->target_x);
             Zombie *z = magnet_lob_pick(world, b, ccol, b->target_row, 1);
             if (!z) {
                 /* v196c（维护者 2026-11-10）：还没到高空点原目标就被打死时，
@@ -756,7 +750,7 @@ static void update_magnet_lob(const BattleProjectileWorld *world, Bullet *b, flo
             b->mag_t = 0.0f;
             Zombie *z = battle_zombie_resolve(world->zombies, b->target_id);
             float tx = b->target_x, ty = b->target_y;
-            if (z) { tx = z->x; ty = cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - S(10.0f); }
+            if (z) { tx = z->x; ty = terrain_shot_y_x(world->map,z->row,z->x) - S(10.0f); }
             float dx = tx - b->x, dy = ty - b->y;
             float len = sqrtf(dx * dx + dy * dy);
             if (len < 1.0f) len = 1.0f;
@@ -778,7 +772,7 @@ static void update_magnet_lob(const BattleProjectileWorld *world, Bullet *b, flo
      * 这里只把追踪点换成锚点，命中分支整个跳过。 */
     int lost = (!z || !z->used || z->dying);
     float tx = lost ? b->target_x : z->x;
-    float ty = lost ? b->target_y : (cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - S(10.0f));
+    float ty = lost ? b->target_y : (terrain_shot_y_x(world->map,z->row,z->x) - S(10.0f));
     float dx = tx - b->x, dy = ty - b->y;
     float sp = sqrtf(b->vx * b->vx + b->vy * b->vy);
     sp += S(MAG_PULL_ACCEL_W) * dt;
@@ -949,7 +943,7 @@ static void update_lob(const BattleProjectileWorld *world, Bullet *b, float dt,
              * 与「3×3 格」对不上（用户 2026-11-06 报「爆炸范围可能有问题」）。
              * 改成**按格窗口**判定，与原作一致；行仍然是 ±aoe 行。 */
             int   trow = b->target_row;   /* 落点所在行（可能跨行） */
-            int   tcol = col_of_screen_x(b->x);
+            int   tcol = terrain_point_grid_col(trow,b->x);
             for (int k = 0; k < ZOMBIE_COUNT; k++) {
                 Zombie *z = &world->zombies[k];
                 /* v81：玉米炮是灰烬武器（CannonComponent 落点 ExplodeHurt），
@@ -1011,7 +1005,7 @@ static void update_lob(const BattleProjectileWorld *world, Bullet *b, float dt,
             if (!strcmp(name, "Gloom") && effects->gloom) projectile_effect_gloom(effects, &splash, hit);
             if (melon) {
                 float center_x = hit ? hit->x : b->x;
-                int center_col = (int)floorf((center_x / WORLD_SCALE + CAM_X - GRID_X) / CELL_W);
+                int center_col = terrain_point_grid_col(trow,center_x);
                 /* v310：极寒冰瓜投手的溅射固定 40 点；其余西瓜类仍是
                  * 「弹伤 x0.25」。只认植物阵营的弹，免得僵尸冰瓜投手
                  * 发射的同名弹被一起改。 */
@@ -1022,7 +1016,7 @@ static void update_lob(const BattleProjectileWorld *world, Bullet *b, float dt,
                 for (int k = 0; k < ZOMBIE_COUNT; ++k) {
                     Zombie *z = &world->zombies[k];
                     if (z == hit || !battle_projectile_target_allowed(z, &splash, BATTLE_TARGET_ACQUIRE)) continue;
-                    int col = (int)floorf((z->x / WORLD_SCALE + CAM_X - GRID_X) / CELL_W);
+                    int col = terrain_point_grid_col(z->row,z->x);
                     if (col != center_col || abs(z->row - trow) > 1) continue;
                     /* Use a copy: the standard callback applies ice to each
                      * victim and retires its projectile after damage. */
@@ -1049,14 +1043,14 @@ static void update_lob(const BattleProjectileWorld *world, Bullet *b, float dt,
             int popcorn = !strcmp(name, "Popcorn") || !strcmp(name, "IcePopcorn");
             if (popcorn) {
                 float center_x = hit ? hit->x : b->x;
-                int center_col = (int)floorf((center_x / WORLD_SCALE + CAM_X - GRID_X) / CELL_W);
+                int center_col = terrain_point_grid_col(trow,center_x);
                 Bullet pop_splash = *b;
                 pop_splash.dmg = b->dmg * POPCORN_SPLASH_SCALE;
                 for (int k = 0; k < ZOMBIE_COUNT; ++k) {
                     Zombie *z = &world->zombies[k];
                     if (z == hit || !battle_projectile_target_allowed(z, &pop_splash,
                                                                       BATTLE_TARGET_ACQUIRE)) continue;
-                    int col = (int)floorf((z->x / WORLD_SCALE + CAM_X - GRID_X) / CELL_W);
+                    int col = terrain_point_grid_col(z->row,z->x);
                     if (abs(col - center_col) > 1 || abs(z->row - trow) > 1) continue;
                     Bullet effect = pop_splash;
                     projectile_effect_hit(effects, &effect, z);
@@ -1074,7 +1068,7 @@ static void update_track(const BattleProjectileWorld *world, Bullet *b, float dt
     Zombie *target = find_tracking_target(world, b);
     if (target) {
         float dx = target->x - b->x;
-        float dy = cell_shot_y(target->row) + S(terrain_dy_x(target->row,target->x)) - b->y;
+        float dy = terrain_shot_y_x(world->map,target->row,target->x) - b->y;
         float len = sqrtf(dx * dx + dy * dy);
         if (len > 0.001f) {
             float wanted = atan2f(dy, dx);
@@ -1090,7 +1084,7 @@ static void update_track(const BattleProjectileWorld *world, Bullet *b, float dt
         if (highland_wall_hit(world, b, px, py)) return;
         /* Shared legacy contact convention; exact source boundary semantics
          * remain a separately tracked issue (see the stage-two notes). */
-        float tx = target->x, ty = cell_shot_y(target->row) + S(terrain_dy_x(target->row,target->x));
+        float tx = target->x, ty = terrain_shot_y_x(world->map,target->row,target->x);
         float entry_t = 0.0f;
         BattleCircleContact contact = battle_segment_circle_contact(
             px, py, b->x, b->y, tx, ty, b->hit_radius * b->hit_radius, &entry_t);
@@ -1129,18 +1123,26 @@ static void update_track(const BattleProjectileWorld *world, Bullet *b, float dt
  * 这里用 1-(1-t)^3 的 ease-out 复刻同样的观感（起步快、尾巴慢），
  * 并在 t>=1 时强制落到 spread_y1、清掉 spread，避免浮点残差让子弹
  * 永远停在两行之间。植物弹与僵尸弹两条通道都调它。 */
+/* IceCactus is the air-first spread shooter. Keep its launch lift for the
+ * entire fan, but don't count that vertical lift as travel to another lane.
+ * oy is the real muzzle; spread_y0 is its unraised lane reference. */
+static inline float spread_muzzle_lift(const Bullet *b) {
+    return b->air_first ? b->spread_y0 - b->oy : 0.0f;
+}
+
 void battle_projectile_advance_spread(Bullet *b, float dt) {
     if (!b->spread) return;
+    const float lift = spread_muzzle_lift(b);
     b->spread_t += dt / BULLET_SPREAD_SEC;
     if (b->spread_t >= 1.0f) {
         b->spread_t = 1.0f;
-        b->y = b->spread_y1;
+        b->y = b->spread_y1 - lift;
         b->spread = 0;
         return;
     }
     float u = 1.0f - b->spread_t;
     float e = 1.0f - u * u * u;
-    b->y = b->spread_y0 + (b->spread_y1 - b->spread_y0) * e;
+    b->y = b->spread_y0 + (b->spread_y1 - b->spread_y0) * e - lift;
 }
 
 static void update_straight(const BattleProjectileWorld *world, Bullet *b, float dt,
@@ -1167,7 +1169,7 @@ static void update_straight(const BattleProjectileWorld *world, Bullet *b, float
         const char *pj = TD_PROJECTILES[b->ptype].name;
         if (!strcmp(pj, "PeaBomb") || !strcmp(pj, "CaskPea")) {
             if (battle_world_chest_damage(world->graves, b->row,
-                                          col_of_screen_x(b->x),
+                                          terrain_point_grid_col(b->row,b->x),
                                           b->dmg * PIRATE_CHEST_MULT)) {
                 if (effects->impact) projectile_effect_impact(effects,b);
                 b->used = 0;
@@ -1180,6 +1182,7 @@ static void update_straight(const BattleProjectileWorld *world, Bullet *b, float
      * 行」结算命中（原版 BulletField 按坐标判定，不认逻辑行）；扩散结束
      * 后 b->spread=0，回到按 b->row 的常规判定。 */
     int spreading = b->spread;
+    const float lane_y = spreading ? b->y + spread_muzzle_lift(b) : b->y;
     /* v158：airFirst 仙人掌的刺对空优先。
      * 原作 FireComponent.cs:3616 在 airFirst=true 时跑两轮 priority pass：
      * 第 0 轮只跑 collisionFlags & 2（OFF_GROUND / 空中）那条 check，
@@ -1197,7 +1200,7 @@ static void update_straight(const BattleProjectileWorld *world, Bullet *b, float
              k = projectile_row_candidate_next(&air_rows)) {
             Zombie *z = &world->zombies[k];
             if (!z->air || !battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
-            if (spreading ? (fabsf(cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - b->y) > S(CELL_H) * 0.5f)
+            if (spreading ? (fabsf(terrain_shot_y_x(world->map,z->row,z->x) - lane_y) > S(CELL_H) * 0.5f)
                           : (z->row != b->row)) continue;
             if (b->dir > 0 ? z->x > b->x - b->hit_radius
                            : z->x < b->x + b->hit_radius) { air_only = 1; break; }
@@ -1209,7 +1212,7 @@ static void update_straight(const BattleProjectileWorld *world, Bullet *b, float
          k = projectile_row_candidate_next(&hit_rows)) {
         Zombie *z = &world->zombies[k];
         int row_ok = z->boss_classic || (spreading
-            ? (fabsf(cell_shot_y(z->row) + S(terrain_dy_x(z->row,z->x)) - b->y) <= S(CELL_H) * 0.5f)
+            ? (fabsf(terrain_shot_y_x(world->map,z->row,z->x) - lane_y) <= S(CELL_H) * 0.5f)
             : (z->row == b->row));
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE) || !row_ok) continue;
         if (air_only && !z->air) continue;
@@ -1291,7 +1294,7 @@ static void update_fall(const BattleProjectileWorld *world, Bullet *b, float dt,
 		Zombie *z = &world->zombies[k];
 		if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
 		float cx = z->x;
-		float cy = cell_bottom(z->row) + S(terrain_dy_x(z->row,z->x)) - S(59.0f) - (z->air ? S(54.0f) : 0.0f);
+		float cy = cell_bottom(z->row) + S(terrain_surface_dy_x(world->map,z->row,z->x)) - S(59.0f) - (z->air ? S(54.0f) : 0.0f);
 		float rr = b->hit_radius + S(28.0f);
 		if (battle_segment_circle_contact(b->x, old_y, b->x, b->y, cx, cy, rr * rr, NULL)
 				!= BATTLE_CIRCLE_NONE) {
@@ -1340,7 +1343,7 @@ static void tp_track_move(const BattleProjectileWorld *world, Bullet *b, float d
     Zombie *target = find_tracking_target(world, b);
     if (target) {
         float dx = target->x - b->x;
-        float dy = cell_shot_y(target->row) - b->y;
+        float dy = terrain_shot_y_x(world->map,target->row,target->x) - b->y;
         float len = sqrtf(dx * dx + dy * dy);
         if (len > 0.001f) {
             float wanted = atan2f(dy, dx);
@@ -1379,7 +1382,8 @@ static int tp_exclusive(const BattleProjectileWorld *world, Bullet *b, float dt)
             float nx = target->x - one_cell * TP_NEAR_CELLS;
             if (nx < one_cell * 0.4f) nx = target->x + one_cell * TP_NEAR_CELLS;
             b->x = nx;
-            b->y = cell_shot_y(target->row);
+            b->y = terrain_shot_y_x(world->map,target->row,target->x);
+            b->fly_z = projectile_launch_z(target->row,b->y);
             b->ox = b->x;   /* 传送是一次新的起点，别让累计位移误伤 */
             b->oy = b->y;
             b->tp_phase = 2;

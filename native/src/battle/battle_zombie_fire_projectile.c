@@ -42,27 +42,31 @@ void battle_zombie_fire_bullet(Game *world, const Zombie *z, const ZombieFireDef
         b->aoe   = d->aoe;                    /* 西瓜/冰瓜落地溅射格半径 */
         b->hit_radius = S(d->lob ? 34.0f : 20.0f);
         b->x = z->x + (ally ? S(30.0f) : -S(30.0f));  /* 从植物头（嘴）出膛 */
-        b->y = cell_shot_y(row) + S(roof_dy_x(world, z->x) + terrain_dy_x(row, z->x));
+        /* Cat spikes can target a different row. Launch altitude belongs to
+         * the shooter, not to the chosen victim. */
+        int muzzle_row = b->vehicle_projectile==4 ? z->row : row;
+        b->y = terrain_shot_y_x(world, muzzle_row, z->x);
         if(d->ammo>0){
             b->x=z->x+(ally?-S(70.0f):S(70.0f));
-            b->y=cell_foot(z->row)+S(roof_dy_x(world,z->x))-S(120.0f);
+            b->y=cell_foot(z->row)+S(terrain_surface_dy_x(world,z->row,z->x))-S(120.0f);
         }
         /* v86：三线僵尸同植物侧 —— 三颗都从僵尸所在行出膛，上下两颗
          * 随后扩散到目标行。抛射弹自带 y 轨迹，不参与。 */
         if (src_row >= 0 && src_row != row && !d->lob && b->vehicle_projectile!=4) {
             b->spread = 1;
-            b->spread_y0 = cell_shot_y(src_row) + S(roof_dy_x(world, z->x) + terrain_dy_x(src_row, z->x));
+            b->spread_y0 = terrain_shot_y_x(world, src_row, z->x);
             b->spread_y1 = b->spread_y0 + cell_shot_y(row) - cell_shot_y(src_row);
             b->spread_t  = 0.0f;
             b->y = b->spread_y0;
         }
-        b->fly_z = projectile_launch_z(b->spread ? src_row : row, b->y);
+        b->fly_z = projectile_launch_z(b->spread ? src_row : muzzle_row, b->y);
         b->ox = b->x;
         b->oy = b->y;
         b->speed = S(d->speed);
         if(b->vehicle_projectile==4){
-            b->y=cell_shot_y(z->row)+S(terrain_dy_x(z->row,z->x));b->oy=b->y;
-            b->target_row=row;b->target_x=target_x;b->target_y=cell_shot_y(row)+S(terrain_dy_x(row,target_x));
+            b->target_row=row;b->target_x=target_x;
+            b->target_y=ally ? terrain_shot_y_x(world,row,target_x)
+                             : terrain_cell_shot_y(world,row,terrain_point_grid_col(row,target_x));
             b->visual_rotation=atan2f(b->target_y-b->y,b->target_x-b->x);
             b->vx=cosf(b->visual_rotation)*b->speed;b->vy=sinf(b->visual_rotation)*b->speed;
         }
@@ -76,8 +80,9 @@ void battle_zombie_fire_bullet(Game *world, const Zombie *z, const ZombieFireDef
             b->vx = (target_x - b->x) / T;
             b->vy = -sqrtf(2.0f * g * h);
             b->target_x = target_x;
-            b->target_y = cell_shot_y(row)+S(roof_dy_x(world,target_x));
-            /* Account for the launch slot and target roof height. */
+            b->target_y = ally ? terrain_shot_y_x(world,row,target_x)
+                               : terrain_cell_shot_y(world,row,terrain_point_grid_col(row,target_x));
+            /* Moving zombies and cell-bound plants use distinct anchors. */
             b->vy=(b->target_y-b->y-0.5f*g*T*T)/T;
             b->target_row = row;
         }

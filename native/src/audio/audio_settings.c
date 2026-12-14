@@ -38,7 +38,7 @@ void audio_settings_set(int c,int v){
  if(v<0)v=0;if(v>255)v=255;int *value=c?&sfx:&music;
  if(*value==v)return;*value=v;dirty=1;apply();
 }
-int audio_settings_difficulty(void){return difficulty;}
+int audio_settings_difficulty(void){int tier=profile_setup_tier();return tier>=0?tier:difficulty;}
 void audio_settings_set_difficulty(int tier){
  if(tier<0 || tier>3 || difficulty==tier)return;
  difficulty=tier;

@@ -29,6 +29,7 @@
 #include "battle_frost.h"    /* v303 冰焰豌豆：冻伤 10dps x 4s */
 #include "battle.h"
 #include "battle_achievements.h"
+#include "battle_plant_lantern.h"
 #include "almanac_progress.h"
 #include "app.h"     /* PICK_TYPE / PICK_IS_IMITATER：picked[] 里的模仿卡编码 */
 #include "battle_render.h"
@@ -46,6 +47,7 @@
 #include "battle_plants.h"
 #include "battle_plant_life.h"
 #include "battle_zombies.h"
+#include "battle_zombie_fire.h"
 #include "battle_input.h"
 #include "input.h"
 #include "ui.h"
@@ -528,12 +530,12 @@ static void projectile_impact(const Bullet *b) {
          * jala_fire_dmg 为 0 是绝大多数弹丸 memset 后的状态，按旧口径兜底。 */
         float fire_dmg = b->jala_fire_dmg > 0.0f ? b->jala_fire_dmg : JALAPULT_FIRE_DMG;
         int fr = b->lob ? b->target_row : b->row;
-        int fc = grid_col_of_x(b->x);
+        int fc = terrain_point_grid_col(fr,b->x);
         if (fr >= 0 && fr < ROWS && fc >= 0 && fc < COLS) {
             for (int k = 0; k < ZOMBIE_COUNT; ++k) {
                 Zombie *z = &g.zombies[k];
                 if (!z->used || z->hypno || z->dying) continue;
-                if (z->row != fr || zombie_grid_col(z->x) != fc) continue;
+                if (z->row != fr || terrain_point_grid_col(fr,z->x-24.0f) != fc) continue;
                 if (zombie_underground_hidden(z)) continue;
                 battle_zombies_fire_thaw(z);
                 damage_zombie_ash(z, fire_dmg);
@@ -559,12 +561,12 @@ static void projectile_impact(const Bullet *b) {
      * land_cell_all 会跳过通用单体命中，避免同一只被打两次。 */
     if (b->land_cell_all && b->camp == BULLET_CAMP_PLANT) {
         int fr = b->lob ? b->target_row : b->row;
-        int fc = grid_col_of_x(b->x);
+        int fc = terrain_point_grid_col(fr,b->x);
         if (fr >= 0 && fr < ROWS && fc >= 0 && fc < COLS) {
             for (int k = 0; k < ZOMBIE_COUNT; ++k) {
                 Zombie *z = &g.zombies[k];
                 if (!z->used || z->hypno || z->dying) continue;
-                if (z->row != fr || zombie_grid_col(z->x) != fc) continue;
+                if (z->row != fr || terrain_point_grid_col(fr,z->x-24.0f) != fc) continue;
                 if (zombie_underground_hidden(z)) continue;
                 damage_zombie(z, b->dmg);
                 if (!z->air && rndf(0.0f, 1.0f) < CABBAGE_COB_BUTTER_CHANCE) {
@@ -585,7 +587,7 @@ static void projectile_impact(const Bullet *b) {
                  : roll < SR_FULL_CHANCE + SR_BROKEN_CHANCE ? 0 : -1;
         if (full >= 0) {
             int sr_row = b->lob ? b->target_row : b->row;
-            int sr_col = grid_col_of_x(b->x);
+            int sr_col = terrain_point_grid_col(sr_row,b->x);
             if (sr_row >= 0 && sr_row < ROWS && sr_col >= 0 && sr_col < COLS &&
                 (!g_level || !battle_map_cell_is_water(g_level, sr_row, sr_col)))
                 battle_world_add_spikerind(&g, b->x, sr_row, sr_col, full);
@@ -1069,7 +1071,7 @@ static void battle_spawn_split_bullet(int row, float x, float y, int proj,
      *   CaskPea 50 + 4x25 = 150、BigStar 30 + 5x12 = 90。
      * 原作语义是「向四周飞出去」，外移后只有同一行前后真有别的
      * 僵尸时才会命中（垂直那几颗在移植里本来就没有同行目标可打）。 */
-    y += S(roof_dy_x(&g, x) + terrain_dy_x(row, x));
+    y += S(terrain_surface_dy_x(&g,row,x));
     const float fly_z = projectile_launch_z(row, y);
     {
         float ux = dx / len, uy = dy / len;
@@ -1499,6 +1501,13 @@ static void bullet_hit(Bullet *b, Zombie *z) {
  * 保护伞也是植物（同阵营），命中即 dir 取反。
  * 独立于纯弹道模块跑，因为它要读 plants 数组（弹道模块刻意不依赖 Game）。 */
 static void battle_rebound_scan(void) {
+    /* 弹道回调可能已爆出新子弹、复用了旧槽；必须扫更新后的弹池。
+     * 本次扫描只改弹，不改草坪，故每格的保护伞状态最多查一次。 */
+    _Static_assert(GRID_MAX_COLS <= 32, "rebound cell mask width");
+    uint32_t checked[GRID_MAX_ROWS] = {0}, reflects[GRID_MAX_ROWS] = {0};
+    const int grid_cols = COLS;
+    const int cols = grid_cols < GRID_MAX_COLS ? grid_cols : GRID_MAX_COLS;
+    const int rows = ROWS < GRID_MAX_ROWS ? ROWS : GRID_MAX_ROWS;
     for (int i = 0; i < BULLET_COUNT; i++) {
         Bullet *b = &g.bullets[i];
         /* 原作 BlockComponent 只反弹同阵营弹：保护伞是植物，故只管植物弹；
@@ -1509,11 +1518,16 @@ static void battle_rebound_scan(void) {
         if (b->mote) continue;
         if (b->rebound_cd > 0) { b->rebound_cd--; continue; }
         int col = zombie_col(b->x);
-        if (col < 0 || col >= COLS || b->row < 0 || b->row >= ROWS) continue;
+        if (col < 0 || col >= cols || b->row < 0 || b->row >= rows) continue;
         /* 弹丸中心须在本格范围内（不越过格边界误弹邻格） */
         float cx = cell_cx(col);
         if (fabsf(b->x - cx) > S(CELL_W) * 0.5f) continue;
-        if (battle_rebound_cell(&g, b->row, col)) {
+        uint32_t bit = UINT32_C(1) << col;
+        if (!(checked[b->row] & bit)) {
+            checked[b->row] |= bit;
+            if (battle_rebound_cell(&g, b->row, col)) reflects[b->row] |= bit;
+        }
+        if (reflects[b->row] & bit) {
             b->dir = -b->dir;
             b->rebound_cd = 8;
         }
@@ -1662,15 +1676,24 @@ int battle_coin_pick_events(void) { return g.coin_pick_events; }
 typedef struct { const char *bank, *category, *name; } PacketCategoryEntry;
 #include "orig/td_packet_categories.h"
 
-static int seed_is_diamond(int plant_type) {
-    if (plant_type < 1 || plant_type > TD_PLANT_COUNT) return 0;
-    const char *name = pdef(plant_type)->saveName;
+/* Packet categories are immutable. Never cache the resulting cost: merchants,
+ * projectors, the conveyor and the technology pool can change mid-step. */
+static unsigned char seed_diamond[TD_PLANT_COUNT + 1];
+static int seed_categories_ready;
+static void seed_index_categories(void) {
+    if (seed_categories_ready) return;
     for (unsigned i = 0; i < sizeof(PACKET_CATEGORY_ENTRIES)/sizeof(PACKET_CATEGORY_ENTRIES[0]); ++i) {
         const PacketCategoryEntry *e = &PACKET_CATEGORY_ENTRIES[i];
-        if (!strcmp(e->bank, "GeneralPlant") && !strcmp(e->category, "Diamond") &&
-            !strcmp(e->name, name)) return 1;
+        if (strcmp(e->bank, "GeneralPlant") || strcmp(e->category, "Diamond")) continue;
+        for (int type = 1; type <= TD_PLANT_COUNT; ++type)
+            if (!strcmp(e->name, pdef(type)->saveName)) seed_diamond[type] = 1;
     }
-    return 0;
+    seed_categories_ready = 1;
+}
+static int seed_is_diamond(int plant_type) {
+    if (plant_type < 1 || plant_type > TD_PLANT_COUNT) return 0;
+    if (!seed_categories_ready) seed_index_categories(); /* restored games too */
+    return seed_diamond[plant_type];
 }
 
 /* ---- v198：市场僵尸「在场时使所有白卡价格增加 25，所有金/彩/星/紫卡
@@ -1848,6 +1871,8 @@ void battle_set_seeds(const int *seeds, int seed_count) {
 /* 开局：清零世界、按关卡初值初始化阳光，并把种子卡（seeds）或默认全植物装入卡槽。
  * lv 为空直接返回（无关卡不可开始）。seed_count 超过卡槽容量 8 的部分被截断。 */
 void battle_start(const TowerDefenseLevelConfig *lv, const int *seeds, int seed_count) {
+    seed_index_categories();
+    battle_lantern_reset_hits();
     plant_sprite_reset_instances();
     zombie_sprite_reset_history();
     battle_render_reset_history();
@@ -1929,6 +1954,12 @@ void battle_start(const TowerDefenseLevelConfig *lv, const int *seeds, int seed_
 	 * —— battle_fog_reset 的 max_offset 要用 CELL_W，而 CELL_W 是上面才按地图写好的。 */
 	battle_fog_reset(&g, g_level);
 	g.is_roof = battle_map_is_roof(g_level);
+	/* v361（2026-12-14）：高度系统互斥护栏。屋顶(is_roof)与高台(map 前缀
+	 * DaveHighland)不得同时成立，否则 terrain_surface_dy_* 只取屋顶分支、
+	 * 挡弹却两套都跑。启动期检查一次即可，不进逐帧热路径。release 构建
+	 * 不依赖 assert，故用 stderr 输出，保证测试/实机都能暴露。 */
+	if (terrain_surface_system_conflict(&g))
+		fprintf(stderr, "[v361] FATAL: roof and DaveHighland both active on this map!\n");
 	/* 屋顶斜坡：逐列地面高度偏移（仅屋顶非零）。渲染/种植/弹道都读这张表。 */
 	for (int c = 0; c < COLS; c++) g.roof_dy[c] = battle_map_ground_dy_col(g_level, c);
 	g.sun = g_level->sunManager.begin;
@@ -2171,7 +2202,7 @@ static int zombie_type_of_name(const char *name) {
  * （TowerDefenseProjectileEffectPotatoCobCannonExplode.cs:_Ready 的
  *  GodotObject.IsInstanceValid(target)）。 */
 static int cannon_land_hit_any(int row, int aoe, float x) {
-    int col = grid_col_of_x(x);   /* v166：炮弹本体坐标，不能带僵尸的 -24 锚点补偿 */
+    int col = terrain_point_grid_col(row,x);   /* 炮弹本体坐标，不能带僵尸的 -24 锚点补偿 */
     for (int k = 0; k < ZOMBIE_COUNT; k++) {
         const Zombie *z = &g.zombies[k];
         if (!z->used || z->hypno || z->dying) continue;
@@ -2186,7 +2217,7 @@ static int cannon_land_hit_any(int row, int aoe, float x) {
 static void projectile_cannon_land(const Bullet *b) {
     if (!b) return;
     int row = b->target_row;
-    int col = grid_col_of_x(b->x);
+    int col = terrain_point_grid_col(row,b->x);
 
     if (b->cannon_land == PB_LAND_FREEZE_ALL) {
         /* IceCobCannonExplode：CreateExplode(1.5,1.5) 之后
@@ -2310,7 +2341,8 @@ static void battle_zombie_bullets_update(Game *w, float dt) {
             b->boss_missile_t+=dt;
             b->x+=b->vx*dt;b->y+=b->vy*dt;b->vy+=b->boss_missile_gravity*dt;
             if(b->boss_missile_t>=1.2f){
-                int row=b->target_row,col=zombie_col(b->target_x);
+                /* Missile targets are projected cell centres, not zombie feet. */
+                int row=b->target_row,col=terrain_point_grid_col(row,b->target_x);
                 Plant *umb=battle_umbrella_cover(w,row,col);
                 int blocked=umb!=NULL;
                 if(blocked)battle_umbrella_block_anim(umb);
@@ -2338,6 +2370,8 @@ static void battle_zombie_bullets_update(Game *w, float dt) {
                 float roll_after = b->boss_classic_ball_t - BOSS_BALL_FORM_SEC;
                 if (roll_after <= 0.0f) continue;
                 b->x -= b->speed * (roll_after - roll_before);
+                /* The rolling ball follows the ground; Edgar's flying shot does not. */
+                b->y = terrain_shot_y_x(w, b->row, b->x);
                 b->visual_rotation += boss_ball_roll_angle(old_x, b->x, b->hit_radius);
             } else {
                 b->x -= b->speed * dt;
@@ -2346,7 +2380,7 @@ static void battle_zombie_bullets_update(Game *w, float dt) {
                 for (int col=COLS-1;col>=0;--col) {
                     uint32_t bit=1u<<(unsigned)col;
                     if (b->boss_fireball_hit_cells & bit) continue;
-                    float x=cell_cx(col), reach=b->hit_radius+S(18.0f);
+                    float x=terrain_cell_cx(b->row,col), reach=b->hit_radius+S(18.0f);
                     if (!boss_fireball_crosses(old_x,b->x,x,reach)) continue;
                     if (b->boss_classic_ball) {
                         b->boss_fireball_hit_cells |= bit;
@@ -2392,15 +2426,11 @@ static void battle_zombie_bullets_update(Game *w, float dt) {
         b->visual_rotation += dt * spin * (b->dir < 0 ? -1.0f : 1.0f);
 
         if(b->vehicle_projectile==4){
-            Plant *target=NULL;float best=1e30f,tx=0,ty=0;
-            for(int r=0;r<w->rows;r++)for(int c=0;c<COLS;c++)for(int sl=0;sl<TD_SLOT_COUNT;sl++){
-                Plant *p=&w->plants[r][c][sl];if(!p->used||pb_is_elf(p->type))continue;
-                float x=terrain_cell_cx(r,c),y=cell_shot_y(r)+S(terrain_dy_x(r,x));
-                float dx=x-b->x,dy=y-b->y,d=dx*dx+dy*dy;
-                if(d<best){best=d;target=p;tx=x;ty=y;}
-            }
+            const BattleZombieFireContext fire={.world=w,.plant_target=plant_is_zombie_target};
+            float tx,ty;
+            Plant *target=battle_zombie_cat_plant_target(&fire,b->x,b->y,NULL,&tx,&ty);
             if(!target){b->used=0;continue;}
-            float dx=tx-b->x,dy=ty-b->y,dist=sqrtf(best),step=b->speed*dt;
+            float dx=tx-b->x,dy=ty-b->y,dist=sqrtf(dx*dx+dy*dy),step=b->speed*dt;
             b->visual_rotation=atan2f(dy,dx);
             b->vx=cosf(b->visual_rotation)*b->speed;b->vy=sinf(b->visual_rotation)*b->speed;
             if(dist<=step+b->hit_radius){zombie_bullet_hurt_plant(w,target,b->dmg);b->used=0;}
@@ -2436,17 +2466,17 @@ static void battle_zombie_bullets_update(Game *w, float dt) {
              * 判定，不认逻辑行）；扩散结束后回到 b->row。 */
             float best = 1e9f;
             for (int rr = 0; rr < ROWS; ++rr) {
-                float dy = fabsf(cell_shot_y(rr) - b->y);
+                float dy = fabsf(terrain_shot_y_x(w,rr,b->x) - b->y);
                 if (dy < best) { best = dy; row = rr; }
             }
         }
-        int col = zombie_col(b->lob ? b->target_x : b->x);
+        int col = b->lob ? terrain_point_grid_col(row,b->target_x) : terrain_zombie_col(row,b->x);
         if (col < 0 || col >= COLS) {
             if (landing) b->used = 0;   /* 落地弹没收尾目标，直接消失 */
             continue;
         }
         float reach = b->hit_radius + S(18.0f);
-        if (!landing && fabsf(b->x - cell_cx(col)) > reach) continue;
+        if (!landing && fabsf(b->x - terrain_cell_cx(row,col)) > reach) continue;
         /* 抛射弹按落点格结算，不做高度过滤；直线弹（豌豆等）按 NORMAL
          * 发射高度带过滤，矮植物打不到，弹丸继续往左飞。 */
         Plant *p = zombie_bullet_plant_in_cell(w, row, col, !b->lob);
@@ -2645,11 +2675,12 @@ static void battle_tick(float dt) {
 	 * 的直线弹替换成火豌豆 / 冰焰豌豆。必须排在「植物开火」之后，否则同帧新
 	 * 生成的那一发会先以普通豌豆飞一帧；也必须排在「弹丸更新」之前，这样玩家
 	 * 看到的是"从嘴里出来就是火豌豆"。 */
-	battle_projectile_change_update(&g);
+    BattleProjectileSlots active_shots;
+    battle_projectile_change_collect(&g, &active_shots);
 	/* v310 宝藏树桩：排在点火之后 —— 先让火炬把豌豆变成火豌豆，树桩收下的
 	 * 才是玩家看到的那一发（fire/frozen 等标记随快照一起存进宝箱弹）。
 	 * 也必须排在弹丸更新之前，这样「吞下 / 满 6 发换弹」都发生在同一帧。 */
-	battle_richwood_update(&g, dt);
+    battle_richwood_update(&g, dt, &active_shots);
     static const BattleProjectileEffects projectile_effects = {
         bullet_hit, damage_zombie, damage_zombie_body, projectile_impact, gloom_spawn,
         damage_zombie_ash, projectile_pea_bomb, projectile_cannon_land,
@@ -2692,11 +2723,7 @@ static void battle_tick(float dt) {
             if(rwn>1)victory_set_extra(&g.victory,rw,rwn);
         }
         g.end_timer=0.0f;
-        /* v142：胜利判定的这一帧就把场上已有的阳光 / 钱币全部收走 ——
-         * 用户口径是「奖励跳出来的同时掉落物一起飞」，不是等玩家点奖励卡。
-         * 掉落物本身已经在 ST_WIN 冻结寿命（update_pickups 的 freeze_life），
-         * 不会再刷新也不会途中等太久；这里只是把「飞向 HUD → 到达才入账」
-         * 那套既有动画提前启动。 */
+        /* 阳光沿用收尾逻辑，散落的钱币和道具保留供前屏点取。 */
         battle_world_collect_end_pickups(&g);
     }
 }

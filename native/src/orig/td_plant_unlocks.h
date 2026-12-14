@@ -288,6 +288,7 @@ static const PlantUnlockReward PLANT_UNLOCK_REWARDS[] = {
     {"Dave6_14", "PlantIceCactus"},
     {"Dave6_14", "PlantCaltropSnow"},
     {"Dave6_14", "PlantHypnoShroomLight"},
+    {"Dave6_20", "PlantSunPot"},
     {"Dave6_20", "PlantWinterMelonX"},
     {"Dave6_20", "PlantSnowShroom"},
     {"Dave6_20", "PlantIceBomb"},

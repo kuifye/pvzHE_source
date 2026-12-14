@@ -54,7 +54,7 @@ static void boss_resolve_smash(const BattleZombieBossContext *ctx, Zombie *z) {
     Game *w = ctx->world;
     int cr = z->boss_smash_row, cc = z->boss_smash_col;
     audio_sfx_play("GargantuarThump");
-    ctx->smash_impact(w, cell_cx(cc), cr);
+    ctx->smash_impact(w, terrain_cell_cx(cr, cc), cr);
     for (int r = cr - 1; r <= cr + 1; ++r) {
         if (r < 0 || r >= ROWS) continue;
         for (int c = cc; c >= cc - 2 && c >= 0; --c) {
@@ -82,7 +82,8 @@ static void boss_resolve_fireball(const BattleZombieBossContext *ctx, Zombie *z)
             memset(b,0,sizeof(*b));
             b->used=1; b->camp=BULLET_CAMP_ZOMBIE; b->dir=-1;
             b->row=z->row; b->ptype=ptype; b->dmg=2000.0f;
-            b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W); b->y=cell_shot_y(z->row);
+            b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W);
+            b->y=terrain_shot_y_x(w,z->row,z->x);
             b->ox=b->x; b->oy=b->y; b->speed=S(300.0f);
             b->hit_radius=S(40.0f); b->boss_edgar_fireball=1;
             audio_sfx_play("ReverseExplosion");
@@ -94,7 +95,7 @@ static void boss_resolve_fireball(const BattleZombieBossContext *ctx, Zombie *z)
     /* 火焰冲击视觉：kind 10 是火焰爆（battle_render.c draw_impacts）。 */
     for (int i = 0; i < IMPACT_POOL_MAX; ++i)
         if (!w->impacts[i].kind) {
-            w->impacts[i] = (ImpactVisual){ z->x, cell_shot_y(z->row), 0.0f, 10, 0.5f };
+            w->impacts[i] = (ImpactVisual){ z->x, terrain_shot_y_x(w,z->row,z->x), 0.0f, 10, 0.5f };
             break;
         }
     for (int c = 0; c < COLS; ++c) {
@@ -184,7 +185,7 @@ static void boss_start_next_skill(const BattleZombieBossContext *ctx, Zombie *z)
             z->boss_smash_col = cc;
             z->boss_smash_row = cr;
             z->boss_fx = z->x; z->boss_fy = z->row;
-            z->boss_tx = cell_cx(cc); z->boss_ty = (float)cr;
+            z->boss_tx = terrain_cell_cx(cr, cc); z->boss_ty = (float)cr;
             z->boss_action = 2; /* FlyToSmash */
             z->boss_t = 0.0f;
         }
@@ -224,7 +225,8 @@ static void boss_classic_spawn_ball(const BattleZombieBossContext *ctx,Zombie *z
         memset(b,0,sizeof(*b));
         b->used=1;b->camp=BULLET_CAMP_ZOMBIE;b->dir=-1;b->ptype=ptype;
         b->row=z->boss_smash_row;b->dmg=1800.0f;
-        b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W);b->y=cell_shot_y(b->row);
+        b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W);
+        b->y=terrain_shot_y_x(ctx->world,b->row,b->x);
         b->ox=b->x;b->oy=b->y;b->speed=S(110.0f);b->hit_radius=S(36.0f);
         b->boss_classic_ball=z->boss_classic_ball_fire?BOSS_BALL_FIRE:BOSS_BALL_ICE;
         return;
@@ -247,8 +249,10 @@ static void boss_dave_missile(const BattleZombieBossContext *ctx,Zombie *z) {
         Bullet *b=&ctx->world->bullets[i];if(b->used)continue;
         memset(b,0,sizeof(*b));b->used=1;b->camp=BULLET_CAMP_ZOMBIE;
         b->ptype=ptype;b->boss_dave_missile=1;b->dmg=1800.0f;
-        b->row=r;b->target_row=r;b->target_x=cell_cx(c);b->target_y=cell_shot_y(r);
-        b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W);b->y=cell_shot_y(z->row)-S(100.0f);
+        b->row=r;b->target_row=r;b->target_x=terrain_cell_cx(r,c);
+        b->target_y=terrain_cell_shot_y(ctx->world,r,c);
+        b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W);
+        b->y=terrain_shot_y_x(ctx->world,z->row,z->x)-S(100.0f);
         b->vx=(b->target_x-b->x)/1.2f;b->vy=-S(450.0f);
         b->boss_missile_gravity=2.0f*(b->target_y-b->y-b->vy*1.2f)/(1.2f*1.2f);
         return;

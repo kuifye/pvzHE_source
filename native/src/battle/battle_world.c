@@ -89,11 +89,11 @@ int battle_world_drops_enabled(const Game *world) {
 
 /* v197：普通阳光与 IZM 的 BrainSun 只差一位标记，落池逻辑必须完全一致，
  * 否则「啃向日葵掉的脑子」会和普通阳光在寿命 / 自动收集 / 飞行动画上分叉。 */
-static void spawn_sun_kind(Game *world, float x, float y, int value,
+static Sun *spawn_sun_kind(Game *world, float x, float y, int value,
 			   int brain, int from_sky, enum SunSpecialKind special_kind, int insp) {
 	/* v133：胜利后不再掉任何东西。全项目的阳光 / 钱币都从这两个函数落池，
 	 * 在这里收口能一次覆盖天空阳光、向日葵、亡语、僵尸掉币、耙子等来源。 */
-	if (!battle_world_drops_enabled(world)) return;
+	if (!battle_world_drops_enabled(world)) return NULL;
 	for (int i = 0; i < SUN_POOL_MAX; i++) {
 		if (!world->suns[i].used) {
 			Sun *s = &world->suns[i];
@@ -116,9 +116,18 @@ static void spawn_sun_kind(Game *world, float x, float y, int value,
 			s->fly_x0 = s->fly_y0 = 0.0f;
 			s->fly_t = 0.0f;
 			s->sucked = 0;
-			return;
+			return s;
 		}
 	}
+	return NULL;
+}
+
+int battle_world_drop_guide_sun(Game *world){
+	/* Visible from its first frame, clear of the seed bank, falls like a sky sun. */
+	Sun *s=spawn_sun_kind(world,480.0f,80.0f,25,0,1,0,0);
+	if (!s)return 0;
+	s->auto_collect_timer=-1.0f;
+	return 1;
 }
 
 void battle_world_spawn_sun(Game *world, float x, float y, int value) {
@@ -1261,10 +1270,13 @@ void battle_world_update_conveyor(Game *world, float dt, unsigned int (*random_u
     battle_world_conveyor_spawn_seed(world,name);
 }
 
+#include "battle_tutorial.h"
 void battle_world_update_sky(Game *world, const TowerDefenseLevelConfig *level, float dt, float *sky_timer, float (*random_float)(float,float)) {
 	/* v133：胜利结算期间连计时器都不推进，避免 sky_timer 攒过一整个周期后
 	 * 在下一关/重开时立刻吐出一颗阳光。battle_tick 里也已限定 was_playing。 */
 	if (!battle_world_drops_enabled(world)) return;
+	if (battle_guide_waiting_first_plant() && world->seed_count>0 &&
+	    world->sun >= world->seeds[1].cost){*sky_timer=0.0f;return;}
 	/* --- 天空阳光 --- */
 	/* v129：VampireMapVampire.tres 的 useSunFall=false，吸血鬼关不掉天空阳光。 */
 	if (level->sunManager.open && battle_map_sun_fall(level)) {
@@ -1607,7 +1619,8 @@ static void pickup_coins_tick(Game *world, float dt, int freeze_life, int magnet
 			}
 			continue;
 		}
-		if(c->auto_collect_timer>=0.0f && !magnet_active
+		if(world->state == ST_PLAY &&
+		   c->auto_collect_timer>=0.0f && !magnet_active
 		   && (c->auto_collect_timer-=dt)<=0.0f) {
 			/* 商店「自动收集金币」也走同一段飞行，不再凭空入账。
 			 * v122：场上有吸金磁时让路给她的 5s 吸取（见上方 magnet_active）。 */
@@ -1645,26 +1658,15 @@ void battle_world_update_pickups(Game *world, float dt) {
 	pickup_timers_tick(world, dt);
 	pickup_suns_tick(world, dt, freeze_life);
 	pickup_packets_tick(world, dt);
-	int magnet_active = pickup_magnets_tick(world, dt);
+	int magnet_active = world->state == ST_PLAY && pickup_magnets_tick(world, dt);
 	pickup_coins_tick(world, dt, freeze_life, magnet_active);
 
 }
 
-/* 胜负判定时，把地图上已有的阳光和钱币统一收走。
- * （v133 的调用点在「点下奖励」，v142 挪到 battle_tick 的胜利入口，
- *  见 battle.c 里 victory_start() 之后的那次调用。）
- * 沿用 v114/v118 的「飞向 HUD、到达才入账」既有视觉与数值口径，不瞬间
- * 改账户； flying 状态在 ST_WIN 期间照常由 update_pickups 推进（最长
- * COIN_HUD_FLY_SEC=1s，远短于 VICTORY_DURATION=6s，来得及落地）。
- *
- * 状态过滤是关键：
- *   Sun.flying=1 已在飞，别重置飞行动画；
- *   Coin.flying=1 已在飞向钱袋、=2 已入账只等淡出 —— 重收会重复加钱；
- *   Coin.flying=3 是被吸金磁拉着、还没入账，要一并改道飞向钱袋。
- * 一次只响一声：有钻石优先用钻石音，与 battle_actions_collect_all 一致。 */
+/* 结算只启动阳光回收。钱币与礼物留给前屏；此前已开始的收集不撤销。 */
 void battle_world_collect_end_pickups(Game *world) {
 	if (!world) return;
-	int any_sun = 0, any_coin = 0, any_diamond = 0;
+	int any_sun = 0;
 	for (int i = 0; i < SUN_POOL_MAX; i++) {
 		Sun *s = &world->suns[i];
 		if (!s->used || s->flying) continue;
@@ -1676,18 +1678,7 @@ void battle_world_collect_end_pickups(Game *world) {
 		s->fly_y0 = s->y;
 		any_sun = 1;
 	}
-	for (int i = 0; i < COIN_POOL_MAX; i++) {
-		Coin *c = &world->coins[i];
-		if (!c->used || c->flying == 1 || c->flying == 2) continue;
-		c->flying = 1;          /* 0 = 场上、3 = 吸金磁拉着，都还没入账 */
-		c->fly_t = 0.0f;
-		c->fly_x0 = c->x;
-		c->fly_y0 = c->y;
-		any_coin = 1;
-		if (c->kind == COIN_KIND_DIAMOND) any_diamond = 1;
-	}
 	if (any_sun) audio_sfx_play_pick("Sun", 4);
-	if (any_coin) audio_sfx_play(any_diamond ? "Diamond" : "CoinPick");
 }
 
 void battle_world_update_result(Game *world, const TowerDefenseLevelConfig *level) {

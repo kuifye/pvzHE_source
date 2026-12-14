@@ -1,6 +1,7 @@
 #ifndef BATTLE_RICHWOOD_H
 #define BATTLE_RICHWOOD_H
 #include "battle_internal.h"
+#include "battle_projectile_change.h"
 
 /* ============================================================================
  * v310 宝藏树桩（PlantRichwood）—— 原作组件的移植
@@ -23,7 +24,7 @@
  *
  * 两个对外入口：
  *   battle_richwood_update()  每帧一次，排在「植物开火」之后、「弹丸更新」
- *                             之前（与 battle_projectile_change_update 同排）。
+ *                             之前（紧接 battle_projectile_change_collect）。
  *   battle_richwood_on_hit()  宝箱弹命中僵尸时调用：击退 + 分两批爆出
  *                             6 枚原弹（v313，间隔 0.2 秒）。
  *                             必须挂在命中回调而不是 projectile_impact，
@@ -44,7 +45,7 @@
  *   ④ 亡语「掉 1 张黄金碎片」整套关闭（移植端本就折成 10 金币）。
  *   详见 docs-开发日志/V313_RICHWOOD_NERF_20261115.md。
  * ========================================================================= */
-void battle_richwood_update(Game *g, float dt);
+void battle_richwood_update(Game *g, float dt, const BattleProjectileSlots *active);
 void battle_richwood_on_hit(Game *g, Bullet *b, Zombie *z);
 
 #endif /* BATTLE_RICHWOOD_H */

@@ -29,6 +29,8 @@ const char *const achievement_descriptions[20]={
 typedef struct { uint32_t magic,generation,bits,checksum; } Record;
 static uint32_t bits,generation;
 static int dirty;
+static unsigned batch_depth;
+static uint32_t batch_start;
 static uint32_t notify;
 static int toast=-1;
 static float toast_time,retry_time,sync_time;
@@ -49,6 +51,7 @@ static void save(void){
  if(ok){generation=r.generation;dirty=0;}
 }
 void achievements_load(void){
+ batch_depth=0;
  bits=generation=notify=0;dirty=0;toast=-1;toast_time=retry_time=sync_time=0;
  FILE *f=fopen(profile_path(4),"rb");if(!f)return;
  for(int i=0;i<2;i++){Record r={0};if(fread(&r,sizeof(r),1,f)!=1)break;
@@ -57,25 +60,36 @@ void achievements_load(void){
 }
 int achievements_earned(int id){return id>=0&&id<20&&(bits&(1u<<id))!=0;}
 int achievements_count(void){int n=0;for(int i=0;i<20;i++)n+=achievements_earned(i);return n;}
+void achievements_batch_begin(void){
+ if(!batch_depth++)batch_start=bits;
+}
+void achievements_batch_end(void){
+ if(batch_depth && !--batch_depth && bits!=batch_start)save();
+}
 void achievements_unlock(int id){
  if(battle_perf_active())return;
  if(id<0||id>=20||achievements_earned(id))return;
- bits|=1u<<id;notify|=1u<<id;dirty=1;save();
+ bits|=1u<<id;notify|=1u<<id;dirty=1;
+ if(!batch_depth)save();
 }
 int achievements_mustache(void){return (bits>>31)!=0;}
 void achievements_toggle_mustache(void){
  bits^=0x80000000u;dirty=1;if(achievements_mustache())achievements_unlock(ACH_MUSTACHE);save();
 }
 void achievements_sync(void){
- if(app_silver_sunflower())achievements_unlock(ACH_ADVENTURE);
- if(app_gold_sunflower())achievements_unlock(ACH_GOLD);
+ achievements_batch_begin();
+ if(!achievements_earned(ACH_ADVENTURE) && app_silver_sunflower())achievements_unlock(ACH_ADVENTURE);
+ if(!achievements_earned(ACH_GOLD) && app_gold_sunflower())achievements_unlock(ACH_GOLD);
  if(zen.tree_height>=100)achievements_unlock(ACH_TREE);
  if(!achievements_earned(ACH_PLANTS) && app_plant_collection_complete())achievements_unlock(ACH_PLANTS);
- int n=0,total=0;for(int i=0;i<mode_tab_real_count(0);i++){
-  const char *k=app_mode_level_key(0,i);if(!k)continue;total++;if(app_level_completed(k))n++;
+ if(!achievements_earned(ACH_MINIGAMES)){
+  int n=0,total=0;for(int i=0;i<mode_tab_real_count(0);i++){
+   const char *k=app_mode_level_key(0,i);if(!k)continue;total++;if(app_level_completed(k))n++;
+  }
+  if(total>0 && n>=(total<20?total:20))achievements_unlock(ACH_MINIGAMES);
  }
- if(total>0 && n>=(total<20?total:20))achievements_unlock(ACH_MINIGAMES);
- if(almanac_zombie_defeated("ZombieYeti"))achievements_unlock(ACH_YETI);
+ if(!achievements_earned(ACH_YETI) && almanac_zombie_defeated("ZombieYeti"))achievements_unlock(ACH_YETI);
+ achievements_batch_end();
 }
 void achievements_endless_round(int kind,int cleared){
  if(kind==0 && cleared>=1)achievements_unlock(ACH_IZOMBIE);

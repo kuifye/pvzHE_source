@@ -31,6 +31,7 @@ add_executable(pvzhyb
     src/rendering/render.c
     src/rendering/sprite_quad.c
     src/rendering/asset_path.c
+    src/rendering/ui_shell_cache.c
     src/rendering/asset_diagnostics.c
     src/rendering/indexed_png.c
     src/rendering/png_cpu_decode.c

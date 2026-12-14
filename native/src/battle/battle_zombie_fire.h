@@ -14,6 +14,11 @@ typedef struct {
     int (*plant_target)(int type);
 } BattleZombieFireContext;
 
+/* Cat acquisition and in-flight homing share eligibility, projected cell
+ * centres and tie order. Returned plant must be used in this step only. */
+Plant *battle_zombie_cat_plant_target(const BattleZombieFireContext *ctx,
+        float from_x, float from_y, int *row, float *x, float *y);
+
 /* Called after vehicle FireComponent had a chance to consume the tick and
  * before ProduceComponent / plant contact. */
 void battle_zombie_fire_tick(const BattleZombieFireContext *ctx,

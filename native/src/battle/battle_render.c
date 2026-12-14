@@ -381,6 +381,11 @@ static void izm_draw_icon_tint(vita2d_texture *t, float cx, float cy,
             0.0f, 0.0f, tw, th, s, s, tint);
 }
 
+static const TowerDefenseLevelConfig *flag_level;
+static const TowerDefenseLevelWaveManagerConfig *flag_manager;
+static uint64_t flag_bits;
+static int flag_total,flag_step;
+
 void battle_render_progress_track(float x, float y, float scale, float progress) {
     vita2d_texture *meter = battle_render_assets_get(BART_FLAG_METER);
     if (!meter) return;
@@ -617,8 +622,14 @@ static void draw_ui(const Game *world, const TowerDefenseLevelConfig *level) {
         float mx=808.0f,my=510.0f,sc=0.9f;
         battle_render_progress_track(mx,my,sc,progress);
         if(!boss_meter && parts && total>0){
-            int step=(int)wm->flagWaveInterval;if(step<1)step=total;
-            for(int wave=step;wave<=total;wave+=step){
+            if(flag_level!=level || flag_manager!=wm || flag_total!=total || flag_step!=(int)wm->flagWaveInterval){
+                flag_level=level;flag_manager=wm;flag_total=total;flag_step=(int)wm->flagWaveInterval;
+                flag_bits=0;
+                for(int i=0;i<total && i<64;i++)
+                    if(battle_wave_is_huge(wm,i))flag_bits|=UINT64_C(1)<<i;
+            }
+            for(int wave=1;wave<=total;wave++){
+                if(wave<=64 ? !(flag_bits & (UINT64_C(1)<<(wave-1))) : !battle_wave_is_huge(wm,wave-1))continue;
                 float x=mx+(148.0f-135.0f*(float)wave/(float)total)*sc;
                 vita2d_draw_texture_part_scale(parts,x,my-4*sc,25,0,25,25,sc,sc);
                 vita2d_draw_texture_part_scale(parts,x,my-(current>=wave?17.0f:3.0f)*sc,50,0,25,25,sc,sc);
@@ -933,7 +944,11 @@ static void plant_visual_pose(const Game *world, const Plant *p, int r, int c,
             lift=progress;
             if(t>1.57f) { lift=1.0f-(t-1.57f)/0.1f; if(lift<0.0f)lift=0.0f; }
         }
-        px+=(p->squash_target_x-cell_cx(c))*progress;
+        /* 目标已是屏幕坐标。只移动校正后格心到目标的差，保留自身美术锚点；
+         * 跨台沿时落在目标所在坡面，而非沿用起跳格的台面高度。 */
+        px+=(p->squash_target_x-terrain_cell_cx(r,c))*progress;
+        if (progress > 0.0f && terrain_is_dave_highland())
+            fy+=S(terrain_dy_x(r,p->squash_target_x)-terrain_dy_cell(r,c))*progress;
         fy-=S(120.0f)*lift;
     }
     /* V162D：补烘了 Ready（埋在土里那 1 帧）的土豆雷改用原版状态页，
@@ -2303,6 +2318,7 @@ static struct {const Zombie *entity;uint64_t generation;const char *path;int fra
 static const TowerDefenseLevelConfig *entry_preview_level;
 
 void battle_render_reset_history(void){
+    flag_level=NULL;flag_manager=NULL;
     entry_preview_level = NULL;
     boss_preview_art_level = NULL;
     memset(boss_hd_last,0,sizeof(boss_hd_last));
@@ -3009,15 +3025,50 @@ static int zombie_depth_row(const Game *world, const Zombie *z) {
     return z->row;
 }
 
-static void draw_garlic_effects(const Game *world, int row) {
+/* 本体原本先按逻辑行、再按槽号排，跨行时用脚线决定画在哪一行。
+ * 蒜雾却始终只按槽号排。两条链分别逆序头插，不能合并排序，否则
+ * 换行中途同屏的僵尸/蒜雾会交换遮挡。只保存当帧的槽号，不跨帧复用。 */
+typedef struct {
+    int16_t first[GRID_MAX_ROWS], next[ZOMBIE_COUNT];
+} ZombieDrawRows;
+_Static_assert(ZOMBIE_COUNT <= INT16_MAX, "zombie draw slot index too small");
+
+static void build_zombie_draw_rows(const Game *world, ZombieDrawRows *body,
+                                   ZombieDrawRows *garlic) {
+    for (int r = 0; r < GRID_MAX_ROWS; ++r) body->first[r] = garlic->first[r] = -1;
+    int order[ZOMBIE_COUNT];
+    int count = battle_zombie_draw_order(world->zombies, world->rows, order);
+    for (int j = count - 1; j >= 0; --j) {
+        int i = order[j];
+        int r = zombie_depth_row(world, &world->zombies[i]);
+        if ((unsigned)r >= GRID_MAX_ROWS || r >= world->rows) continue;
+        body->next[i] = body->first[r];
+        body->first[r] = (int16_t)i;
+    }
+    for (int i = ZOMBIE_COUNT - 1; i >= 0; --i) {
+        const Zombie *z = &world->zombies[i];
+        if (!z->used || !garlic_active(&z->garlic) || garlic_biting(&z->garlic)) continue;
+        if (z->ash_die && z->ash_t >= ASH_BLACK_SEC) continue;
+        int r = zombie_depth_row(world, z);
+        if ((unsigned)r >= GRID_MAX_ROWS || r >= world->rows) continue;
+        garlic->next[i] = garlic->first[r];
+        garlic->first[r] = (int16_t)i;
+    }
+}
+
+static void draw_zombie_row(const Game *world, int row, const ZombieDrawRows *body) {
+    for (int i = body->first[row]; i >= 0; i = body->next[i]) {
+        const Zombie *z = &world->zombies[i];
+        draw_one_zombie(world, z, z->row);
+    }
+}
+
+static void draw_garlic_effects(const Game *world, int row, const ZombieDrawRows *garlic) {
+    if (garlic->first[row] < 0) return;
     Sprite *puff = spr(S_SHADOW);   /* 96x48 软边椭圆，染绿就是蒜味云 */
     if (!puff || !puff->tex) return;
-    for (int i = 0; i < ZOMBIE_COUNT; ++i) {
+    for (int i = garlic->first[row]; i >= 0; i = garlic->next[i]) {
         const Zombie *z = &world->zombies[i];
-        if (!z->used || !garlic_active(&z->garlic) || zombie_depth_row(world, z) != row) continue;
-        if (garlic_biting(&z->garlic)) continue;   /* 还没被熏，别提前冒蒜味 */
-        /* v199：灰烬动画阶段角色已销毁，别在一地灰上继续飘蒜味云。 */
-        if (z->ash_die && z->ash_t >= ASH_BLACK_SEC) continue;
         const TowerDefenseZombieDef *zd = zdef(z);
         float h    = zombie_render_height(z, zd);
         float foot = zombie_render_foot(world, z, z->row);
@@ -6534,13 +6585,8 @@ void battle_render_draw(const Game *world, const TowerDefenseLevelConfig *level)
     if (world->conveyor_active) draw_seed_cards(world, battle_ui_shows_sun(world));
 
     const Plant *shovel_plant = shovel_highlight_plant(world);
-    int order[ZOMBIE_COUNT];
-    int count = battle_zombie_draw_order(world->zombies, world->rows, order);
-    int depth_row[ZOMBIE_COUNT];
-    for (int i = 0; i < count; ++i) {
-        const Zombie *z = &world->zombies[order[i]];
-        depth_row[i] = zombie_depth_row(world, z);
-    }
+    ZombieDrawRows zombie_rows, garlic_rows;
+    build_zombie_draw_rows(world, &zombie_rows, &garlic_rows);
     int sleep_markers = 0;
     ProjectileDrawRows projectile_rows;
     build_projectile_draw_rows(world, &projectile_rows);
@@ -6555,11 +6601,7 @@ void battle_render_draw(const Game *world, const TowerDefenseLevelConfig *level)
         draw_plants(world, shovel_plant, row);
         draw_placed_ladders(world, row);
         draw_spikerinds(world, row);
-        for (int i = 0; i < count; ++i) {
-            if (depth_row[i] != row) continue;
-            const Zombie *z = &world->zombies[order[i]];
-            draw_one_zombie(world, z, z->row);
-        }
+        draw_zombie_row(world, row, &zombie_rows);
         battle_render_armor_fly_row(world, row);
         draw_sleep_zzz_row(world, row, &sleep_markers);
         for (int c = 0; c < COLS; ++c)
@@ -6569,7 +6611,7 @@ void battle_render_draw(const Game *world, const TowerDefenseLevelConfig *level)
                     draw_plant_visual(world, p, row, c, -1, sl, shovel_plant);
             }
         draw_bowling_plants(world, row);
-        draw_garlic_effects(world, row);
+        draw_garlic_effects(world, row, &garlic_rows);
         draw_projectiles(world, row, &projectile_rows);
         draw_plant_health_row(world, row);
     }

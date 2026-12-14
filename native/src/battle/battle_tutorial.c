@@ -12,6 +12,8 @@
 
 #include "battle_internal.h"
 #include "battle_tutorial.h"
+#include "profile.h"
+#include "battle_world.h"
 #include "battle_render.h"   /* SHOVEL_BTN_X / Y / W / H：PICKUP 闪烁框对着铲子按钮 */
 #include "render.h"          /* draw_text / draw_text_right / text_width */
 #include "audio_sfx.h"       /* 2406 那句带 {SCREAM}：播 CrazyDaveScream1 */
@@ -75,6 +77,20 @@ static const char *const TUT_DONE_VOICE_LINES[] = {
 #define TUT_ADVICE_PX 2.0f
 
 static int s_state = BTUT_OFF;
+/* Independent of the blocking Dave/shovel sequence: this guide never pauses combat. */
+enum { GUIDE_OFF, GUIDE_PLANT, GUIDE_DROP_PENDING, GUIDE_SUN };
+static int s_guide;
+static void guide_drop(Game *w){
+	if(s_guide==GUIDE_DROP_PENDING && w && w->state==ST_PLAY && battle_world_drop_guide_sun(w))
+		s_guide=GUIDE_SUN;
+}
+void battle_guide_planted(Game *w){
+	if(s_guide!=GUIDE_PLANT || !w || w->state!=ST_PLAY)return;
+	s_guide=GUIDE_DROP_PENDING;
+	guide_drop(w);
+}
+void battle_guide_picked_sun(void){if(s_guide==GUIDE_SUN)s_guide=GUIDE_OFF;}
+int battle_guide_waiting_first_plant(void){return s_guide==GUIDE_PLANT || s_guide==GUIDE_DROP_PENDING;}
 static int s_line;          /* 对话当前句下标 */
 static int s_target_type;   /* PlantSunflowerPea 的 TD_PLANTS 下标（1-based），0 = 没解析到 */
 
@@ -96,6 +112,8 @@ static int tut_targets_left(const Game *w) {
 }
 
 void battle_tutorial_begin(const char *level_name, int level_completed, int shovel_owned) {
+	s_guide=level_name && !strcmp(level_name,"Level1_1") && !level_completed &&
+	        profile_guide_enabled() ? GUIDE_PLANT : GUIDE_OFF;
 	s_state = BTUT_OFF;
 	s_line = 0;
 	s_target_type = 0;
@@ -169,6 +187,7 @@ void battle_tutorial_dig_done(Game *w) {
 }
 
 void battle_tutorial_tick(Game *w) {
+	if(s_guide==GUIDE_DROP_PENDING)guide_drop(w);
 	if (s_state != BTUT_DIG && s_state != BTUT_KEEP) return;
 	/* 三株也可能被僵尸啃掉 / 被别的植物效果清掉，不只铲除一条路。 */
 	if (tut_targets_left(w) == 0) {
@@ -406,8 +425,19 @@ static void tut_advice_draw(const char *text) {
 }
 
 void battle_tutorial_draw(const Game *w) {
-	if (s_state == BTUT_OFF || !w) return;
-	if (w->state != ST_PLAY) return;
+	if (!w || w->state != ST_PLAY) return;
+	if(s_guide==GUIDE_PLANT){
+		if(!w->card_focus && w->seed_count>0){
+			float x=battle_card_x(w,1),y=battle_card_y(w,1),cw=battle_card_width(w),ch=battle_card_height(w);
+			unsigned c=RGBA8(255,225,80,245);
+			vita2d_draw_rectangle(x,y,cw,2,c);vita2d_draw_rectangle(x,y+ch-2,cw,2,c);
+			vita2d_draw_rectangle(x,y,2,ch,c);vita2d_draw_rectangle(x+cw-2,y,2,ch,c);
+		}
+		tut_advice_draw(w->card_focus?"点击草坪种下植物，抵御僵尸！":"点击左侧的植物卡片，准备种植！");
+		return;
+	}
+	if(s_guide==GUIDE_SUN){tut_advice_draw("点击阳光、摇晃机身或按△收集阳光");return;}
+	if(s_state==BTUT_OFF)return;
 	switch (s_state) {
 	case BTUT_DIALOG_INTRO:
 	case BTUT_DIALOG_DONE:

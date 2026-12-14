@@ -3,11 +3,11 @@
 #include "battle_zombie_row_index.h"
 #include <stdint.h>
 
-/* Stack-owned by one plant pass; no save fields or borrowed Game pointers.
- * state: 0 unused, 1 one ordinary shot, 2 built. Never retain eligibility,
+/* Shared by lob and horizontal-ray acquisition for one plant pass.
+ * state: 0 unused, 1 one ordinary query, 2 built. Never retain eligibility,
  * x coordinates or targets; transparent to same-step damage and charm. */
 typedef struct {
-    int state;
+    int state, has_classic_boss;
     int16_t head[GRID_MAX_ROWS], next[ZOMBIE_COUNT];
     uint64_t birth, move;
 } CatapultRows;
@@ -22,10 +22,15 @@ static inline const int16_t *catapult_row_chain(CatapultRows *rows, const Game *
     if (rows->state == 0) { rows->state = 1; return NULL; }
     uint64_t move = battle_zombie_row_revision();
     if (rows->state != 2 || rows->birth != g->zombie_sequence || rows->move != move) {
+        rows->has_classic_boss = 0;
         for (int r = 0; r < GRID_MAX_ROWS; ++r) rows->head[r] = -1;
         for (int i = ZOMBIE_COUNT-1; i >= 0; --i) {
             const Zombie *z = &g->zombies[i];
-            if (!z->used || z->row < 0 || z->row >= GRID_MAX_ROWS) continue;
+            if (!z->used) continue;
+            /* The classic boss can be hit from any row, even off the grid.
+             * A removed boss only causes extra scans until the next rebuild. */
+            if (z->boss_classic) rows->has_classic_boss = 1;
+            if (z->row < 0 || z->row >= GRID_MAX_ROWS) continue;
             rows->next[i] = rows->head[z->row];
             rows->head[z->row] = (int16_t)i;
         }
@@ -33,5 +38,15 @@ static inline const int16_t *catapult_row_chain(CatapultRows *rows, const Game *
     }
     *first = rows->head[row];
     return rows->next;
+}
+
+static inline const int16_t *plant_ray_row_chain(CatapultRows *rows, const Game *g,
+                                                 int row, int *first) {
+    const int16_t *next = catapult_row_chain(rows, g, row, first);
+    if (next && rows->has_classic_boss) {
+        *first = 0;  /* Keep ties with ordinary enemies in original pool order. */
+        return NULL;
+    }
+    return next;
 }
 #endif

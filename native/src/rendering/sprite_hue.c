@@ -72,6 +72,12 @@ void sprite_hue_rotate_rgba(unsigned char *rgba, unsigned int width,
             float h, s, v;
             rgb_to_hsv(p[0], p[1], p[2], &h, &s, &v);
             if (s <= 0.0f) continue;
+            /* v363：用户要求辣椒小喷菇「更红、提高偏红色的纯度」。
+             * 纯度 = HSV 饱和度 S（不是色相、不是明度）。旋转后把 S 乘一个
+             * 温和增益并截到 1，伞盖砖红更纯；S=0 的黑/白/灰上面已 continue，
+             * 低饱和的米白柄仍按 S 比例只轻微偏色，不会变成高饱和怪色。 */
+            s = s * SPRITE_HUE_SAT_GAIN;
+            if (s > 1.0f) s = 1.0f;
             hsv_to_rgb(h + (float)deg, s, v, &p[0], &p[1], &p[2]);
             /* p[3] alpha 原样保留 */
         }

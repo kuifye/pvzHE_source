@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 import subprocess,tempfile
 R=Path(__file__).resolve().parents[2]
@@ -30,5 +31,5 @@ unsigned int sprite_desaturate_texture(vita2d_texture*t,int mode){(void)t;(void)
 static void add(int i){ZCache*c=&g_cache[i];c->valid=1;c->tex=(void*)(uintptr_t)((i+1)*4096);c->bytes=262144;c->last=++g_seq;snprintf(c->key,sizeof(c->key),"old%d",i);c->hash=key_hash(c->key);c->hash_next=g_hash_heads[c->hash%PNG_HASH_BUCKETS];g_hash_heads[c->hash%PNG_HASH_BUCKETS]=i;unsigned b=texture_bucket(c->tex);c->texture_next=g_texture_heads[b];g_texture_heads[b]=i;g_metrics.resident_bytes+=c->bytes;}
 int main(void){png_sprite_cache_init();for(int i=0;i<3;i++)add(i);assert(load_texture("new.png",4)==(void*)0x4000);assert(waits==1&&retired==2&&!pending);assert(g_metrics.resident_bytes==PNG_SPRITE_BUDGET_BYTES);assert(g_cache[2].valid);puts("PASS two texture victims share one GPU retirement fence, survivor retained, total residency respects unchanged budget");}
 ''')
- subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(R/'native/pc/perf/platform/pvz_cache_stubs.c'),str(d/'budget.c'),'-o',str(d/'budget')],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections','-Wl,-dead_strip' if sys.platform=='darwin' else '-Wl,--gc-sections','-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src/animation'),'-I'+str(R/'native/src/rendering'),str(R/'native/pc/perf/platform/pvz_cache_stubs.c'),str(d/'budget.c'),'-o',str(d/'budget')],check=True)
  subprocess.run([str(d/'budget')],check=True)

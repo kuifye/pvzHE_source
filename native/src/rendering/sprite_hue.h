@@ -26,6 +26,10 @@
  * 与「辣椒」不符，故改为 50。 */
 #define SPRITE_HUE_RED_DEG 50
 
+/* v363：辣椒小喷菇纯度（饱和度）增益，>1 提高颜色纯度；1.0 = 不改。
+ * 只作用于走 @hue50 色相链的像素（待机/开火/卡面同一条链），灰度像素不受影响。 */
+#define SPRITE_HUE_SAT_GAIN 1.35f
+
 /* 纯像素运算，不涉及 GPU。rgba 为 byte0=R/byte1=G/byte2=B/byte3=A，
  * stride 为每行字节数。degrees 可为负，内部取模。 */
 void sprite_hue_rotate_rgba(unsigned char *rgba, unsigned int width,

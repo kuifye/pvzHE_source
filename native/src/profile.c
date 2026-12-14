@@ -1,4 +1,5 @@
 #include "profile.h"
+#include "save_record.h"
 #include <stdio.h>
 #include <errno.h>
 #include <stdint.h>
@@ -30,6 +31,12 @@ typedef struct {
 
 static Catalog catalog;
 static int ready;
+/* Separate from the catalog/progress: earlier builds can still read those files. */
+#define SETUP_MAGIC 0x31545547u
+typedef struct { int32_t tier, guide; } Setup;
+static Setup setup;
+static int pending_setup;
+static char setup_path[256];
 static char paths[5][256];
 static const char *const copies[] = {"", ".bak", ".tmp"};
 static const char *const suffix[] = {
@@ -123,11 +130,33 @@ static int write_catalog(Catalog *next) {
     catalog = *next;
     return 1;
 }
+static int slot_has_files(uint32_t slot);
 static void update_paths(void) {
     uint32_t slot = catalog.slots[catalog.active];
     for (int i = 0; i < 5; ++i)
         snprintf(paths[i], sizeof(paths[i]),
                  PROFILE_ROOT "/player%02u_%s_v1.dat", slot, suffix[i]);
+    snprintf(setup_path,sizeof(setup_path),PROFILE_ROOT "/player%02u_setup_v1.dat",slot);
+    Setup saved;
+    setup=(Setup){-1,0};pending_setup=0;
+    if(save_record_read_plain(setup_path,SETUP_MAGIC,&saved,sizeof(saved)) &&
+       saved.tier>=-1 && saved.tier<=3 && (saved.guide==0||saved.guide==1)){
+        setup=saved;pending_setup=saved.tier<0;return;
+    }
+    /* Preserve legacy progress, garden, purchases and recovery-only players.
+     * A new slot has no records yet. Do not overwrite an unreadable sidecar. */
+    if(slot_has_files(slot))return;
+    pending_setup=1;
+    (void)save_record_write_plain(setup_path,SETUP_MAGIC,&setup,sizeof(setup));
+}
+int profile_setup_pending(void){return ready && pending_setup;}
+int profile_setup_tier(void){return ready?setup.tier:-1;}
+int profile_guide_enabled(void){return ready && setup.tier>=0 && setup.guide;}
+int profile_save_setup(int tier,int guide){
+    Setup s={tier,guide};
+    if(!ready||tier<0||tier>3||(guide!=0&&guide!=1)||
+       !save_record_write_plain(setup_path,SETUP_MAGIC,&s,sizeof(s)))return 0;
+    setup=s;pending_setup=0;return 1;
 }
 static int slot_in_use(const Catalog *c, uint32_t slot) {
     for (uint32_t i = 0; i < c->count; ++i)
@@ -157,12 +186,14 @@ static void record_path(char *dst, size_t cap, uint32_t slot, int k) {
     } else if (k < 18) {
         snprintf(dst, cap, PROFILE_ROOT "/player%02u_purchase.txn%s",
                  slot, copies[k - 15]);
-    } else {
+    } else if(k < 18 + PROFILE_CHECKPOINT_FILE_COUNT) {
         checkpoint_slot_path(dst, cap, slot, (ProfileCheckpointFile)(k - 18));
+    } else {
+        snprintf(dst,cap,PROFILE_ROOT "/player%02u_setup_v1.dat%s",slot,copies[k-18-PROFILE_CHECKPOINT_FILE_COUNT]);
     }
 }
 static int slot_has_files(uint32_t slot) {
-    for (int k = 0; k < 18 + PROFILE_CHECKPOINT_FILE_COUNT; ++k) {
+    for (int k = 0; k < 21 + PROFILE_CHECKPOINT_FILE_COUNT; ++k) {
         char path[288];
         record_path(path, sizeof(path), slot, k);
         FILE *f = fopen(path, "rb");
@@ -173,7 +204,7 @@ static int slot_has_files(uint32_t slot) {
     return 0;
 }
 static void delete_slot_files(uint32_t slot) {
-    for (int k = 0; k < 18 + PROFILE_CHECKPOINT_FILE_COUNT; ++k) {
+    for (int k = 0; k < 21 + PROFILE_CHECKPOINT_FILE_COUNT; ++k) {
         char path[288];
         record_path(path, sizeof(path), slot, k);
         (void)remove(path); /* A failed unlink leaves an orphan, never a reused slot. */

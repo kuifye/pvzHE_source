@@ -1,6 +1,7 @@
 #ifndef BATTLE_PROJECTILE_CHANGE_H
 #define BATTLE_PROJECTILE_CHANGE_H
 #include "battle_internal.h"
+#include <stdint.h>
 
 /* ============================================================================
  * 弹丸转换（点火）机制 —— 原作 ChangeProjectileComponent 的移植
@@ -72,6 +73,15 @@ int battle_projectile_change_ptype(int plant_type, int src_ptype);
  * 必须排在「植物开火」之后、「弹丸更新」之前 —— 同帧新生成的弹丸也要被点燃，
  * 否则从被点燃植物嘴里吐出来的豌豆会先以普通豌豆飞一帧。 */
 void battle_projectile_change_update(Game *g);
+
+/* 同一战斗步内、点火到收纳之间的只读槽号列表。不能跨弹道回调重用：
+ * 命中可能向任意已释放的槽位补发新弹。列表不写入 Game 或存档。 */
+typedef struct {
+    int count;
+    uint16_t slot[BULLET_COUNT];
+} BattleProjectileSlots;
+_Static_assert(BULLET_COUNT - 1 <= UINT16_MAX, "bullet slot must fit");
+void battle_projectile_change_collect(Game *g, BattleProjectileSlots *active);
 
 /* 这个弹种是不是「火系」（用于命中特效选火焰 splat）。
  * 目前 = 名字里带 FirePea 的弹种。 */

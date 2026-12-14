@@ -8,6 +8,7 @@
 #include "ui.h"
 #include "audio_sfx.h"
 #include "audio_settings.h"
+#include "profile.h"
 #include "pvz_nav_button.h"
 static vita2d_texture *panel,*slot,*knob,*help;
 enum { FOCUS_MUSIC, FOCUS_SFX, FOCUS_DIFFICULTY, FOCUS_BACK, FOCUS_COUNT };
@@ -21,6 +22,33 @@ static const char *const difficulty_names[] = {"轻松难度", "普通难度", "
 static int focus,drag=-1;
 static int unmuted[2]={255,180};
 static float failed;
+/* First-run modal; both front touch and controller use the same button geometry. */
+static int setup_page,setup_focus,setup_tier,setup_error;
+void player_setup_reset(void){setup_page=0;setup_focus=1;setup_tier=1;setup_error=0;}
+static int setup_count(void){return setup_page?2:4;}
+static int setup_x(int n,int i){return (960-(n*120+(n-1)*12))/2+i*132;}
+void player_setup_update(void){
+ int n=setup_count(),choice=-1;
+ int dx=input_repeat(SCE_CTRL_RIGHT)-input_repeat(SCE_CTRL_LEFT);
+ if(dx)setup_focus=(setup_focus+n+dx)%n;
+ if(inp.pressed&SCE_CTRL_CROSS)choice=setup_focus;
+ if(inp.tap)for(int i=0;i<n;i++)
+  if(ui_hit_rect(inp.tap_x,inp.tap_y,setup_x(n,i),271,120,48)){choice=i;break;}
+ if(choice<0)return;
+ if(!setup_page){setup_tier=choice;setup_page=1;setup_focus=0;return;}
+ if(!profile_save_setup(setup_tier,choice==0)){setup_error=1;return;}
+ audio_sfx_play("ButtonPress");
+ if(app.scene==SCENE_PROFILES)app_goto(SCENE_MENU);
+}
+void player_setup_draw(void){
+ const char *const yn[]={"开启教程","不开启"};
+ int n=setup_count();
+ vita2d_draw_rectangle(0,0,960,544,RGBA8(0,0,0,165));
+ ui_panel(171,170,618,200,RGBA8(43,51,35,250),RGBA8(218,201,135,255));
+ draw_text_center(480,205,3.4f,RGBA8(255,243,201,255),setup_page?"是否开启新手教程？":"请选择游戏难度");
+ for(int i=0;i<n;i++)pvz_nav_button(setup_x(n,i),271,120,48,setup_page?yn[i]:difficulty_names[i],i==setup_focus);
+ if(setup_error)draw_text_center(480,333,2,RGBA8(255,200,155,255),"设置未保存，请重试");
+}
 /* v285：两条音量栏各自独立上移 —— 音乐 184->165(-19)、声效 264->204(-60)，
  * 两栏间距由 80 收到 39。绘制与触摸热区共用这张表，别再写 184+c*80 之类的算式，
  * 否则滑块看得见却点不中。热区上沿仍是 y-12（沿用旧值 172/252 与 184/264 的关系）。 */
@@ -46,6 +74,11 @@ static void set(int c,int v){
 }
 static void choose_difficulty(int tier){
  if(tier<0 || tier>3 || tier==audio_settings_difficulty())return;
+ if(profile_setup_tier()>=0){
+  if(!profile_save_setup(tier,profile_guide_enabled()))failed=3;
+  else audio_sfx_play("ButtonPress");
+  return;
+ }
  audio_settings_set_difficulty(tier);
  audio_sfx_play("ButtonPress");
  if(!audio_settings_save())failed=3;

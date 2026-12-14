@@ -26,6 +26,23 @@
 #define BATTLE_LEVEL_OVERRIDE_H
 
 #include "orig/td_level.h"
+#include <string.h>
+
+static inline int battle_wave_flag_name(const char *name) {
+    return name && strstr(name, "Flag") != NULL;
+}
+
+/* One marker per actual huge wave, even when authored and periodic coincide. */
+static inline int battle_wave_is_huge(const TowerDefenseLevelWaveManagerConfig *wm, int i) {
+    if (!wm || i < 0 || i >= wm->waveCount) return 0;
+    int step = (int)wm->flagWaveInterval;
+    if (step > 0 && (i+1)%step == 0) return 1;
+    if (!wm->wave) return 0;
+    const TowerDefenseLevelWaveConfig *w = &wm->wave[i];
+    for (int j=0; w->spawn && j<w->spawnCount; ++j)
+        if (battle_wave_flag_name(w->spawn[j].zombie)) return 1;
+    return 0;
+}
 
 /* 返回该关卡生效的波次配置。
  * - 普通关卡：原样返回 &lv->waveManager（指针指向关卡表，只读）；

@@ -10,6 +10,8 @@ typedef struct {
     void (*start_death)(Zombie*);
     void (*land)(Zombie*);
 } BattleZombieEffects;
+/* Shared normal zombie target mask, including the floating-plant exception. */
+int plant_is_zombie_target(int type);
 /* Returns 1 when the original failure branch terminates the entire tick. */
 int battle_zombies_update(Game*,const TowerDefenseLevelConfig*,float dt,const BattleZombieEffects*);
 int battle_zombies_spawn(Game*,float (*random_float)(float,float),int type,int row,float x);

@@ -163,6 +163,24 @@ enum {
 
 void render_init(void);
 void render_init_with_progress(void (*progress)(int done, int total));
+/* v362 启动分片加载：render_init_begin() 只做字体与表初始化，
+ * render_init_step() 每次装 max_items 个（至少 1 个），返回 1 表示全部完成。
+ * 两者都必须在 vita2d_start_drawing() 之外调用 —— 纹理创建不能与绘制帧
+ * 交错提交。begin 幂等，step 从游标续跑，重复调用不会二次 acquire。
+ *
+ * v363：解码最贵的那几张（植物图集）只在「画面静止窗口」装，见
+ * scene_boot.c 的 boot_static_window()。render_init_step_ex() 的 allow_heavy
+ * 为 0 时会给它们让路，返回 RENDER_INIT_BLOCKED 表示「只剩它们在等」。 */
+enum { RENDER_INIT_MORE = 0, RENDER_INIT_DONE = 1, RENDER_INIT_BLOCKED = 2 };
+void render_init_begin(void);
+int  render_init_step(int max_items, void (*progress)(int done, int total));
+int  render_init_step_ex(int max_items, void (*progress)(int done, int total), int allow_heavy);
+int  render_init_total(void);
+int  render_init_done_count(void);
+int  render_init_finished(void);
+/* v365：重图集通道是否还有未装项。启动预加载据它决定全亮段末尾留多少余量
+ * （重图集单张就上百毫秒，必须留够，否则会拖进淡出段）。 */
+int  render_init_heavy_pending(void);
 /* Original packet artwork shared by the picker and battle HUD. */
 int draw_original_plant_card(const char *name,float x,float y,float size);
 int draw_original_plant_card_rect(const char *name,float x,float y,float width,float height);

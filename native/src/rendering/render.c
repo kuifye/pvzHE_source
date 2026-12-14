@@ -401,21 +401,116 @@ static void load_sprite(int id){
  g_spr[id].tex=shared_texture_acquire(DEFS[id].path,SHARED_TEXTURE_COLOR);
  if(g_spr[id].tex){g_spr[id].w=vita2d_texture_get_width(g_spr[id].tex);g_spr[id].h=vita2d_texture_get_height(g_spr[id].tex);}
 }
-void render_init_with_progress(void (*progress)(int done, int total)) {
+/* v362 启动分片加载 ------------------------------------------------------
+ * 102 个精灵（含 1440x1728 的植物图集、2048x128 的阳光横条）原本在标题页
+ * 一次解完，进度条只能停在那儿等。拆成 begin + step 之后，主循环可以在
+ * 授权页 / 宝开 LOGO 放映的那几秒里就把它们装进来，标题页的加载条几乎
+ * 一出现就走满。
+ *
+ * 调用约束：begin / step 都必须在 vita2d_start_drawing() 之外调用。
+ * load_sprite → shared_texture_acquire → asset_load_png 会创建 GPU 纹理，
+ * 不能与一帧绘制交错提交。
+ *
+ * 幂等：begin 只初始化一次，step 从游标续跑。shared_texture 是引用计数，
+ * 重复 acquire 会涨引用，所以不能用「再跑一遍 render_init」来补进度。
+ *
+ * v363 重图集通道：解码最贵的那几张不从轻量通道装，改由调用方用
+ * allow_heavy 授权 —— 只在「画面静止窗口」装。淡入淡出阶段画面在变化，
+ * 单张几十毫秒的解码会掉一帧，看得出来；全亮段整屏静止，同一耗时不可见。
+ *
+ * v365 预算边界：时间片只能在两张图之间切，单张解码不可中断 —— 所以
+ * 「每帧给 N 毫秒」对一张超预算的图无效，它仍会把那一帧撑爆。调用方
+ * （main.c）因此只在全亮段切时间片，并对窗口末尾留出重图集的余量；
+ * 装不完的部分顺延到标题页加载条。这里不做抢占，也做不到。 */
+static const int HEAVY_SPRITES[] = { S_PLANTS_ATLAS };
+#define HEAVY_SPRITE_COUNT ((int)(sizeof(HEAVY_SPRITES) / sizeof(HEAVY_SPRITES[0])))
+/* 纳入标准：非延迟项里解码耗时明显超出一帧预算的。目前只有植物图集
+ * 1440x1728 = 2.49M 像素；第二大的非延迟项是 512x448 的弹药图集，只占
+ * 它的 1/15，装了也看不出来。新增大图集请一并加进来。 */
+
+static int render_init_is_heavy(int id) {
+	for (int k = 0; k < HEAVY_SPRITE_COUNT; k++)
+		if (HEAVY_SPRITES[k] == id) return 1;
+	return 0;
+}
+
+static int s_init_cursor = -1;   /* 轻量通道游标 0..S_COUNT */
+static int s_init_heavy;         /* 重图集通道游标 0..HEAVY_SPRITE_COUNT */
+static int s_init_light_done;    /* 轻量通道已计数项（延迟项也计） */
+static int s_init_heavy_done;    /* 重图集已装项 */
+
+void render_init_begin(void) {
+	if (s_init_cursor >= 0) return;
 	g_font = asset_load_font("app0:assets/font.ttf");
 	g_impact_font = asset_load_font("app0:assets/impact.ttf");
 	for (int i = 0; i < S_COUNT; i++) {
 		g_spr[i].tex = NULL;
-        if(!render_sprite_is_background(i)&&!render_sprite_is_beghouled(i))load_sprite(i);
 		g_spr[i].frames = DEFS[i].frames;
-		if (g_spr[i].tex) {
-			g_spr[i].w = vita2d_texture_get_width(g_spr[i].tex);
-			g_spr[i].h = vita2d_texture_get_height(g_spr[i].tex);
-		} else {
-			g_spr[i].w = g_spr[i].h = 0;
-		}
-        if (progress) progress(i + 1, S_COUNT);
+		g_spr[i].w = g_spr[i].h = 0;
 	}
+	s_init_cursor = 0;
+	s_init_heavy = 0;
+	s_init_light_done = 0;
+	s_init_heavy_done = 0;
+}
+
+int render_init_total(void) { return S_COUNT; }
+int render_init_done_count(void) {
+	return s_init_cursor < 0 ? 0 : s_init_light_done + s_init_heavy_done;
+}
+int render_init_finished(void) {
+	return s_init_cursor >= S_COUNT && s_init_heavy >= HEAVY_SPRITE_COUNT;
+}
+int render_init_heavy_pending(void) {
+	return s_init_heavy < HEAVY_SPRITE_COUNT;
+}
+
+int render_init_step_ex(int max_items, void (*progress)(int done, int total), int allow_heavy) {
+	if (s_init_cursor < 0) render_init_begin();
+	if (max_items < 1) max_items = 1;
+	int done_items = 0;
+	while (s_init_cursor < S_COUNT && done_items < max_items) {
+		int i = s_init_cursor++;
+		/* 重图集不在这一遍装：不占预算、也不动进度（进度只报真实增量）。 */
+		if (render_init_is_heavy(i)) continue;
+		if (!render_sprite_is_background(i) && !render_sprite_is_beghouled(i)) {
+			load_sprite(i);
+			/* 背景 / 宝石迷阵那几张留给 render_prepare_deferred()，w/h 保持 0。 */
+			if (g_spr[i].tex) {
+				g_spr[i].w = vita2d_texture_get_width(g_spr[i].tex);
+				g_spr[i].h = vita2d_texture_get_height(g_spr[i].tex);
+			}
+		}
+		++s_init_light_done;
+		++done_items;
+		if (progress) progress(render_init_done_count(), S_COUNT);
+	}
+	if (s_init_cursor < S_COUNT) return RENDER_INIT_MORE;
+	/* 轻量项都装完了，只剩重图集：不在静止窗口就整帧让出，不要空转吃预算。 */
+	if (!allow_heavy && s_init_heavy < HEAVY_SPRITE_COUNT) return RENDER_INIT_BLOCKED;
+	while (s_init_heavy < HEAVY_SPRITE_COUNT && done_items < max_items) {
+		int id = HEAVY_SPRITES[s_init_heavy++];
+		++s_init_heavy_done;
+		++done_items;
+		if (!render_sprite_is_deferred(id)) {
+			load_sprite(id);
+			if (g_spr[id].tex) {
+				g_spr[id].w = vita2d_texture_get_width(g_spr[id].tex);
+				g_spr[id].h = vita2d_texture_get_height(g_spr[id].tex);
+			}
+		}
+		if (progress) progress(render_init_done_count(), S_COUNT);
+	}
+	return render_init_finished() ? RENDER_INIT_DONE : RENDER_INIT_MORE;
+}
+
+int render_init_step(int max_items, void (*progress)(int done, int total)) {
+	return render_init_step_ex(max_items, progress, 1);
+}
+
+void render_init_with_progress(void (*progress)(int done, int total)) {
+	render_init_begin();
+	while (render_init_step_ex(1, progress, 1) != RENDER_INIT_DONE) { }
 }
 
 void render_init(void) { render_init_with_progress(NULL); }

@@ -27,6 +27,7 @@
 
 #include "app.h"
 #include "battle/battle_perf.h"
+#include "battle/battle_wave_warm.h"
 #include "input.h"
 #include "render.h"
 #include "scenes/scene.h"
@@ -34,6 +35,7 @@
 #include "animation/texture_retire.h"
 #include "shared_texture.h"
 #include "texture_memory.h"
+#include "ui_shell_cache.h"
 #include "gpu_arena.h"
 #include "battle/battle_render_assets.h"
 #include "battle/battle_render_background.h"
@@ -116,10 +118,6 @@ static void boot_loading_draw(float progress, int force) {
     sceDisplayWaitVblankStart();
 }
 
-static void boot_render_progress(int done, int total) {
-    if (total > 0) boot_loading_draw(0.80f * (float)done / (float)total, 0);
-}
-
 static void boot_loading_free(void) {
     vita2d_wait_rendering_done();
     if (boot_bg) {vita2d_free_texture(boot_bg);boot_bg=NULL;}
@@ -137,6 +135,123 @@ static void lg(const char *fmt, ...) {
 	vfprintf(g_log, fmt, ap);
 	va_end(ap);
 	if(!g_perf_log_batch)fflush(g_log);
+}
+
+/* v362 启动预加载阶段机 ------------------------------------------------
+ * 原来的顺序是「放完授权页 + 宝开 LOGO，再开始加载」，两段串行等。
+ * 用户要求把预加载提前到 LOGO 出来的那一刻，所以这里把它拆成阶段机，
+ * 在 LOGO 每帧的剩余时间里推进。
+ *
+ * 阶段顺序与原来完全一致：render 固定美术 → zsprite → app → audio。
+ * 只是执行时机提前，初始化语义、日志行、进度百分比映射都没变。
+ *
+ * 每轮 slice 最多占 slice_us 微秒，但保证至少推进一项（step(1) 至少做
+ * 一个精灵），否则超大的单张图会让循环永远原地踏步。所有步骤都在
+ * vita2d_start_drawing() 之外执行，见 render.h 的分片加载约束。 */
+enum { BOOT_PRE_RENDER = 0, BOOT_PRE_ZSPRITE, BOOT_PRE_APP, BOOT_PRE_AUDIO,
+       BOOT_PRE_UI_SHELL, BOOT_PRE_DONE };
+static int s_preload_stage = BOOT_PRE_RENDER;
+/* v365：单张图的最长解码耗时。时间片只能在两张图之间切，所以这个值就是
+ * 「掉帧上限」——写进 boot.log 供真机判断预算够不够，也能确认该图的量级。 */
+static uint64_t s_preload_worst_us;
+
+static void boot_preload_slice(uint64_t slice_us, int allow_heavy) {
+	uint64_t start = sceKernelGetProcessTimeWide();
+	for (;;) {
+		switch (s_preload_stage) {
+		case BOOT_PRE_RENDER: {
+			/* v363：重图集（植物图集）只在画面静止窗口装 —— 淡入淡出时画面
+			 * 在动，掉一帧看得出来；全亮段整屏静止，同一耗时不可见。
+			 * BLOCKED = 只剩它们在等窗口，这时整帧让出，别空转吃预算。 */
+			uint64_t item_start = sceKernelGetProcessTimeWide();
+			int r = render_init_step_ex(1, NULL, allow_heavy);
+			uint64_t item_us = sceKernelGetProcessTimeWide() - item_start;
+			if (item_us > s_preload_worst_us) s_preload_worst_us = item_us;
+			if (r == RENDER_INIT_DONE) { ++s_preload_stage; return; }
+			if (r == RENDER_INIT_BLOCKED) return;
+			/* 还有轻量项：时间片用完就交回主循环去画下一帧 LOGO。 */
+			if (sceKernelGetProcessTimeWide() - start >= slice_us) return;
+			break;
+		}
+		/* v365：后面三个阶段各自独占一次调用。原先它们在同一次 slice 里
+		 * 连着跑（render 装完当帧就 init 精灵库、再进 app、再进 audio），
+		 * 三件事叠成一帧，谁也不知道会不会撞上几十毫秒的尖峰。拆开之后
+		 * 每个尖峰落在各自那一帧里，而且一定落在全亮段（静止画面）。 */
+		case BOOT_PRE_ZSPRITE: {
+			zsprite_init();
+			int missing = 0;
+			for (int i = 0; i < S_COUNT; i++)
+				if (!render_sprite_is_deferred(i) && !spr(i)->tex) {
+					missing++; lg("  MISSING sprite %d\n", i);
+				}
+			lg("[2] sprites loaded, missing=%d\n", missing);
+			++s_preload_stage;
+			return;
+		}
+		case BOOT_PRE_APP:
+			app_init();
+			++s_preload_stage;
+			return;
+		case BOOT_PRE_AUDIO:
+			audio_init();
+			/* 这一行原来在 audio_init 之后打，位置保持不变。 */
+			lg("[3] app init, levels=%d unlocked=%d\n",
+			   app_level_count(), app.max_unlocked);
+			++s_preload_stage;
+			return;
+		/* v367：UI 壳进 RAM。这一步之后，主菜单 / 图鉴 / 商店 / 禅境 / 成就 /
+		 * 档案 / 奖品页的固定图都不再当场解 PNG —— 进场景只做上传。
+		 *
+		 * 排在这里而不是 LOGO 段：LOGO 只有两个全亮窗口（合计不到 1 秒），
+		 * 119 张装不下；标题页加载条本来就在显示「正在加载」，让进度条封顶
+		 * 96% 等一会儿，比在 LOGO 里掉帧诚实。
+		 *
+		 * 单张解码不可中断，所以这里按张推进：一张一返回，由调用方的时间片
+		 * 决定这一帧还要不要继续。 */
+		case BOOT_PRE_UI_SHELL: {
+			if (!ui_shell_preload_step()) {
+				ui_shell_log_summary();
+				/* 真机口径：store 少于 total 说明预算或空闲 RAM 在这之后就断掉了，
+				 * 没装的条目会退回原来的按需装载，不会坏，但那份卡顿也回来了。 */
+				lg("[v367] ui_shell store=%d/%d failed=%u skipped=%u ram_mb=%llu elapsed_ms=%llu\n",
+				   ui_shell_preload_stored(), ui_shell_preload_count(),
+				   ui_shell_preload_failed(), ui_shell_preload_skipped(),
+				   ui_shell_preload_bytes() >> 20, ui_shell_preload_elapsed_ms());
+				++s_preload_stage;
+				return;
+			}
+			if (sceKernelGetProcessTimeWide() - start >= slice_us) return;
+			break;
+		}
+		default:
+			return;
+		}
+	}
+}
+
+/* v364 加载条演出 ------------------------------------------------------
+ * 阶段机在 LOGO 那两页里就把 102 张装得差不多了，回到标题页时真实进度
+ * 通常已经是 96%~100%。照实画出来就是「加载条一出现就快满」，看起来像
+ * 根本没加载。维护者要的是完整的一段滚动表演，所以这里改成时间驱动：
+ * 从 0 起按固定时长匀速走满，真实装载只当闸门 —— 没装完就压在 96%
+ * （表示「快好了」），装完了才允许走到 100%。 */
+#define BOOT_SWEEP_US 1500000ULL   /* 1.5 s 走满 0 → 100% */
+
+/* v366：主菜单「浏览优先」的静默阈值。
+ * 玩家在这里翻按钮时（冒险 / 小游戏 / 拼图 …）切高光本身不加载任何东西，
+ * 唯一会打断手感的是同时进行的同步预热（菜单预热的前两步是整屏战斗背景）。
+ * 只要最近 0.7 秒内有过方向/触屏输入，就把这些同步 PNG 全部推迟 ——
+ * 0.7 秒足够覆盖「按一下、看一眼高光」的节奏，短于此的停顿不预热。 */
+#define MENU_QUIET_US 700000ULL
+static uint64_t boot_sweep_start;
+
+static int boot_preload_done(void) { return s_preload_stage == BOOT_PRE_DONE; }
+
+static float boot_sweep_progress(void) {
+    /* 没装完时封顶 96%：演出可以先跑完，但不能谎称 100%。 */
+    float cap = boot_preload_done() ? 1.0f : 0.96f;
+    float t = (float)(sceKernelGetProcessTimeWide() - boot_sweep_start) / (float)BOOT_SWEEP_US;
+    return t > cap ? cap : t;
 }
 
 /* Workset summaries may contain several lines; flush with the existing
@@ -315,30 +430,16 @@ int main(void) {
     boot_font = asset_load_font("app0:assets/comicbd.ttf");
     input_init();
     boot_init();
-    /* 先播放授权页和 PopCap 标志，再在既有标题图上展示真实加载进度。 */
-    uint64_t intro_prev = sceKernelGetProcessTimeWide();
-    while (!boot_title_ready()) {
-        uint64_t now = sceKernelGetProcessTimeWide();
-        float dt = (float)(now - intro_prev) / 1000000.0f;
-        intro_prev = now;
-        if (dt > 0.1f) dt = 0.1f;
-        input_update(dt);
-        boot_update(dt);
-        vita2d_start_drawing();
-        vita2d_clear_screen();
-        boot_draw();
-        vita2d_end_drawing();
-        vita2d_swap_buffers();
-        sceDisplayWaitVblankStart();
-    }
-    boot_loading_draw(0.0f, 1);
-	 render_init_with_progress(boot_render_progress);
-	boot_loading_draw(0.80f, 1);
     /* High-density ceilings: 198 MiB GPU-mapped animation pages (CDRAM +
      * GPU-visible USER RAM) and 164 MiB decoded CPU backing. Neither is
      * preallocated; the CPU tier keeps its 48 MiB free-RAM reserve.
      * cache_gpu_mb.txt still allows 96/104 MiB GPU A/B without a rebuild;
-     * 198 MiB is the new default and is accepted explicitly as well. */
+     * 198 MiB is the new default and is accepted explicitly as well.
+     *
+     * v362：这一段从 render_init 之后提到了 LOGO 之前。依赖关系没变 ——
+     * png_sprite_cache_set_budget() 只写 g_budget_bytes，png_sprite_cache_init()
+     * 不会清零它（原来的顺序本来就是「先设预算、再 init」），而且此刻
+     * resident_bytes 与 retire pending 都还是 0，守卫条件成立。 */
     unsigned gpu_animation_budget_mib =
         (unsigned)(PVZ_VITA_PNG_BUDGET_BYTES >> 20);
     { FILE *cfg=fopen("ux0:data/PVZH/cache_gpu_mb.txt","rb");
@@ -359,39 +460,97 @@ int main(void) {
     lg("CACHE_BUDGET requested_gpu_mib=%u applied=%d actual_gpu_bytes=%llu cpu_bytes=%llu\n",
        gpu_animation_budget_mib,gpu_budget_applied,
        png_sprite_cache_get_budget(),decoded_page_cache_get_budget());
-	zsprite_init();
-	boot_loading_draw(0.84f, 1);
-	int missing = 0;
-	for (int i = 0; i < S_COUNT; i++)
-		if (!render_sprite_is_deferred(i) && !spr(i)->tex) { missing++; lg("  MISSING sprite %d\n", i); }
-	lg("[2] sprites loaded, missing=%d\n", missing);
 
-	app_init();
-	boot_loading_draw(0.92f, 1);
-	audio_init();
-	boot_loading_draw(0.96f, 1);
-	lg("[3] app init, levels=%d unlocked=%d\n",
-	   app_level_count(), app.max_unlocked);
+    /* v362：预加载从 LOGO 出来的第一帧就开始。begin 只装字体与精灵表，
+     * 真正的 102 张固定美术在下面每帧的时间片里装。 */
+    render_init_begin();
+    ui_shell_preload_begin();
+    /* 播放授权页与宝开 LOGO（各 1.8 秒），同时把固定美术装进来。
+     * 以原来串行时序看，加载被整体前移了约 3.6 秒的展示时间。 */
+    uint64_t intro_start = sceKernelGetProcessTimeWide();
+    uint64_t intro_prev = intro_start;
+    while (!boot_title_ready()) {
+        uint64_t now = sceKernelGetProcessTimeWide();
+        float dt = (float)(now - intro_prev) / 1000000.0f;
+        intro_prev = now;
+        if (dt > 0.1f) dt = 0.1f;
+        input_update(dt);
+        boot_update(dt);
+        /* v365「LOGO 不卡优先」：装载只在全亮段做，淡入淡出一张都不装。
+         *
+         * 原因：时间片只能在两张图之间切，单张解码**不可中断**。只要某张图
+         * 本身耗时超过一帧预算（16.7ms），那一帧就必掉 —— 6ms 预算对它无效，
+         * 这就是「有时候有点卡」的来源。淡入淡出时画面亮度在变，掉帧一眼看
+         * 得出来；全亮段整屏静止，同样的耗时完全不可见。所以这里宁可少装
+         * 一点，也要把过场做干净（装不完的留给标题页加载条，那里本来就在
+         * 显示"正在加载"）。
+         *
+         * 全亮段末尾留余量：重图集单张上百毫秒，必须留够，否则最后一张会在
+         * 窗口边界起跑、直接拖进淡出段。
+         * 调用必须在 start_drawing 之前 —— 纹理创建不能与绘制帧交错提交。 */
+        {
+            uint64_t slice_us = 0;
+            if (boot_static_window()) {
+                uint64_t left_us =
+                    (uint64_t)(boot_static_window_remaining() * 1000000.0f);
+                /* 重图集未装 → 留 300ms；只剩轻量项 → 80ms 足够。 */
+                uint64_t tail_us = render_init_heavy_pending() ? 300000ULL : 80000ULL;
+                if (left_us > tail_us) {
+                    slice_us = left_us - tail_us;
+                    /* 单帧最多占一帧的时长（16ms）。全亮段整屏静止，掉到
+                     * 40 来帧也看不出来；但进程不能整秒僵住 —— 淡出计时靠
+                     * 墙钟推进，卡太久会把淡出整段吞掉。 */
+                    if (slice_us > 16000ULL) slice_us = 16000ULL;
+                }
+            }
+            if (slice_us) boot_preload_slice(slice_us, 1);
+        }
+        vita2d_start_drawing();
+        vita2d_clear_screen();
+        boot_draw();
+        vita2d_end_drawing();
+        vita2d_swap_buffers();
+        sceDisplayWaitVblankStart();
+    }
+    /* 真机唯一可观测点：这两页到底装完了多少。worst_item_ms 是单张最长解码
+     * 耗时 —— 它就是掉帧上限（时间片切不开单张图）。如果经常停在 8x/102，
+     * 说明全亮段的总预算不够，装不完的部分会顺延到标题页加载条。 */
+    lg("[1.5] intro done stage=%d render=%d/%d worst_item_ms=%llu elapsed_ms=%llu\n",
+       s_preload_stage, render_init_done_count(), render_init_total(),
+       (unsigned long long)(s_preload_worst_us / 1000ULL),
+       (unsigned long long)((sceKernelGetProcessTimeWide() - intro_start) / 1000ULL));
+    /* 标题页：加载条从 0 开始走完整段演出（见 boot_sweep_progress）。
+     * 真实装载在这 1.5 秒里继续收尾，进度只当闸门，不再直接上屏。 */
+    boot_sweep_start = sceKernelGetProcessTimeWide();
+    boot_loading_draw(0.0f, 1);
+    while (!boot_preload_done() || boot_sweep_progress() < 1.0f) {
+        if (!boot_preload_done()) {
+            /* 收尾阶段无条件放行重图集：这时标题页已经出来（画面静止），
+             * 而且 s_t 在这里不推进，不能用 boot_static_window() 判，否则死等。 */
+            boot_preload_slice(20000ULL, 1);
+        } else {
+            /* 只剩演出：顺手把选卡期要用的页预取掉，再让出 CPU，
+             * 别在 25 ms 重绘间隔里空转。 */
+            if (png_sprite_cache_pending_requests()) png_sprite_cache_prepare_budget(2000);
+            sceKernelDelayThread(2000);
+        }
+        /* force=1：演出期间逐帧重画。boot_loading_draw 默认 25 ms 节流是给
+         * 真实装载用的（本来就没那么快），套在匀速演出上会看出台阶。 */
+        boot_loading_draw(boot_sweep_progress(), 1);
+    }
 
 	app_goto(SCENE_MENU);
 	lg("[4] scene -> MENU\n");
-    /* Populate the same caches used by the interactive scenes. A speculative
-     * admission refusal ends that queue for now; the idle scheduler retries. */
-    int shop_work, almanac_work;
-    do {
-        shop_work = shop_prewarm();
-        almanac_work = almanac_prewarm_shell();
-        if (shop_work || almanac_work) boot_loading_draw(0.97f, 0);
-    } while (shop_work || almanac_work);
-    while (menu_prewarm_adventure()) boot_loading_draw(0.98f, 0);
-    for (unsigned pass = 0; pass < 128 && png_sprite_cache_pending_requests(); ++pass) {
-        png_sprite_cache_prepare_budget(5000);
-        boot_loading_draw(0.99f, 0);
-    }
+    /* menu_enter owns the first visible screen. Optional shop, almanac and
+     * next-level pages share the paced idle scheduler below, not a boot drain. */
     /* 加载已结束后把草卷平滑收至终点；这段只补足画面，不冒充磁盘进度。 */
     uint64_t finish_start = sceKernelGetProcessTimeWide();
     float finish_from = boot_progress;
     do {
+        /* The selector hand already requested its pages. Use spare time in
+         * the existing closing animation, with no extra drain at the end. */
+        if (sceKernelGetProcessTimeWide() - finish_start < 300000ULL &&
+            png_sprite_cache_pending_requests()) png_sprite_cache_prepare_budget(2000);
         float t = (float)(sceKernelGetProcessTimeWide() - finish_start) / 350000.0f;
         if (t > 1.0f) t = 1.0f;
         boot_loading_draw(finish_from + (1.0f - finish_from) * t, 1);
@@ -409,7 +568,21 @@ int main(void) {
     png_sprite_cache_workset_correctness(sprite_draw_stats_lifetime,zombie_sprite_state_failures);
     png_sprite_cache_workset_profiling(sprite_profile_reset,sprite_profile_report);
     /* Cold-start A/B choice, no texture format or budget change. */
-    {FILE*f=fopen("ux0:data/PVZH/cache_policy.txt","rb");if(f){char mode[32]={0};fgets(mode,sizeof(mode),f);fclose(f);png_sprite_cache_set_policy(!strncmp(mode,"dynamic",7));png_sprite_cache_set_lookahead(strstr(mode,"prefetch")!=NULL);png_sprite_cache_set_warm(strstr(mode,"warm")!=NULL);ws_capture_frames=strstr(mode,"fixed")?3600u:0u;}}
+    int forecast_enabled = 1;
+    WaveWarmPlan forecast = {0};
+    FILE *policy = fopen("ux0:data/PVZH/cache_policy.txt","rb");
+    if (policy) {
+        char mode[32]={0};
+        fgets(mode,sizeof(mode),policy);
+        fclose(policy);
+        png_sprite_cache_set_policy(!strncmp(mode,"dynamic",7));
+        png_sprite_cache_set_lookahead(strstr(mode,"prefetch")!=NULL);
+        png_sprite_cache_set_warm(strstr(mode,"warm")!=NULL);
+        ws_capture_frames=strstr(mode,"fixed")?3600u:0u;
+        /* Explicit cold A/B runs must stay cold. */
+        forecast_enabled = png_sprite_cache_warm() && png_sprite_cache_lookahead() &&
+                           png_sprite_cache_policy();
+    }
     lg("cache_policy=%s workset_diagnostics=%d gpu_budget_bytes=%llu cpu_backing_budget_bytes=%llu\n",png_sprite_cache_policy()?"dynamic":"lru",PVZ_PERF_STATS,png_sprite_cache_get_budget(),decoded_page_cache_get_budget());
 	int log_tick = 0;
     int stable_scene=-1,stable_level=-1;
@@ -417,7 +590,11 @@ int main(void) {
     unsigned zero_prepare_frames=0;
     uint64_t next_ui_prewarm = 0;
     int ui_prewarm_scene = -1;
-    int ui_prewarm_shop_first = 1;
+
+    /* v366 浏览优先：最近一次方向/触屏输入的时刻 + 静默阈值。
+     * 菜单静默不足 MENU_QUIET_US 时不起任何同步 PNG（见 ui_prewarm 段）。 */
+    uint64_t last_input_us = sceKernelGetProcessTimeWide();
+    int nav_busy = 0;
     unsigned long long fixed_load_max_us=0;
     unsigned fixed_budget_exhausted=0;
 	uint64_t stats_start=prev_us, work_total=0, work_max=0, gpu_wait_total=0, gpu_wait_max=0;
@@ -491,28 +668,50 @@ int main(void) {
         if(update_asset_us+sceKernelGetProcessTimeWide()-fixed_prepare_started<3000ULL)
             render_prepare_deferred();
         /* Optional UI PNGs share one turn. Give scene transitions, input and
-         * slow frames breathing room before starting another synchronous PNG. */
-        if (ui_prewarm_scene != app.scene || inp.pressed || inp.touch_down || interval > 40000ULL) {
+         * slow frames breathing room before starting another synchronous PNG.
+         *
+         * v366：**浏览优先**。玩家按着方向键 / 拨着摇杆翻菜单时，一帧同步 PNG
+         * 都不许起 —— 主菜单切高光只是换纹理指针，本身零成本，唯一会让它
+         * 「偶尔卡一下」的就是这段并行预热（前两步是整屏战斗背景，几十毫秒）。
+         * 所以：只要有方向输入，静默计时归零；静默不足 MENU_QUIET_US 一律不预热。
+         * 代价是「一直不停按」时预热不推进，装不进去的部分留给点冒险后的
+         * 4.5 秒手部动画 —— 那段本来就在等，没有手感问题。 */
+        nav_busy = (inp.held & (SCE_CTRL_UP | SCE_CTRL_DOWN |
+                                SCE_CTRL_LEFT | SCE_CTRL_RIGHT)) != 0 ||
+                   input_axis_x() != 0.0f || input_axis_y() != 0.0f;
+        if (nav_busy || inp.pressed || inp.tap || inp.touch_down) last_input_us = now;
+        int menu_quiet = (now - last_input_us) >= MENU_QUIET_US;
+        /* 只改主菜单的手感：其它场景的预热节奏保持原样（选卡页要靠它铺卡面，
+         * 一律压静默反而会饿死）。 */
+        int quiet_ok = (app.scene != SCENE_MENU) || menu_quiet;
+        if (ui_prewarm_scene != app.scene || inp.pressed || inp.tap || inp.touch_down ||
+            nav_busy || interval > 40000ULL) {
             ui_prewarm_scene = app.scene;
             next_ui_prewarm = now + 180000ULL;
         }
         int ui_prewarm_loaded = 0;
-        int warm_menu = app.scene == SCENE_MENU && menu_can_prewarm();
-        int warm_shop = warm_menu || app.scene == SCENE_SELECT || app.scene == SCENE_PICK;
-        if (warm_shop && !boot_active() && now >= next_ui_prewarm &&
+        /* v367：商店 / 图鉴不再在菜单里盲轮转预热。
+         * 它们的固定 UI 已经在启动阶段解进 RAM（ui_shell_cache.c），进场景
+         * 只是上传。这里只剩「冒险目标关」的战斗美术：背景与僵尸预览页是
+         * 关卡数据相关的动态资源，进不了 UI 壳清单，只能点冒险之后装 ——
+         * 而那段正好有 4.5 秒手部动画在等。 */
+        int warm_hand = app.scene == SCENE_MENU && menu_adventure_hand_held();
+        int warm_adventure = app.scene == SCENE_MENU && menu_can_prewarm();
+        if ((warm_adventure || warm_hand) && !boot_active() && now >= next_ui_prewarm &&
+            !png_sprite_cache_pending_requests() && (warm_hand || quiet_ok) &&
             sceKernelGetProcessTimeWide() - work_start < 3000ULL) {
             uint64_t warm_started = sceKernelGetProcessTimeWide();
-            int loaded = warm_menu && !ui_prewarm_shop_first && almanac_prewarm_shell();
-            if (!loaded) loaded = shop_prewarm();
-            if (!loaded && warm_menu && ui_prewarm_shop_first)
-                loaded = almanac_prewarm_shell();
-            if (!loaded && warm_menu) loaded = menu_prewarm_adventure();
-            ui_prewarm_loaded = loaded;
-            if (loaded) ui_prewarm_shop_first = !ui_prewarm_shop_first;
+            ui_prewarm_loaded = menu_prewarm_adventure();
             uint64_t warm_finished = sceKernelGetProcessTimeWide();
-            next_ui_prewarm = warm_finished +
-                (warm_finished - warm_started > 5000ULL ? 180000ULL : 50000ULL);
+            /* v366：冷却时间跟「这一步实际花了多久」成正比，不再只有两档。
+             * 一张整屏背景 60ms 就换来 400ms 静默，避免「50ms 一次、连打
+             * 三下」——那种节奏在菜单里就是一串可感的顿挫。 */
+            uint64_t spent = warm_finished - warm_started;
+            uint64_t cooldown = spent > 5000ULL ? spent * 6ULL : 50000ULL;
+            if (cooldown > 800000ULL) cooldown = 800000ULL;
+            next_ui_prewarm = warm_finished + cooldown;
         }
+
         unsigned long long fixed_prepare_us=update_asset_us+sceKernelGetProcessTimeWide()-fixed_prepare_started;
         if(fixed_prepare_us>fixed_load_max_us)fixed_load_max_us=fixed_prepare_us;
         if(fixed_prepare_us>=5000ULL)++fixed_budget_exhausted;
@@ -533,6 +732,19 @@ int main(void) {
         phase_start=PERF_NOW();
         unsigned long long remaining=(ui_prewarm_loaded || fixed_prepare_us>=5000ULL)
             ? 0 : 5000ULL-fixed_prepare_us;
+        /* v366：翻菜单时连「分片解码预算」也一起让掉 —— 那 5ms 投机解码
+         * 本身就可能把一帧推过 16.7ms，正好压在玩家按方向键的那一刻。
+         * 战斗内不动：那里由波次预热 / forecast 各自控预算。 */
+        if (nav_busy && app.scene == SCENE_MENU) remaining = 0;
+        if (app.scene != SCENE_BATTLE) forecast.initialized = 0;
+        else if (forecast_enabled && g.state == ST_PLAY && remaining >= 3000ULL &&
+                 !inp.pressed && !inp.tap && !inp.touch_down && interval <= 40000ULL &&
+                 !png_sprite_cache_pending_requests() && png_sprite_cache_prefetch_room() &&
+                 sceKernelGetProcessTimeWide() - work_start < 12000ULL) {
+            WaveWarmPage page;
+            if (wave_warm_next(&forecast, g_level, g.wave_idx, g.rows, g.t, g.wave_countdown, &page))
+                zombie_sprite_prefetch_wave(page.type, page.water, page.flight);
+        }
         /* Do not compound a costly scene load with a second expensive page.
          * If fixed work keeps exhausting the window, allow one demand page
          * every fourth such frame. Speculative work cannot consume that turn. */
@@ -543,6 +755,9 @@ int main(void) {
         phase_us=PERF_NOW()-phase_start;
         uint64_t frame_prepare=phase_us;
         prepare_total+=phase_us; if(phase_us>prepare_max) prepare_max=phase_us;
+        uint64_t retire_start=PERF_NOW();
+        texture_retire_before_draw();
+        uint64_t prepare_retire_us=PERF_NOW()-retire_start;
         phase_start=PERF_NOW();
         sprite_draw_stats_begin_frame();
         png_sprite_cache_begin_draw();
@@ -575,7 +790,7 @@ int main(void) {
         draw_total+=phase_us; if(phase_us>draw_max) draw_max=phase_us;
         uint64_t wait_start=PERF_NOW();
 		texture_retire_finish_frame();
-        uint64_t wait_us=PERF_NOW()-wait_start;
+        uint64_t wait_us=prepare_retire_us+(PERF_NOW()-wait_start);
         gpu_wait_total+=wait_us;
         if(wait_us>gpu_wait_max) gpu_wait_max=wait_us;
         uint64_t swap_start=PERF_NOW();

@@ -774,8 +774,8 @@ static const PlantGrowOverride TD_PLANT_GROW[] = {
 	/* v208（维护者 2026-11-10）：坚果向日葵的「向日葵幼体」复用成长组件。
 	 * 种下先是幼体（TD_PLANTS.hitpoints=400），40 秒后长成成体 800 血；
 	 * 产卡周期 40s 写在 td_plant.h 的 produceInterval。 */
-	{ "PlantNutFlower",        40.0f, -1,    0.0f,  400, 1.25f,
-	  "v212 维护者定：幼体 400 血 -> 40s -> 坚果向日葵 800 血（hp_add=400）；幼体不产卡，长成后产卡 40s" },
+	{ "PlantNutFlower",        40.0f, -1,    0.0f,  1600, 1.25f,
+	  "v212 维护者定：幼体 400 血 -> 40s -> 坚果向日葵 800 血（hp_add=400）；v363 用户要求成体 2000 血 -> hp_add=1600（400+1600）；幼体不产卡，长成后产卡 40s" },
 	{ "PlantSunShroomO",       60.0f, 25,    0.0f,    0, 1.50f,
 	  "TowerDefensePlantSunShroomO.cs:60 _sunNum=15、:64 _growUpSunNum=25、GowUp(reach=0): _produceComponent.num=growUpSunNum；.res sunNum=15；ComponentSet -> **GrowUpComponentLargeDefinition(1.5)** —— 全库唯一用 Large 变体的植物" },
 };

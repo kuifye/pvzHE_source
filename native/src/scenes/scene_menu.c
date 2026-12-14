@@ -585,6 +585,11 @@ static void menu_activate(int item) {
 int menu_can_prewarm(void) {
     return !s_adventure_starting && s_challenge_age >= CHALLENGE_DELAY + CHALLENGE_POP_SEC;
 }
+int menu_adventure_hand_held(void) {
+    /* The hand's animation clamps to frame 24 at 30fps. Only use the
+     * existing still portion, never extend the transition. */
+    return s_adventure_starting && s_adventure_start_time >= 24.0f / 30.0f;
+}
 
 void menu_update(float dt) {
     if (s_challenge_age < CHALLENGE_DELAY + CHALLENGE_POP_SEC) {

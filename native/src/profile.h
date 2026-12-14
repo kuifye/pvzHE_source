@@ -21,6 +21,10 @@ int profile_delete(int index);
 int profile_select(int index);
 /* kind: progress, cards, zen, almanac, achievements; stable buffer until next selection. */
 const char *profile_path(int kind);
+int profile_setup_pending(void);
+int profile_guide_enabled(void);
+int profile_setup_tier(void); /* -1: existing player using legacy settings */
+int profile_save_setup(int tier,int guide);
 
 typedef enum {
     PROFILE_CHECKPOINT_PRIMARY,

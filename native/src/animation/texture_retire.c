@@ -62,10 +62,16 @@ void texture_retire_owned(vita2d_texture **texture) {
     *texture = NULL;
 }
 
-void texture_retire_finish_frame(void) {
-    if(!retired_count)return;
-    ++age;
+static void flush_due(unsigned frame_age) {
     if(retired_count>=RETIRED_BATCH_COUNT ||
-       retired_bytes>=RETIRED_BATCH_BYTES || age>=RETIRED_MAX_AGE)
+       retired_bytes>=RETIRED_BATCH_BYTES || frame_age>=RETIRED_MAX_AGE)
         texture_retire_flush();
+}
+void texture_retire_before_draw(void) {
+    /* Wait for prior submissions only. Never queue another whole lawn before
+     * a fence already due from update/prepare. Age advances only at frame end. */
+    if(retired_count)flush_due(age+1u);
+}
+void texture_retire_finish_frame(void) {
+    if(retired_count)flush_due(++age);
 }

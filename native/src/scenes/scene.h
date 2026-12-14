@@ -34,6 +34,9 @@ void achievements_draw(void);
 void options_enter(void);
 void options_update(float dt);
 void options_draw(void);
+void player_setup_reset(void);
+void player_setup_update(void);
+void player_setup_draw(void);
 void help_enter(void);
 void help_update(float dt);
 void help_draw(void);
@@ -46,6 +49,7 @@ void menu_update(float dt);
 void menu_draw(void);
 int menu_prewarm_adventure(void);
 int menu_can_prewarm(void);
+int menu_adventure_hand_held(void);
 
 void select_enter(void);
 void select_update(float dt);
@@ -109,6 +113,12 @@ void boot_update(float dt);
 void boot_draw(void);
 int boot_title_ready(void);
 void boot_loading_finished(void);
+/* v363：当前是否处在过场页的「全亮段」（淡入结束、淡出未开始）。
+ * 启动预加载用它决定能不能装解码最贵的图集：静止画面里掉一帧不可见。 */
+int boot_static_window(void);
+/* v365：全亮段剩余秒数（不在窗口内为 0）。启动预加载用它留出「最后一张
+ * 不可中断解码」的余量，避免装到一半越过窗口边界、把淡出段带卡。 */
+float boot_static_window_remaining(void);
 void boot_loading_overlay(float progress, int complete);
 
 #endif

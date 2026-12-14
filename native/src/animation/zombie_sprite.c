@@ -68,6 +68,8 @@ static AnimClip zs_timing_value(const struct ZSClip *c){
 #include "zombie_balloon_clips.h" /* v150：气球僵尸的飞行 / 破裂姿态条 */
 #include "zombie_swan_clips.h"    /* v323：白天鹅升空姿态条（复用 ZBClip） */
 #include "zombie_pea_clips.h"     /* v324c：植物头僵尸的待机/开火整帧条 */
+enum { SWAN_UNKNOWN, SWAN_AVAILABLE, SWAN_MISSING };
+static unsigned char swan_strip_state[ZSWAN_COUNT];
 #include "zombie_bungi_clips.h"   /* v152：蹦极系的 Drop/Grab/Hold/Raise */
 #include "zombie_dolphin_clips.h" /* v193h：海豚系的入水/滑行/跃起/上浮 */
 #include "zombie_necro_clips.h"   /* v190：死灵法师的 Spawn 召唤动作 */
@@ -697,6 +699,7 @@ int zombie_sprite_anim_ev(int type, int st, int var, int *frames, float *fps,
 	return 1;
 }
 
+static void zombie_sprite_prefetch_walk(int type, int in_pool, int dolphin, int variant);
 /* T22: newborn animation's first page can be queued before draw(), instead
  * of waiting for workset observation on the following frame. The resolver is
  * exactly the same zs_pick() used for rendering, including pool/dolphin clips.
@@ -704,6 +707,21 @@ int zombie_sprite_anim_ev(int type, int st, int var, int *frames, float *fps,
 void zombie_sprite_prefetch_spawn(int type, int in_pool, int dolphin, int variant) {
     if (!png_sprite_cache_warm() || !png_sprite_cache_policy() ||
         !png_sprite_cache_lookahead() || !png_sprite_cache_prefetch_room()) return;
+    zombie_sprite_prefetch_walk(type, in_pool, dolphin, variant);
+}
+
+void zombie_sprite_prefetch_wave(int type, int in_pool, int flight) {
+    if (type < 0 || type >= ZS_COUNT || !png_sprite_cache_prefetch_room()) return;
+    if (!flight) {
+        zombie_sprite_prefetch_walk(type, in_pool, 0, 0);
+        return;
+    }
+    const ZSwanSet *set = zombie_swan_set(ZSPR[type].folder);
+    if (set && swan_strip_state[set-ZSWAN] != SWAN_MISSING)
+        png_sprite_cache_prefetch_page(set->fly.file, set->fly.frames, 0, 0);
+}
+
+static void zombie_sprite_prefetch_walk(int type, int in_pool, int dolphin, int variant) {
     int saved_pool = g_zs_in_pool, saved_dolphin = g_zs_dolphin;
     g_zs_in_pool = !!in_pool;
     g_zs_dolphin = !!dolphin;
@@ -1106,7 +1124,21 @@ int zombie_sprite_has_balloon_flight(int type) {
  * 70px 离地，所以 battle_render.c 必须对这类角色跳过那 54px。 */
 int zombie_sprite_has_swan_flight(int type) {
 	if (type < 0 || type >= ZS_COUNT || !ZSPR[type].folder) return 0;
-	return zombie_swan_set(ZSPR[type].folder) ? 1 : 0;
+	const ZSwanSet *set = zombie_swan_set(ZSPR[type].folder);
+	if (!set) return 0;
+	unsigned char *status = &swan_strip_state[set-ZSWAN];
+	if (*status == SWAN_UNKNOWN) {
+		/* This lookup only queues work. Until a complete first page is
+		 * available, retain the old airborne pose and matching 54px lift.
+		 * Geometry and animation resolve in the same draw, without I/O. */
+		int local, count;
+		const ZBClip *c = &set->fly;
+		if (png_sprite_page_exact_ex(c->file,c->frames,0,&local,&count,0))
+			*status = SWAN_AVAILABLE;
+		else if (png_sprite_page_state(c->file,c->frames,0) == PNG_PAGE_ABSENT)
+			*status = SWAN_MISSING;
+	}
+	return *status == SWAN_AVAILABLE;
 }
 
 /* v324c：植物头僵尸的待机/开火条。 */
@@ -1520,7 +1552,10 @@ static int draw_swan_state(int type, float cx, float top, float h,
 	AnimClip timing = { c->file, c->frames, c->loop, (double)c->fps, NULL, 0 };
 	png_sprite_cache_workset_timing(timing.loop, (float)timing.fps);
 	int frame = anim_clip_frame(&timing, anim_t);
-	png_sprite_page_request_ex(c->file, c->frames, frame, 0);
+	/* Unlike a page-only request, exact_ex also requests the legacy strip
+	 * after confirmed ENOENT. Do not equate a pending read with missing art. */
+	int local, count;
+	(void)png_sprite_page_exact_ex(c->file, c->frames, frame, &local, &count, 0);
 	int body_state = png_sprite_page_state(c->file, c->frames, frame);
 	if (!zombie_pose_atomic_ready(body_state, 0, 0)) {
 		png_sprite_cache_note_atomic_wait(body_state == PNG_PAGE_RESIDENT);
@@ -2450,6 +2485,7 @@ static int draw_zombie_sprite_impl(int type, float cx, float top, float h,
  * Only parameters are retained; cache pages are protected across prepare.
  * Generation/type checks prevent another entity inheriting this pose. */
 void zombie_sprite_reset_history(void){
+ memset(swan_strip_state,0,sizeof(swan_strip_state));
  memset(g_zvs_states,0,sizeof(g_zvs_states));
  memset(&g_zvs,0,sizeof(g_zvs));g_zs_entity=NULL;g_zs_slot=-1;g_zs_identity=0;
  g_zs_preview=0;g_draw_replayed=0;
@@ -2525,6 +2561,19 @@ static int draw_zombie_sprite_profiled(int type,float cx,float top,float h,int s
         if(sprite_draw_stats_serial(0)!=before){
             png_sprite_cache_note_atomic_replay();
             sprite_draw_stats_hold(0,0);return 1;
+        }
+    }
+    /* Takeoff may start halfway through the clip. Prefer this entity's last
+     * complete flight pose above; otherwise borrow frame zero, not a land
+     * body. A borrowed frame must not enter history at the requested time. */
+    if (st == ZS_SWAN_FLY) {
+        png_sprite_cache_workset_replay(1);
+        (void)draw_swan_state(type, cx, top, h, st, 0.0f, facing_right);
+        png_sprite_cache_workset_replay(0);
+        if (sprite_draw_stats_serial(0) != before) {
+            png_sprite_cache_note_atomic_replay();
+            sprite_draw_stats_hold(0,0);
+            return 1;
         }
     }
     /* Special silhouette strips have no logically equivalent land-Walk

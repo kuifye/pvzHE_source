@@ -108,7 +108,7 @@ int zombie_visual_state(const Zombie *z) {
     /* v323：白天鹅升空 —— 整套换 Fly 条（人前倾、天鹅展翅、双脚悬空）。
      * 这条素材自带离地高度，所以不再走地面 Walk/Eat；死亡已在上面 return，
      * 升空途中被打死仍然播 Death。 */
-    if (zombie_sprite_has_swan_flight(z->type) && z->air) return ZS_SWAN_FLY;
+    if (z->air && zombie_sprite_has_swan_flight(z->type)) return ZS_SWAN_FLY;
     if (z->gasp_play) return ZS_GASP;
     /* v13x：反应段开头 0.2s 是「啃一口」（原作 Eat 的 AttackDeal 事件
      * 先结算伤害再 Garlic()），这里播 Eat 而不是定格 WALK。

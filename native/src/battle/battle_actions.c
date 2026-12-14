@@ -268,7 +268,7 @@ int battle_actions_paishan_clonable(const Game *w, const TowerDefenseLevelConfig
 static int collect_sun_at(BattleActions *ctx, float cx, float cy, float radius) {
 	for (int i = 0; i < SUN_POOL_MAX; i++) {
 		Sun *s = &ctx->world->suns[i];
-		if (!s->used || s->flying) continue;
+		if (!s->used || s->flying || s->insp) continue;
 		float dx = s->x - cx, dy = s->y - cy;
 		/* 大阳光画得大，命中范围也要跟着放大（原作 TowerDefenseSunBase：
 		 * IsPointInCircle(mouse, sprite.GlobalPosition, 40f * Scale.X)）。
@@ -281,6 +281,7 @@ static int collect_sun_at(BattleActions *ctx, float cx, float cy, float radius) 
 			s->fly_t = 0.0f;
 			s->fly_x0 = s->x;
 			s->fly_y0 = s->y;
+			battle_guide_picked_sun();
 			audio_sfx_play_pick("Sun", 4);
 			return 1;
 		}
@@ -446,10 +447,10 @@ static void plant_consume_card(BattleActions *ctx, Seed *sd, Packet *selected_pa
 		for (int k = idx; k < ctx->world->seed_count; k++) ctx->world->seeds[k] = ctx->world->seeds[k + 1];
 		memset(&ctx->world->seeds[ctx->world->seed_count], 0, sizeof(Seed));
 		ctx->world->seed_count--;
-        if (!ctx->world->seed_count) ctx->world->card_focus = 0;
-		if (ctx->world->seed_count > 0 && ctx->world->selected >= ctx->world->seed_count)
-			ctx->world->selected = ctx->world->seed_count - 1;
+		ctx->world->selected = 0;  /* 上一张是已耗掉的一次性卡，重新拿第一张。 */
 	}
+	battle_actions_clear_focus(ctx->world);
+	battle_guide_planted(ctx->world);
 }
 
 int battle_actions_cursor(BattleActions *ctx) {
@@ -471,8 +472,6 @@ int battle_actions_cursor(BattleActions *ctx) {
 	/* 拿起临时卡后，确认键必须优先尝试种植，不能被附近的掉落物截获。 */
 	if (!ctx->world->selected_packet && !ctx->world->card_focus) {
 		if (collect_sun_at(ctx, cx, cy, 70.0f)) return 1;
-		if (collect_coin_at(ctx, cx, cy, 70.0f)) return 1;
-		if (collect_packet_at(ctx, cx, cy, 70.0f)) return 1;
 	}
 	if (battle_actions_plant(ctx, ctx->world->cursor_row, ctx->world->cursor_col)) return 1;
     return collect_sun_at(ctx, cx, cy, 70.0f);
@@ -1318,49 +1317,23 @@ void battle_actions_apply_preplants(Game *w, const char *level_name) {
     }
 }
 
-void battle_actions_collect_all(BattleActions *ctx) {
+void battle_actions_collect_suns(BattleActions *ctx) {
 	if (ctx->world->state != ST_PLAY) return;
 	/* v114：圈键收集全部阳光改为「全部飞向卡槽」，到达后逐个入账。
 	 * 飞行结束才 +sun，视觉与数值同步，避免「瞬间满阳光」的突兀。 */
 	int any = 0;
 	for (int i = 0; i < SUN_POOL_MAX; i++) {
 		Sun *s = &ctx->world->suns[i];
-		if (!s->used || s->flying) continue;
+		if (!s->used || s->flying || s->insp) continue;
 		s->flying = 1;
 		s->fly_t = 0.0f;
 		s->fly_x0 = s->x;
 		s->fly_y0 = s->y;
 		any = 1;
 	}
-	if (any) audio_sfx_play_pick("Sun", 4);
-	/* v118：圈键一并收掉金币/钻石，与阳光一样全部起飞、到达才入账。 */
-	int any_coin = 0, any_diamond = 0, any_prize = 0;
-	for (int i = 0; i < COIN_POOL_MAX; i++) {
-		Coin *c = &ctx->world->coins[i];
-		if (!c->used || c->flying) continue;
-		/* v202：礼盒跟点开时一样就地入账，不飞钱袋。 */
-		if (c->kind == COIN_KIND_ZEN_PLANT) {
-			battle_world_grant_coin(ctx->world, c);
-			c->flying = 2;
-			c->fly_t = 0.0f;
-			any_coin = 1;
-			any_prize = 1;          /* v234：礼盒用 Prize，不是币声 */
-			continue;
-		}
-		c->flying = 1;
-		c->fly_t = 0.0f;
-		c->fly_x0 = c->x;
-		c->fly_y0 = c->y;
-		any_coin = 1;
-		if (c->kind == COIN_KIND_DIAMOND) any_diamond = 1;
-		if (!coin_kind_is_money(c->kind)) any_prize = 1;   /* 巧克力 */
-	}
-	/* v122：一次收一堆只响一声；有钻石优先用钻石音，否则金币音。
-	 * v234：巧克力 / 礼盒再补一声 Prize —— 原来它们混在币堆里只响 CoinPick，
-	 * 听不出「收到的是道具」。两种音高不冲突，一起收就一起响。 */
-	if (any_coin) audio_sfx_play(any_diamond ? "Diamond" : "CoinPick");
-	if (any_prize) audio_sfx_play("Prize");
+	if (any) {audio_sfx_play_pick("Sun", 4);battle_guide_picked_sun();}
 }
+
 
 int battle_actions_collect_sun_point(BattleActions *ctx, int sx, int sy) {
 	float rad = S(52.0f);
@@ -1375,6 +1348,7 @@ int battle_actions_collect_sun_point(BattleActions *ctx, int sx, int sy) {
 			s->fly_t = 0.0f;
 			s->fly_x0 = s->x;
 			s->fly_y0 = s->y;
+			if(!s->insp)battle_guide_picked_sun();
 			audio_sfx_play_pick("Sun", 4);
 			return 1;
 		}
@@ -1519,7 +1493,7 @@ static Plant *cannon_at(Game *w, int row, int col, float sx, float sy, int has_p
 				int own = w->plants[r][c][s].used ? c : c - 1;
 				if (own < 0) continue;
 				if (!grid_cannon_body_hit(r, own, pb_plant_col_span(q->type),
-				                          roof_dy_col(w, own), sx, sy)) continue;
+				                          terrain_surface_dy_cell(w, r, own), sx, sy)) continue;
 				*pr = r; *pc = own; *slot = s;
 				return &w->plants[r][own][s];
 			}

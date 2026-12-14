@@ -53,7 +53,7 @@ int  battle_actions_dig(BattleActions*,int row,int col);                     /* 
  * 渲染层据此只给这一株加高亮，输入层据此跳过空格不刷拒绝音。
  * 返回 NULL 表示该格铲不到东西；纯查询，不修改世界。 */
 const Plant *battle_actions_shovel_plant_at(const Game*,int row,int col);
-void battle_actions_collect_all(BattleActions*);                            /* 一键收取屏幕上全部阳光 */
+void battle_actions_collect_suns(BattleActions*);
 int  battle_actions_collect_sun_point(BattleActions*,int x,int y);          /* 收取点 (x,y) 附近的一颗阳光 */
 int  battle_actions_collect_packet_point(BattleActions*,int x,int y);       /* 收取点 (x,y) 处的种子卡 */
 int  battle_actions_collect_coin_point(BattleActions*,int x,int y);         /* v74 收取点 (x,y) 处的金币/钻石 */

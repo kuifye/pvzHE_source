@@ -77,6 +77,10 @@ static int ws_ui_feedback(const char *key){
  return 0;
 }
 static int ws_priority_for(const char *key,int dynamic,int warm){
+ /* v367：UI 壳的 RAM 副本（ui_shell_cache）不是投机缓存，是启动阶段的
+  * 预载目标 —— 被挤掉就等于把卡顿还给玩家。放在 dynamic 短路之前，
+  * 两种策略下都保持最高保留级。 */
+ if(!strncmp(key,"ui:",3))return 4;
  if(!dynamic)return 0;
  if(ws_ui_feedback(key))return 4;
  WsPage *p=ws_find(key,0);if(!p)return 0;

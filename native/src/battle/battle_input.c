@@ -175,21 +175,15 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
             world->pointer_valid = 0;
 
         int dir = !!(frame->pressed & services->buttons->rtrigger) - !!(frame->pressed & services->buttons->ltrigger);
-        if (dir) {
-            int total = world->seed_count + PACKET_POOL_MAX;
-            int pos = world->selected_packet ? world->seed_count + world->selected_packet - 1 :
-                      world->card_focus ? world->selected :
-                      world->seed_count > 0 ? world->selected - dir : (dir > 0 ? -1 : 0);
-            for (int n=0;n<total;n++) {
-                pos=(pos+dir+total)%total;
-                if(pos>=world->seed_count && !world->packets[pos-world->seed_count].used) continue;
-                shovel_drop(world,0);
-                battle_actions_cancel_cannon(&actions);
-                battle_actions_clear_focus(world);
-                if(pos<world->seed_count){world->selected=pos;world->card_focus=1;}
-                else world->selected_packet=pos-world->seed_count+1;
-                break;
-            }
+        if (dir && world->seed_count > 0) {
+            int pos=world->selected;
+            if(pos<0 || pos>=world->seed_count)pos=0;
+            if(world->card_focus)pos=(pos+dir+world->seed_count)%world->seed_count;
+            shovel_drop(world,0);
+            battle_actions_cancel_cannon(&actions);
+            battle_actions_clear_focus(world);
+            world->selected=pos;
+            world->card_focus=1;
         }
         if ((frame->pressed & services->buttons->square) && world->shovel_owned) {
             battle_actions_clear_focus(world);
@@ -197,14 +191,7 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
             if(world->shovel) shovel_drop(world,1); else shovel_pickup(world);
         }
         if (frame->collect_sun) {
-            int any=0;
-            for(int i=0;i<SUN_POOL_MAX;++i) {
-                Sun *sun=&world->suns[i];
-                if(sun->used && !sun->flying) {
-                    any=1;sun->flying=1;sun->fly_t=0;sun->fly_x0=sun->x;sun->fly_y0=sun->y;
-                }
-            }
-            if(any)audio_sfx_play_pick("Sun",4);
+            battle_actions_collect_suns(&actions);
         }
 
 		if (frame->pressed & services->buttons->cross) {
@@ -214,14 +201,13 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
                 world->shovel_inner=world->shovel_air=0;
                 world->shovel_drag_row=world->cursor_row;world->shovel_drag_col=world->cursor_col;
             } else if (!battle_actions_cannon_tap(&actions, world->cursor_row, world->cursor_col)) {
-                if (!battle_actions_cursor(&actions))
-                    battle_actions_pick_for_cell(&actions, world->cursor_row, world->cursor_col);
+                battle_actions_cursor(&actions);
             }
         }
         if (world->cannon_armed && !world->cannon_drag && world->drag_mode != 2) {
             int row = world->cursor_row, col = world->cursor_col;
             world->aim_x = terrain_cell_cx(row, col);
-            world->aim_y = cell_shot_y(row) + S(roof_dy_col(world, col) + terrain_dy_cell(row,col));
+            world->aim_y = terrain_cell_shot_y(world,row,col);
         }
 		if (frame->pressed & services->buttons->circle) {
             if (world->shovel) shovel_drop(world, 1);   /* v143 ○ = 原作右键收铲子 */
@@ -308,6 +294,8 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
 					world->cursor_col = c;
 				}
 				int consumed = battle_actions_collect_sun_point(&actions, sx, sy);
+				if (!consumed && !world->card_focus && !world->selected_packet)
+					consumed = battle_actions_collect_coin_point(&actions, sx, sy);
 				/* v183 砸罐子：指针点击要能起锤。原作 HandleVasePressed()
 				 * 由罐子自己接输入；之前只有 battle_actions_cursor()（手柄 ✕）
 				 * 调 vase_try_break，触摸 / 鼠标这一路完全不砸罐，表现为
@@ -356,13 +344,6 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
 					world->drag_just_picked = 0;
 					consumed = 1;
 				}
-				if (!consumed) {
-					if (collect_at(&actions, sx, sy)) {
-						consumed = 1;
-				} else if (on_field) {
-                    battle_actions_pick_for_cell(&actions, r, c);
-                }
-                }
 			}
 		}
 
@@ -491,7 +472,7 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
     if(world->state==ST_WIN) {
         VictorySequence *v=&world->victory;
         if(!v->collected) {
-            int accept=(frame->pressed & services->buttons->cross)!=0;
+            int accept=0;
             if(frame->tap && frame->tap_x>=v->spawn_x-VICTORY_REWARD_W*0.5f &&
                frame->tap_x<=v->spawn_x+VICTORY_REWARD_W*0.5f &&
                frame->tap_y>=v->spawn_y-VICTORY_REWARD_H*0.5f &&
@@ -509,13 +490,14 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
                  * 其它奖励（道具 / 纸条）本来就不带现金，路径不变。 */
                 int value=victory_collect(v,world->end_timer);
                 world->coin_balance+=value;world->coin_credit+=value;
-                /* v142：场上阳光 / 钱币的「一次性全收」已经挪到胜利判定那一帧
-                 * （battle.c 的 victory_start 之后），这里不再重复收集 ——
-                 * 点奖励只负责拾取奖励本体、启动推车变金币的结算序列。 */
+            } else if (frame->tap) {
+                battle_actions_collect_coin_point(&actions, frame->tap_x, frame->tap_y);
             }
         } else if(world->end_timer-v->collect_time>=VICTORY_DURATION) return BATTLE_WIN;
         return BATTLE_RUNNING;
     }
+    if (world->state == ST_LOSE && frame->tap &&
+        battle_actions_collect_coin_point(&actions, frame->tap_x, frame->tap_y)) return BATTLE_RUNNING;
     if (world->state == ST_LOSE && world->end_timer >= LOSE_PRESENT_SEC &&
         (frame->pressed || frame->tap)) {
         battle_ui_button_click();

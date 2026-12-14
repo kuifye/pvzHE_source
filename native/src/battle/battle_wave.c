@@ -1253,8 +1253,7 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 			 * （旗子由 waveManager.flagZombie 字段在旗帜波单独注入，见 :1087），
 			 * 于是 huge_wave 恒为 0 —— 号角 + 横幅在**任何关卡都没触发过**。
 			 * 保留下面的 "Flag" 扫描只作兜底（万一以后有波表直接写旗子僵尸）。 */
-			int flag_step = (int)wm->flagWaveInterval;
-			int huge_wave = (flag_step > 0 && (world->wave_idx + 1) % flag_step == 0);
+			int huge_wave = battle_wave_is_huge(wm, world->wave_idx);
 			/* v160：原作出怪固定在画面右缘外（TowerDefensePacketConfig.cs:1570
 			 * globalPosition = edge.Z + 40 + offsetX），与关卡数据无关。
 			 * 移植版沿用历史观感 GROUND_RIGHT_S（草坪右缘外一列 ≈ 878.9px，
@@ -1275,9 +1274,8 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 			int flag_done = 0;
 			for (int si = 0; si < w->spawnCount; si++) {
 				const TowerDefenseLevelSpawnConfig *sp = &w->spawn[si];
-				int is_flag = (sp->zombie && strstr(sp->zombie, "Flag")) ? 1 : 0;
+				int is_flag = battle_wave_flag_name(sp->zombie);
 				if (is_flag) {
-					huge_wave = 1;
 					if (flag_done) continue;   /* 本波摇旗已经出过一只 */
 				}
 				int t = effects->type_from_name(sp->zombie);

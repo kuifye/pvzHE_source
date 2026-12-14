@@ -127,7 +127,7 @@ static int ptype_by_name(const char *name) {
     return 0;
 }
 
-static int plant_is_zombie_target(int type) {
+int plant_is_zombie_target(int type) {
 	const TowerDefensePlantRow *r = pdef(type);
 	if (!r) return 1;
 	/* 漂浮类（physique & COFFEE=8：咖啡伞/阳光豆/咖啡豆）：

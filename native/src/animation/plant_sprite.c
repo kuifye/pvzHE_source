@@ -78,6 +78,49 @@ float plant_state_duration(const char *name, int state) {
  * 舞台里占多少世界单位。1 美术像素 = 1 世界单位，和僵尸烘焙同口径。 */
 #include "plant_world_size_catalog.h"
 
+/* 尺寸和待机页都用 saveName，但表序不同且可能重名。首次在渲染线程
+ * 建一次只读索引：只记原表行号 + 1（0 为缺项），不持有调用者的字符串、
+ * 临时尺寸缓冲、动画时钟或贴图。换场景/清理贴图缓存不影响这些常量。 */
+typedef struct { uint16_t size_id, idle_id; } PlantCatalogSlot;
+enum {
+    PLANT_CATALOG_CAP = 1024,
+    PLANT_IDLE_ROWS = sizeof(PLANT_IDLE_PROFILES) / sizeof(PLANT_IDLE_PROFILES[0])
+};
+_Static_assert((PLANT_CATALOG_CAP & (PLANT_CATALOG_CAP - 1)) == 0 &&
+               PLANT_WORLD_SIZE_COUNT + PLANT_IDLE_ROWS < PLANT_CATALOG_CAP &&
+               PLANT_CATALOG_CAP <= UINT16_MAX, "grow plant catalog (power of two)");
+static PlantCatalogSlot s_catalog[PLANT_CATALOG_CAP];
+
+/* 至少有一个空位；散列只用来定位，重名/碰撞仍按完整内容比较。 */
+static PlantCatalogSlot *plant_catalog_slot(const char *name) {
+    uint32_t hash = 2166136261u;
+    for (const unsigned char *p = (const unsigned char *)name; *p; ++p)
+        hash = (hash ^ *p) * 16777619u;
+    for (unsigned i = hash & (PLANT_CATALOG_CAP - 1); ; i = (i + 1) & (PLANT_CATALOG_CAP - 1)) {
+        PlantCatalogSlot *slot = &s_catalog[i];
+        if (!slot->size_id && !slot->idle_id) return slot;
+        const char *key = slot->size_id ? PLANT_WORLD_SIZES[slot->size_id - 1].name
+                                       : PLANT_IDLE_PROFILES[slot->idle_id - 1].name;
+        if (!strcmp(key, name)) return slot;
+    }
+}
+
+static const PlantCatalogSlot *plant_catalog_lookup(const char *name) {
+    static int ready;
+    if (!ready) {
+        for (int i = 0; i < PLANT_WORLD_SIZE_COUNT; ++i) {
+            PlantCatalogSlot *slot = plant_catalog_slot(PLANT_WORLD_SIZES[i].name);
+            if (!slot->size_id) slot->size_id = (uint16_t)(i + 1);
+        }
+        for (int i = 0; i < PLANT_IDLE_ROWS; ++i) {
+            PlantCatalogSlot *slot = plant_catalog_slot(PLANT_IDLE_PROFILES[i].name);
+            if (!slot->idle_id) slot->idle_id = (uint16_t)(i + 1);
+        }
+        ready = 1;
+    }
+    return plant_catalog_slot(name);
+}
+
 static PlantVisualSize s_vs;
 
 const PlantVisualSize *plant_visual_size(const char *plant_name) {
@@ -108,24 +151,22 @@ const PlantVisualSize *plant_visual_size(const char *plant_name) {
         s_vs.dx       = 0.0f;
         return &s_vs;
     }
-    for (int i = 0; i < PLANT_WORLD_SIZE_COUNT; ++i) {
-        if (strcmp(PLANT_WORLD_SIZES[i].name, plant_name)) continue;
-        s_vs.world_h  = PLANT_WORLD_SIZES[i].world_h;
-        s_vs.canvas_h = PLANT_WORLD_SIZES[i].canvas_h;
-        s_vs.pad      = PLANT_WORLD_SIZES[i].pad;
-        s_vs.dx       = PLANT_WORLD_SIZES[i].dx;
-        return &s_vs;
-    }
-    return NULL;
+    unsigned id = plant_catalog_lookup(plant_name)->size_id;
+    if (!id) return NULL;
+    const PlantWorldSize *size = &PLANT_WORLD_SIZES[id - 1];
+    s_vs.world_h  = size->world_h;
+    s_vs.canvas_h = size->canvas_h;
+    s_vs.pad      = size->pad;
+    s_vs.dx       = size->dx;
+    return &s_vs;
 }
 
 /* 待机档案查表。原先有 4 处各写一遍同样的 for/strcmp 循环（分体绘制、
  * 预取、整体绘制、保龄球旋转），改表结构时要一处一处跟着改；收到这里。 */
 static const PlantIdleProfile *idle_profile_of(const char *name) {
     if (!name) return NULL;
-    for (unsigned i = 0; i < sizeof(PLANT_IDLE_PROFILES)/sizeof(PLANT_IDLE_PROFILES[0]); ++i)
-        if (!strcmp(name, PLANT_IDLE_PROFILES[i].name)) return &PLANT_IDLE_PROFILES[i];
-    return NULL;
+    unsigned id = plant_catalog_lookup(name)->idle_id;
+    return id ? &PLANT_IDLE_PROFILES[id - 1] : NULL;
 }
 
 /* Source: PeaShooterSingle BodyIdle and its layer-8 HeadIdle child.

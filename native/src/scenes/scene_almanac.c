@@ -239,6 +239,8 @@ static void almanac_load_next(void){
   if(almanac_load_once(ALM_ZOMBIE_THUMBS))return;
  }
 }
+/* v367：主循环不再调用它 —— 图鉴壳已在启动阶段解进 RAM
+ * （ui_shell_cache.c 的 ALMANAC 组）。保留它是「清单装不下」时的退路。 */
 int almanac_prewarm_shell(void) {
     static const int order[] = {ALM_INDEX_BG, ALM_CLOSE, ALM_PLANT_BG, ALM_ZOMBIE_BG,
         ALM_INDEX_BUTTON, ALM_GROUND, ALM_PLANT_PANEL, ALM_ZOMBIE_PANEL, ALM_WINDOW,

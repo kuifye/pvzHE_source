@@ -18,6 +18,11 @@ static PackEntry *entries;
 static uint32_t count;
 #if defined(PVZ_VITA_BUILD) || defined(PVZ_PERF_VITA_BUDGET)
 static unsigned long long *gpu_estimates,*resident_models;
+/* Only the main-thread pack reader owns this FILE. A successful probe leaves
+ * it exactly after IHDR's colour type; consume that prefix once, or seek as
+ * usual if any other read has intervened. Always verify the complete CRC. */
+static const PackEntry *probe_entry;
+static unsigned char probe_header[26];
 #endif
 static int attempted;
 static uint64_t path_hash(const char *p){
@@ -26,6 +31,7 @@ static uint64_t path_hash(const char *p){
 }
 void sprite_pack_reset(void){
 #if defined(PVZ_VITA_BUILD) || defined(PVZ_PERF_VITA_BUDGET)
+probe_entry=NULL;
 free(gpu_estimates);gpu_estimates=NULL;free(resident_models);resident_models=NULL;
 #endif
 if(pack)fclose(pack);pack=NULL;free(entries);entries=NULL;count=0;attempted=0;}
@@ -85,12 +91,14 @@ int sprite_pack_probe(const char *relative,unsigned long long *bytes){ int statu
  unsigned i=(unsigned)(e-entries);
  unsigned long long estimate=gpu_estimates?gpu_estimates[i]:0;
  if(!estimate){
-  unsigned char h[26];
-  if(fseek(pack,(long)e->offset,SEEK_SET) || fread(h,1,sizeof(h),pack)!=sizeof(h) ||
+  unsigned char *h=probe_header;
+  probe_entry=NULL;
+  if(fseek(pack,(long)e->offset,SEEK_SET) || fread(h,1,sizeof(probe_header),pack)!=sizeof(probe_header) ||
      memcmp(h,"\211PNG\r\n\032\n",8) || memcmp(h+12,"IHDR",4))return -1;
   unsigned w=((unsigned)h[16]<<24)|((unsigned)h[17]<<16)|((unsigned)h[18]<<8)|h[19];
   unsigned height=((unsigned)h[20]<<24)|((unsigned)h[21]<<16)|((unsigned)h[22]<<8)|h[23];
   if(w!=e->width || height!=e->height)return -1;
+  probe_entry=e;
   estimate=sprite_png_gpu_bytes(w,height,h[25]);
   if(gpu_estimates)gpu_estimates[i]=estimate;
   if(resident_models)resident_models[i]=sprite_png_resident_model(w,height,h[25]);
@@ -110,7 +118,19 @@ int sprite_pack_resident_model_cached(const char *relative,unsigned long long *b
 }
 static void *read_entry(FILE *file,const PackEntry *e,size_t *length){
  unsigned char *b=malloc(e->length);if(!b)return NULL;
- if(fseek(file,(long)e->offset,SEEK_SET) || fread(b,1,e->length,file)!=e->length ||
+ size_t prefix=0;
+ int reseek=0;
+#if defined(PVZ_VITA_BUILD) || defined(PVZ_PERF_VITA_BUDGET)
+ if(e==probe_entry){
+  prefix=sizeof(probe_header);memcpy(b,probe_header,prefix);
+  /* Only the main-thread pack cursor sits just after the probe prefix;
+   * a worker owns a separate handle whose cursor is elsewhere. */
+  reseek=(file!=pack);
+ }
+ probe_entry=NULL;
+#endif
+ if((( !prefix || reseek ) && fseek(file,(long)(e->offset+prefix),SEEK_SET)) ||
+   fread(b+prefix,1,e->length-prefix,file)!=e->length-prefix ||
    (uint32_t)crc32(0,b,e->length)!=e->crc || memcmp(b,"\211PNG\r\n\032\n",8))goto fail;
  /* Bound all chunk reads before passing the buffer to libpng's memory API. */
  size_t at=8;int end=0;

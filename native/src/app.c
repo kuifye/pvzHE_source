@@ -445,7 +445,7 @@ static int app_deck_playable(const TowerDefenseLevelConfig *lv){
  return 1;
 }
 int app_mode_level_available(int tab,int index){
- if(index < 0 || index >= mode_tab_real_count(tab)) return 0;
+ if(tab < 0 || tab >= MODE_TAB_COUNT || index < 0 || index >= mode_tabs[tab].count) return 0;
  unsigned char *cached = &mode_tabs[tab].availability[index];
  if (*cached) return *cached == 2;
  int ok=0;
@@ -1054,11 +1054,22 @@ int app_plant_unlock_rank(const char *name) {
         if (!strcmp(name,PLANT_UNLOCK_INITIAL[i])) return 0;
     int levels=app_level_count();
     int best=APP_PLANT_RANK_LAST;
+    /* v363：戴夫关卡奖励（DAVE_REWARDS，如仙人掌 Dave3_01 / 骄阳豌豆 Dave3_04）
+     * 之前只登记在 gameplay/plant_sources.c 的 DAVE_REWARDS，没进这里的 rank 计算，
+     * 导致它们返回 RANK_LAST 被排到选卡末尾。这里把 DAVE_REWARDS 也按主线关卡
+     * 位次纳入取最早获得关，使选卡顺序真正按「关卡获得顺序」排列。 */
+    int dave_count=0;
+    const PlantRewardPair *dave=plant_dave_rewards(&dave_count);
     for (int li=0;li<levels;++li) {
         const char *lv=app_level_at(li)->name;
         for (unsigned r=0;r<sizeof(PLANT_UNLOCK_REWARDS)/sizeof(PLANT_UNLOCK_REWARDS[0]);++r) {
             if (strcmp(PLANT_UNLOCK_REWARDS[r].level,lv)) continue;
             if (strcmp(PLANT_UNLOCK_REWARDS[r].plant,name)) continue;
+            if (best>li+1) best=li+1;
+        }
+        for (int dr=0; dr<dave_count; ++dr) {
+            if (strcmp(dave[dr].level, lv)) continue;
+            if (strcmp(dave[dr].plant, name)) continue;
             if (best>li+1) best=li+1;
         }
     }
@@ -1537,6 +1548,7 @@ void app_load_card_group(int group) {
 }
 
 void app_reload_profile(void) {
+    player_setup_reset();
     /* No retry may leak an old account's snapshot into a different account. */
     s_progress_save_pending = 0;
     s_progress_retry_clock = 0.0f;
@@ -1670,6 +1682,9 @@ void app_update(float dt) {
 	/* v224：启动过场独占前几帧 —— 未结束时场景逻辑一帧都不跑，
 	 * 也不会提前响应菜单的方向键 / 点击。 */
 	if (boot_active()) { boot_update(dt); return; }
+	if ((app.scene==SCENE_MENU || app.scene==SCENE_PROFILES) && profile_setup_pending()){
+		player_setup_update();return;
+	}
 	/* [CHEAT] 作弊面板输入（移除作弊时删掉这一段即可）
 	 * 面板打开时它会把本帧输入全部吃掉，这里直接返回 = 游戏暂停。
 	 * 不返回的话，方向键/X 会同时操作面板和游戏（以前"面板里点一下就把植物
@@ -1692,7 +1707,11 @@ void app_update(float dt) {
 	case SCENE_PICK:
 		pick_update(dt);
 		break;
-	case SCENE_BATTLE: app_update_battle(dt); break;
+	case SCENE_BATTLE:
+        achievements_batch_begin();
+        app_update_battle(dt);
+        achievements_batch_end();
+        break;
 	case SCENE_GALLERY: gallery_update(dt); break;
     case SCENE_SHOP: shop_update(dt); break;
     case SCENE_ZEN:  zen_update(dt); break;
@@ -1734,6 +1753,9 @@ void app_update(float dt) {
 void app_draw(void) {
 	/* v224：过场铺满整屏，期间不画任何场景 UI / 钱袋 / 作弊面板。 */
 	if (boot_active()) { boot_draw(); return; }
+	if ((app.scene==SCENE_MENU || app.scene==SCENE_PROFILES) && profile_setup_pending()){
+		menu_draw();player_setup_draw();return;
+	}
 	switch (app.scene) {
 	case SCENE_MENU:   menu_draw(); break;
     case SCENE_PROFILES: profiles_draw(); break;

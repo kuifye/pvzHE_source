@@ -1,5 +1,5 @@
 from pathlib import Path
-import subprocess,tempfile
+import subprocess,sys,tempfile
 R=Path(__file__).resolve().parents[2]
 incs=['-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src'),'-I'+str(R/'native/generated/animate')]+['-I'+str(R/'native/src'/x) for x in ['battle','animation','rendering','gameplay','scenes','audio','debug','platform','zen']]
 with tempfile.TemporaryDirectory() as td:
@@ -16,5 +16,5 @@ int main(void){TowerDefenseLevelConfig lv={.map="DaveHighlandDay"};g_level=&lv;G
  assert(CACTUS_HIGHLAND_LIFT==63&&SUN_CACTUS_HIGHLAND_LIFT==77);
  free(w);puts("PASS low rows never receive cactus highland lift; upper highland rows retain 63/77px raised shot; day/plain/friendly/dead checks");}
 ''')
- subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections',*incs,str(d/'cactus.c'),'-Wl,--gc-sections','-lm','-o',str(d/'cactus')],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections',*incs,str(d/'cactus.c'),'-Wl,-dead_strip' if sys.platform=='darwin' else '-Wl,--gc-sections','-lm','-o',str(d/'cactus')],check=True)
  subprocess.run([str(d/'cactus')],check=True)

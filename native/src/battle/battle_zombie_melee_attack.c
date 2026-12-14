@@ -130,7 +130,9 @@ void battle_zombie_melee_smash_impact(Game *w, float x, int row) {
     for (int i = 0; i < IMPACT_POOL_MAX; ++i)
         if (!w->impacts[i].kind) {
             /* kind 12 = 砸地冲击环（battle_render.c draw_impacts） */
-            w->impacts[i] = (ImpactVisual){x, cell_bottom(row) - S(18.0f), 0.0f, 12, 0.38f};
+            int col = terrain_point_grid_col(row, x);
+            float ground = cell_bottom(row) + S(terrain_surface_dy_cell(w, row, col));
+            w->impacts[i] = (ImpactVisual){x, ground - S(18.0f), 0.0f, 12, 0.38f};
             return;
         }
 }
@@ -175,19 +177,22 @@ static void zombie_smash_resolve(const BattleZombieMeleeContext *ctx, Zombie *z,
                                  float focus_x, const Zombie *foe, int hit_plants) {
     Game *w = ctx->world;
     w->smash_husk_n = 0;   /* 本帧暂存从空开始 */
-    int col = zombie_col(focus_x);
+    /* A plant is passed as cell_cx(tcol), an unprojected logical centre.
+     * A foe is a live screen-space zombie anchor, including its foot offset.
+     * Convert each exactly once before projecting the impact and damage. */
+    int col = hit_plants ? grid_col_of_x(focus_x) : terrain_zombie_col(z->row,focus_x);
     if (col < 0) col = 0;
     if (col >= COLS) col = COLS - 1;
-    float cx = cell_cx(col);
+    float cx = terrain_cell_cx(z->row,col);
     /* v136：锁定的敌对僵尸可能与 target 植物不在同一格。僵尸侧判定同时
      * 看两个格中心，取更近的那个，避免「砸了植物格却漏掉 foe」。 */
     int fcol = -1;
     float fcx = 0.0f;
     if (foe) {
-        fcol = zombie_col(foe->x);
+        fcol = terrain_zombie_col(foe->row,foe->x);
         if (fcol < 0) fcol = 0;
         if (fcol >= COLS) fcol = COLS - 1;
-        fcx = cell_cx(fcol);
+        fcx = terrain_cell_cx(foe->row,fcol);
     }
     int hits = zombie_smash_hit_count(z, hurt);
     battle_zombie_melee_smash_impact(w, cx, z->row);
@@ -294,10 +299,10 @@ static void zombie_smash_resolve(const BattleZombieMeleeContext *ctx, Zombie *z,
             if (dz2 < dz) dz = dz2;
         }
         /* v157：锁定目标的**真实坐标**才是这一锤的落点，不能只信钳制后的
-         * 格中心。cx 来自 zombie_col(focus_x) 再夹到 [0,COLS)；被魅惑的巨人
+         * 格中心。cx 来自目标列夹到 [0,COLS) 后的地形格心；被魅惑的巨人
          * （camp=PLANT）朝右走，迎面打的是 camp=ZOMBIE 的普通僵尸，它们
          * 一出生就在草坪右缘外（spawnColStart=10），col 统统被夹成最后一列，
-         * cx 于是钉在 cell_cx(COLS-1)。目标离这个假落点约一整格 S(CELL_W)
+         * cx 于是钉在最右格。目标离这个假落点约一整格 S(CELL_W)
          * ≈72px，命中阈值只有 S(CELL_W*0.6)≈43px —— 每锤都砸空，表现就是
          * 「巨人播了 Smash、敌方僵尸却一点血不掉」。普通巨人朝左砸草坪内的
          * 植物时 cx 与植物中心重合，所以这个洞只在异阵营互殴时暴露。

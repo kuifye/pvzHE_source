@@ -157,17 +157,13 @@ static void richwood_lock_target(Game *g, Bullet *b) {
 /* v313：目标死亡 / 被魅惑 / 被弹飞过头时解除锁定。
  * 否则 update_straight 会把所有其它僵尸都过滤掉，宝箱弹只能空飞出屏，
  * 玩家那 6 发子弹就白白没了。解除后回退成普通直线弹碰谁打谁。 */
-static void richwood_target_upkeep(Game *g) {
-    if (!g) return;
-    for (int i = 0; i < BULLET_COUNT; ++i) {
-        Bullet *b = &g->bullets[i];
-        if (!b->used || !b->chest_bullet || !b->has_target) continue;
-        Zombie *t = battle_zombie_resolve(g->zombies, b->target_id);
-        if (!t || !battle_projectile_target_allowed(t, b, BATTLE_TARGET_ACQUIRE) ||
-            t->x < b->x - b->hit_radius) {
-            b->has_target = 0;
-            b->target_id = (ZombieHandle){0};
-        }
+static void richwood_target_upkeep(Game *g, Bullet *b) {
+    if (!b->chest_bullet || !b->has_target) return;
+    Zombie *t = battle_zombie_resolve(g->zombies, b->target_id);
+    if (!t || !battle_projectile_target_allowed(t, b, BATTLE_TARGET_ACQUIRE) ||
+        t->x < b->x - b->hit_radius) {
+        b->has_target = 0;
+        b->target_id = (ZombieHandle){0};
     }
 }
 
@@ -202,8 +198,7 @@ static void richwood_pending_update(Game *g, float dt) {
  * 下一帧原样重试，绝不把玩家那 6 发子弹凭空抹掉。 */
 static int richwood_fire(Game *g, Plant *p, int r, int c, float cx, int cp) {
     if (!g || !p || p->chest_n < CHEST_MAX || !cp) return 0;
-    const float y = cell_shot_y(r) +
-                    S(roof_dy_col(g, c) + terrain_dy_cell(r, c));
+    const float y = terrain_cell_shot_y(g,r,c);
     Bullet *nb = richwood_spawn(g, r, cx, y, cp, CHEST_DMG, 0);
     if (!nb) return 0;
     nb->chest_bullet = 1;
@@ -216,29 +211,32 @@ static int richwood_fire(Game *g, Plant *p, int r, int c, float cx, int cp) {
     return 1;
 }
 
-void battle_richwood_update(Game *g, float dt) {
+void battle_richwood_update(Game *g, float dt, const BattleProjectileSlots *active) {
     if (!g) return;
 
     /* 冷却先递减（每帧一次），本帧新置的冷却不会被立刻扣掉。
      * v313：只递减正值；RICHWOOD_COLLECT_NEVER(-1) 是永久标记，
      * 不能在这里被减到 -2/-3，也不能自然衰减回 0 重新变得可收集。 */
-    for (int i = 0; i < BULLET_COUNT; ++i) {
-        Bullet *b = &g->bullets[i];
-        if (b->used && b->chest_cd > 0) b->chest_cd--;
+    for (int i = 0; i < active->count; ++i) {
+        Bullet *b = &g->bullets[active->slot[i]];
+        if (b->chest_cd > 0) b->chest_cd--;
+        richwood_target_upkeep(g, b);
     }
     /* 这两段不依赖 Chest 弹种是否登记：场上已有的宝箱弹 / 待爆队列
      * 必须照常收尾，不能因为弹种表缺项就卡住。 */
-    richwood_target_upkeep(g);
     richwood_pending_update(g, dt > 0.0f ? dt : 1.0f / 60.0f);
 
-    const int cp = chest_ptype();
-    if (!cp) return;   /* 弹种表没登记 Chest 就整段静默，不吞任何子弹 */
-
+    int cp = 0;
+    const int cols = COLS;
     for (int r = 0; r < g->rows; ++r) {
-        for (int c = 0; c < COLS; ++c) {
+        for (int c = 0; c < cols; ++c) {
             for (int s = 0; s < TD_SLOT_COUNT; ++s) {
                 Plant *p = &g->plants[r][c][s];
                 if (!p->used || !pb_is_richwood(p->type)) continue;
+                if (!cp) {
+                    cp = chest_ptype();
+                    if (!cp) return; /* 弹种缺失时仍已处理在途宝箱与延迟队列。 */
+                }
                 /* 旧档 / 异常数据兜底：只允许 0..CHEST_MAX。
                  * == CHEST_MAX 是合法状态（上帧弹池满、宝箱弹没发出去），
                  * 下一帧会原样重试，不能把它清成 0 白白吞掉 6 发子弹。 */
@@ -246,14 +244,16 @@ void battle_richwood_update(Game *g, float dt) {
                     p->chest_n = 0;
                     memset(p->chest, 0, sizeof(p->chest));
                 }
-                const float cx = grid_plant_cx(c, pb_plant_col_span(p->type));
+                const float cx = terrain_plant_cx(r,c,pb_plant_col_span(p->type));
 
                 /* 上帧已凑满但弹池没空位：先补发，成功后再继续收纳。 */
                 if (p->chest_n >= CHEST_MAX && !richwood_fire(g, p, r, c, cx, cp))
                     continue;   /* 仍发不出去，这株本帧暂停收纳，避免越界 */
 
-                for (int i = 0; i < BULLET_COUNT; ++i) {
-                    Bullet *b = &g->bullets[i];
+                /* 本阶段新生的只有宝箱弹和禁止再次收纳的爆弹，故无需追加槽号。
+                 * 前一株可能清空或复用旧槽，每次仍以此刻的完整收纳条件为准。 */
+                for (int i = 0; i < active->count; ++i) {
+                    Bullet *b = &g->bullets[active->slot[i]];
                     if (!richwood_collectable(b)) continue;
                     if (b->row != r) continue;
                     if (fabsf(b->x - cx) > S(RICHWOOD_BOX_HALF_W)) continue;

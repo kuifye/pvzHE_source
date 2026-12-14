@@ -2,6 +2,7 @@
 #define BATTLE_PLANT_LANTERN_H
 #include "battle_plants.h"
 #include "orig/td_level.h"
+void battle_lantern_reset_hits(void);
 /* 附加光环，返回 void，不短路普通射击/近战。 */
 void battle_plant_lantern_tangle_update(Game *world, const BattlePlantEffects *effects,
                                        Plant *p, int row, int col,

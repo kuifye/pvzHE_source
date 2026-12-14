@@ -37,29 +37,31 @@ static inline int battle_projectile_ground_hit(const Game *map, Bullet *b,
 
     const float left = W2SX(DAVE_HIGHLAND_X0);
     const float right = W2SX(DAVE_HIGHLAND_X0 + DAVE_HIGHLAND_COLS * DAVE_HIGHLAND_COL_W);
-    if (fmaxf(old_x, b->x) <= left || fminf(old_x, b->x) >= right) return 0;
+    if (fmaxf(old_x, b->x) < left || fminf(old_x, b->x) > right) return 0;
     /* Use the lower edge of a normal 28-unit projectile. The enemy contact
      * radius can be much larger than the projectile, so cap it for terrain. */
     const float body_radius = fmaxf(0.0f, fminf(b->hit_radius / WORLD_SCALE, 14.0f));
     const float row_offset = S(b->fly_z + 6.0f - 0.5f * CELL_H);
     const float from_y = old_y + row_offset;
     const float to_y = b->y + row_offset;
-    float first = INFINITY;
-    for (int row = 0; row < DAVE_HIGHLAND_ROWS; ++row) {
-        if (b->fly_z - body_radius >= -terrain_hl_wall_dy(row)) continue;
-        const float top = W2SY(GRID_Y + row * CELL_H);
-        const float bottom = top + S(CELL_H);
-        if (old_x > left && old_x < right && from_y >= top && from_y < bottom) {
-            /* v316：起点落在本行矩形里 = 从台面上发射，这一行对它不构成墙。
-             * 旧写法 first=0 会当场销毁：墙顶抬到 100 之后，台面上每株植物的
-             * 子弹出生点都在矩形内，会被自己的台子吃掉。跳过该行即可自由飞出。 */
-            continue;
-        }
-        float t;
-        if (battle_segment_rect_entry(old_x, from_y, b->x, to_y, left, top, right, bottom, &t))
-            first = fminf(first, t);
-    }
-    if (!isfinite(first)) return 0;
+    /* One continuous deck in lawn coordinates. Different projected row
+     * heights are NOT interior walls. Only intersect the exterior; an exit
+     * or an internal step is free, but a later re-entry is tested afresh. */
+    const float top = W2SY(GRID_Y);
+    const float bottom = W2SY(GRID_Y + DAVE_HIGHLAND_ROWS * CELL_H);
+    float first;
+    if (!battle_segment_rect_entry(old_x, from_y, b->x, to_y,
+                                   left, top, right, bottom, &first)) return 0;
+    float y = from_y + first * (to_y - from_y);
+    int row = (int)((y - top) / S(CELL_H));
+    if (row < 0) row = 0;
+    if (row >= DAVE_HIGHLAND_ROWS) row = DAVE_HIGHLAND_ROWS - 1;
+    /* v361（2026-12-14）：墙顶必须是与投影无关的常量 100，不能用逐行投影
+     * 高度 terrain_hl_dy(row)=43/35.45/27.9。后者让同一道挡墙沿纵深倾斜 15
+     * world，花盆+24 弹 eff=51.77 三行全穿；裸豌豆在 row2 只差 0.131 world
+     * 取决于浮点末位。常量墙顶的定义与依据见 battle_geometry.h 的
+     * terrain_hl_wall_dy()。连续台面矩形本身保留，行间假墙已由它消除。 */
+    if (b->fly_z - body_radius >= -terrain_hl_wall_dy(row)) return 0;
     b->x = old_x + (b->x - old_x) * first;
     b->y = old_y + (b->y - old_y) * first;
     b->used = 0;

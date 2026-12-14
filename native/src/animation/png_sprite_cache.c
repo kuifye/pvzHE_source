@@ -684,7 +684,7 @@ static vita2d_texture *load_texture(const char *key, int frames) {
      * after probing and Vita allocation rounding, before decode/submit.
      * Demand loads are unaffected, and can immediately bypass speculative
      * retry deferral when the page becomes visible. */
-    if (g_prefetching && ws_warm && ws_dynamic && ws_lookahead &&
+    if (g_prefetching &&
         !png_warm_can_admit(g_metrics.resident_bytes,
                             texture_retire_pending_bytes(), bytes,
                             g_budget_bytes, 8ULL*1024ULL*1024ULL)) {
@@ -820,7 +820,7 @@ static vita2d_texture *load_texture(const char *key, int frames) {
         /* Allocation may exceed its preflight estimate (stride / palette).
          * Reject speculative pages that would consume the protected 8 MiB.
          * Never force an eviction or GPU wait to satisfy a warm request. */
-        if (g_prefetching && ws_warm && ws_dynamic && ws_lookahead &&
+        if (g_prefetching &&
             !png_warm_can_admit(g_metrics.resident_bytes, pending_bytes, bytes,
                                 g_budget_bytes, 8ULL*1024ULL*1024ULL)) {
             vita2d_free_texture(t);

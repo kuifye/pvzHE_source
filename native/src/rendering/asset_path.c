@@ -1,5 +1,6 @@
 #include "asset_path.h"
 #include "asset_diagnostics.h"
+#include "ui_shell_cache.h"
 #include "animation_data_path.h"
 #include "sprite_pack.h"
 #include "sprite_desaturate.h"
@@ -25,6 +26,17 @@ static const char *resolve(char *out,size_t capacity,const char *path){
  return relative && animation_data_path(out,capacity,relative)?out:path;
 }
 static vita2d_texture *asset_load_png_impl(const char *path,AssetLoadSample *sample){
+ /* v367：清单内的 UI 壳在启动加载阶段就解好像素存进 RAM，这里命中只需
+  * create_texture + memcpy 上传。没命中（不在清单 / 预算或空闲 RAM 让它
+  * 退场）就照旧走下面的文件解码，所以装不完也不会坏。 */
+ {
+  vita2d_texture *ram=ui_shell_restore(path);
+  if(ram){
+   asset_diag_source(sample,"ui_shell_ram");
+   asset_diag_read_done(sample,asset_diag_now(sample));
+   return ram;
+  }
+ }
  unsigned long long read_start=asset_diag_now(sample);
  if(!path)return NULL;
  const char *relative=relative_asset(path);

@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 import subprocess,tempfile
 R=Path(__file__).resolve().parents[2]
@@ -21,7 +22,8 @@ int main(void){
  const TowerDefenseLevelWaveManagerConfig *actual=wave_with_frozen_arrivals(&later,&later.waveManager);
  assert(actual->waveCount==1 && actual->wave[0].spawnCount==3);
  const TowerDefenseLevelSpawnConfig *groups=actual->wave[0].spawn;
- assert(!strcmp(groups[0].zombie,"ZombieNormal") && groups[0].num==4 && groups[0].line==WAVE_SPAWN_LINE_FROZEN);
+ /* v355 (69bf40a): eight frozen normals, still four frozen imps. */
+ assert(!strcmp(groups[0].zombie,"ZombieNormal") && groups[0].num==8 && groups[0].line==WAVE_SPAWN_LINE_FROZEN);
  assert(!strcmp(groups[1].zombie,"ZombieImp") && groups[1].num==4 && groups[1].line==WAVE_SPAWN_LINE_FROZEN);
  assert(!strcmp(groups[2].zombie,authored.zombie) && groups[2].line==authored.line);
  assert(battle_night_warmth_reaches(2,4,1,3));
@@ -47,5 +49,5 @@ int main(void){
  begin(&gate,1,&base);for(int i=0;i<3;i++)wave_spawn_filtered_ex(1,0,0,1);for(int i=0;i<4;i++)wave_spawn_filtered(10,0,0);assert(allies==3&&enemies==2);
  g_wave_spawn_gate=NULL;puts("PASS actual wave callback gate: all Gatling variants share one quota; half across spawn sources; odd rounding; new-wave reset; friendly scripts preserved");}
 ''')
- subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections',*incs,str(d/'waves.c'),'-Wl,--gc-sections','-lm','-o',str(d/'waves')],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections',*incs,str(d/'waves.c'),str(R/'native/src/battle/battle_common.c'),'-Wl,-dead_strip' if sys.platform=='darwin' else '-Wl,--gc-sections','-lm','-o',str(d/'waves')],check=True)
  subprocess.run([str(d/'waves')],check=True)

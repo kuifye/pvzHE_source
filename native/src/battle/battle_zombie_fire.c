@@ -32,7 +32,7 @@ static int zombie_fire_row_target(const BattleZombieFireContext *ctx, int row, f
     if (row < 0 || row >= ROWS) return 0;
     float best = -1e9f;
     for (int c = 0; c < COLS; ++c) {
-        float cx = cell_cx(c);
+        float cx = terrain_cell_cx(row,c);
         if (cx >= zx - S(12.0f)) continue;
         int ok = 0;
         for (int sl = 0; sl < TD_SLOT_COUNT; ++sl) {
@@ -71,24 +71,46 @@ int battle_zombie_fire_ally_row_target(const Game *world, int row, float zx, flo
     return 1;
 }
 
-/* 一次齐射：三线射手对本行 + 上/下各一行分别发一发，且各行独立索敌
- * （对齐 fireComponent.BindCheckRayToGridRow(1,1) / (2,-1)）。 */
-static int cat_global_target(const BattleZombieFireContext *ctx,const Zombie *z,int ally,int *row,float *x){
-    float best=1e30f;int found=0;float zy=cell_shot_y(z->row);
-    if(ally){for(int i=0;i<ZOMBIE_COUNT;i++){
-        const Zombie *q=&ctx->world->zombies[i];
-        if(!q->used||q->dying||q->hypno||zombie_underground_hidden(q)||zombie_bungi_hidden(q))continue;
-        float dx=q->x-z->x,dy=cell_shot_y(q->row)-zy,d=dx*dx+dy*dy;
-        if(d<best){best=d;if(row)*row=q->row;if(x)*x=q->x;found=1;}
-    }}else for(int r=0;r<ctx->world->rows;r++)for(int c=0;c<COLS;c++)for(int sl=0;sl<TD_SLOT_COUNT;sl++){
-        const Plant *q=&ctx->world->plants[r][c][sl];
-        if(!q->used||pb_is_elf(q->type)||!ctx->plant_target(q->type))continue;
-        float cx=terrain_cell_cx(r,c),dx=cx-z->x,dy=cell_shot_y(r)-zy,d=dx*dx+dy*dy;
-        if(d<best){best=d;if(row)*row=r;if(x)*x=cx;found=1;}
+Plant *battle_zombie_cat_plant_target(const BattleZombieFireContext *ctx,
+        float from_x, float from_y, int *row, float *x, float *y) {
+    Game *w = ctx->world;
+    const int cols = COLS;
+    Plant *found = NULL;
+    float best = 1e30f;
+    for (int r=0; r<w->rows; ++r) for (int c=0; c<cols; ++c) {
+        for (int sl=0; sl<TD_SLOT_COUNT; ++sl) {
+            Plant *q = &w->plants[r][c][sl];
+            if (!q->used || pb_is_elf(q->type) || !ctx->plant_target(q->type)) continue;
+            const float cx=terrain_cell_cx(r,c), cy=terrain_cell_shot_y(w,r,c);
+            const float dx=cx-from_x, dy=cy-from_y, d=dx*dx+dy*dy;
+            if (d < best) {
+                found=q; best=d;
+                if (row) *row=r;
+                if (x) *x=cx;
+                if (y) *y=cy;
+            }
+            /* Same distance for every other slot in this cell. */
+            break;
+        }
     }
     return found;
 }
 
+static int cat_global_target(const BattleZombieFireContext *ctx,const Zombie *z,int ally,int *row,float *x){
+    const Game *w=ctx->world;
+    float best=1e30f;int found=0;float zy=terrain_shot_y_x(w,z->row,z->x);
+    if (!ally) return battle_zombie_cat_plant_target(ctx,z->x,zy,row,x,NULL)!=NULL;
+    for(int i=0;i<ZOMBIE_COUNT;i++){
+        const Zombie *q=&ctx->world->zombies[i];
+        if(!q->used||q->dying||q->hypno||zombie_underground_hidden(q)||zombie_bungi_hidden(q))continue;
+        float dx=q->x-z->x,dy=terrain_shot_y_x(w,q->row,q->x)-zy,d=dx*dx+dy*dy;
+        if(d<best){best=d;if(row)*row=q->row;if(x)*x=q->x;found=1;}
+    }
+    return found;
+}
+
+/* 一次齐射：三线射手对本行 + 上/下各一行分别发一发，且各行独立索敌
+ * （对齐 fireComponent.BindCheckRayToGridRow(1,1) / (2,-1)）。 */
 static void zombie_fire_volley(const BattleZombieFireContext *ctx, Zombie *z, const ZombieFireDef *d, int ally) {
     Game *world = ctx->world;
     if(!strcmp(d->zombie,"ZombieCat")){
@@ -132,7 +154,7 @@ static void zombie_fume_attack(const BattleZombieFireContext *ctx, Zombie *z,
     float mouth = z->x - S(30.0f);
     float reach = S(CELL_W * ZOMBIE_FUME_CELLS);
     for (int c = 0; c < COLS; ++c) {
-        float cx = cell_cx(c);
+        float cx = terrain_cell_cx(z->row,c);
         if (cx >= mouth) continue;              /* 只打前方（左） */
         if (cx < mouth - reach) continue;       /* 超出 4.5 格射程 */
         for (int sl = 0; sl < TD_SLOT_COUNT; ++sl) {
@@ -146,7 +168,7 @@ static void zombie_fume_attack(const BattleZombieFireContext *ctx, Zombie *z,
         if (w->impacts[vi].kind) continue;
         w->impacts[vi] = (ImpactVisual){
             mouth,
-            cell_shot_y(z->row) + S(roof_dy_x(w, z->x)),
+            terrain_shot_y_x(w,z->row,z->x),
             0.0f, 26, d->interval
         };
         break;
@@ -163,7 +185,7 @@ static void zombie_fume_attack(const BattleZombieFireContext *ctx, Zombie *z,
  * 这里用就地的 8 向雾团（ImpactVisual kind 10）+ 逐格结算还原。
  * ------------------------------------------------------------------- */
 static int zombie_gloom_any_target(const BattleZombieFireContext *ctx, Zombie *z) {
-    int col = zombie_col(z->x);
+    int col = terrain_zombie_col(z->row,z->x);
     if (col < 0 || col >= COLS) return 0;
     for (int r = z->row - 1; r <= z->row + 1; ++r) {
         if (r < 0 || r >= ROWS) continue;
@@ -182,7 +204,7 @@ static int zombie_gloom_any_target(const BattleZombieFireContext *ctx, Zombie *z
 static void zombie_gloom_attack(const BattleZombieFireContext *ctx, Zombie *z,
                                 const ZombieFireDef *d) {
     Game *w = ctx->world;
-    int col = zombie_col(z->x);
+    int col = terrain_zombie_col(z->row,z->x);
     if (col < 0 || col >= COLS) return;
     for (int r = z->row - 1; r <= z->row + 1; ++r) {
         if (r < 0 || r >= ROWS) continue;
@@ -200,8 +222,8 @@ static void zombie_gloom_attack(const BattleZombieFireContext *ctx, Zombie *z,
     for (int vi = 0; vi < IMPACT_POOL_MAX; ++vi) {
         if (w->impacts[vi].kind) continue;
         w->impacts[vi] = (ImpactVisual){
-            cell_cx(col),
-            cell_shot_y(z->row) + S(roof_dy_x(w, z->x)),
+            terrain_cell_cx(z->row,col),
+            terrain_cell_shot_y(w,z->row,col),
             0.0f, 10, 0.5f
         };
         break;

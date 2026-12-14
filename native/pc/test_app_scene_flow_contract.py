@@ -2,7 +2,7 @@
 """Develop integration: real app scene / transaction contracts after .inc split.
 
 Source checks, not a gameplay simulator or VitaSDK build. The extracted .inc
-files are the current V7 persistence implementations, NOT the older V5 code.
+files use the current V9 checkpoint layout.
 """
 from pathlib import Path
 
@@ -38,7 +38,10 @@ assert "app_battle_consume_credits();" in battle
 assert "app_battle_record_first_clears();" in battle
 assert battle.index("battle_update(dt)") < battle.index("battle_checkpoint_tick();")
 assert battle.index("app_battle_consume_credits();") < battle.index("app_battle_record_first_clears();")
-assert "CKPT_VERSION   7u" in ckpt
+assert "CKPT_VERSION   9u" in ckpt
+assert "h->version = CKPT_VERSION;" in ckpt
+assert "h->version != CKPT_VERSION" in ckpt
+assert "h->game_size != (uint32_t)sizeof(Game)" in ckpt
 assert "ck_tombstone_create" in ckpt
 assert "ck_read_verified" in ckpt
 assert "profile_delete" in profile

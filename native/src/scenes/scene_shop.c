@@ -618,6 +618,9 @@ static int shop_prepare_art(int speculative) {
     return 0;
 }
 
+/* v367：主循环不再调用它 —— 商店货架美术已在启动阶段解进 RAM
+ * （ui_shell_cache.c 的 SHOP 组），进场景只是上传。保留本函数是为了
+ * 「清单装不下、临时退回轮转预热」这条后路。 */
 int shop_prewarm(void) {
     if (shop_prepare_art(1)) return 1;
     if (s_art_next == sizeof(shop_art) / sizeof(shop_art[0]))

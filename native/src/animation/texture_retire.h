@@ -14,5 +14,7 @@ unsigned long long texture_retire_pending_bytes(void);
 void texture_retire_flush(void);
 /* Detach a scene-owned texture, making room in the retire queue if needed. */
 void texture_retire_owned(vita2d_texture **texture);
+/* Run between prepare and start_drawing, never during an open draw pass. */
+void texture_retire_before_draw(void);
 void texture_retire_finish_frame(void);
 #endif

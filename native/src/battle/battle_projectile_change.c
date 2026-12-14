@@ -157,10 +157,20 @@ static const PcTarget *pc_target_of(const char *name) {
 
 /* 植物类型 -> 点火植物条目（按 saveName 匹配，不依赖任何枚举顺序）*/
 static const PcPlant *pc_plant_of(int plant_type) {
+    /* 只记静态规则编号，绝不缓存单株状态；0 未查，-1 非点火植物。 */
+    static signed char rules[TD_PLANT_COUNT + 1];
+    _Static_assert(PC_PLANT_COUNT <= 127, "ignition rule index must fit");
+    if (plant_type <= 0 || plant_type > TD_PLANT_COUNT) return NULL;
+    int rule = rules[plant_type];
+    if (rule) return rule > 0 ? &PC_PLANTS[rule - 1] : NULL;
     const TowerDefensePlantRow *d = pb_row_of(plant_type);
     if (!d || !d->saveName) return NULL;
-    for (int i = 0; i < PC_PLANT_COUNT; ++i)
-        if (!strcmp(PC_PLANTS[i].plant, d->saveName)) return &PC_PLANTS[i];
+    for (int i = 0; i < PC_PLANT_COUNT; ++i) {
+        if (strcmp(PC_PLANTS[i].plant, d->saveName)) continue;
+        rules[plant_type] = (signed char)(i + 1);
+        return &PC_PLANTS[i];
+    }
+    rules[plant_type] = -1;
     return NULL;
 }
 
@@ -214,6 +224,12 @@ static void pc_apply(Bullet *b, int dst_ptype) {
 }
 
 void battle_projectile_change_update(Game *g) {
+    BattleProjectileSlots active;
+    battle_projectile_change_collect(g, &active);
+}
+
+void battle_projectile_change_collect(Game *g, BattleProjectileSlots *active) {
+    active->count = 0;
     if (!g) return;
 
     /* v96：原作 ChangeProjectileComponent.PlayChangeAudioOncePerFrame() ——
@@ -225,30 +241,32 @@ void battle_projectile_change_update(Game *g) {
     for (int i = 0; i < BULLET_COUNT; ++i) {
         Bullet *b = &g->bullets[i];
         if (!b->used) continue;
+        active->slot[active->count++] = (uint16_t)i;
         for (int k = 0; k < BULLET_PC_GROUP_COUNT; ++k)
             if (b->pc_cd[k] > 0) b->pc_cd[k]--;
     }
+    if (!active->count) return;
 
+    const int cols = COLS;
     for (int r = 0; r < g->rows; ++r) {
-        for (int c = 0; c < COLS; ++c) {
+        for (int c = 0; c < cols; ++c) {
             /* 一格里任意槽位挂着点火植物都生效（火焰南瓜壳是 SURROUND 槽的
              * 壳，罩着别的植物时同理）。同格若同时有 Fire 与 IceFire 两组，
              * 两组各自处理一次，形成原作那样的「火系弹 -> IceFirePea」串联。 */
-            const float shot_y = cell_shot_y(r) + S(roof_dy_col(g, c));
             for (int s = 0; s < TD_SLOT_COUNT; ++s) {
                 const Plant *p = &g->plants[r][c][s];
                 if (!p->used) continue;
                 const PcPlant *pp = pc_plant_of(p->type);
                 if (!pp) continue;
+                const float shot_y = terrain_cell_shot_y(g,r,c);
                 /* 原作 GetMapCellPlantPos(): x = gridBeginPos.X + col*gridSize.X
                  * + gridSize.X/2，即格子中心；触发框以它为原点再叠加 LocalTransform。
                  * 两格植物用统一 helper 取中心（当前点火植物都是单格，保持兼容）。 */
-                const float plant_cx = grid_plant_cx(c, pb_plant_col_span(p->type))
+                const float plant_cx = terrain_plant_cx(r,c,pb_plant_col_span(p->type))
                                        + S(pp->offset_x);
 
-                for (int i = 0; i < BULLET_COUNT; ++i) {
-                    Bullet *b = &g->bullets[i];
-                    if (!b->used) continue;
+                for (int i = 0; i < active->count; ++i) {
+                    Bullet *b = &g->bullets[active->slot[i]];
                     /* 只点燃植物阵营的弹；僵尸吐的豌豆不该被己方火炬强化。
                      * v334 例外：僵尸火炬树桩 PlantTorchwoodZ 的规则表只认
                      * ZombiePea，且它点的就是僵尸阵营弹（图鉴「能点燃僵尸豌豆」），

@@ -433,6 +433,8 @@ int zombie_sprite_anim(int type, int st, int var, int *frames, float *fps);
  * across all clips per frame. Unsupported types are ignored. */
 void zombie_sprite_request_preview(int type);
 void zombie_sprite_prefetch_spawn(int type, int in_pool, int dolphin, int variant);
+/* Optional first page, before a spawn. Never chooses a random variant. */
+void zombie_sprite_prefetch_wave(int type, int in_pool, int flight);
 
 /* Exact source range for native death timing, when that asset is available. */
 int zombie_sprite_native_death_anim(int type, int var, int *frames, float *fps);

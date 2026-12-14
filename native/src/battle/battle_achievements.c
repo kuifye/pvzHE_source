@@ -43,9 +43,14 @@ void achievements_battle_bowling(const Game *w,const BowlingBall *b,int killed){
 }
 void achievements_battle_tick(const Game *w,const TowerDefenseLevelConfig *lv){
  if(w->sun>=8000)achievements_unlock(ACH_SUN);
- for(int i=0;i<ZOMBIE_COUNT;i++){const Zombie *z=&w->zombies[i];
-  if(z->used&&z->type>=0&&z->type<TD_ZOMBIE_DEF_COUNT
-   && !strcmp(TD_ZOMBIE_DEFS[z->type].name,"ZombieYeti"))achievements_unlock(ACH_YETI);}
+ if(!achievements_earned(ACH_YETI)){
+  for(int i=0;i<ZOMBIE_COUNT;i++){const Zombie *z=&w->zombies[i];
+   if(z->used&&z->type>=0&&z->type<TD_ZOMBIE_DEF_COUNT
+    && !strcmp(TD_ZOMBIE_DEFS[z->type].name,"ZombieYeti")){
+     achievements_unlock(ACH_YETI);break;
+   }
+  }
+ }
  if(w->state!=ST_WIN||run.won)return;run.won=1;
  if(!run.valid||!run.planted||!lv||app_level_is_vase()||app_level_is_izm()
    ||app_level_is_survival()||app_level_is_challenge()||app_level_is_minigame())return;

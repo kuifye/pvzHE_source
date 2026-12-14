@@ -62,6 +62,9 @@ void battle_tutorial_dig_done(Game *w);
 
 /* 每帧一次：兜住「植物被僵尸啃光」这种非铲除的完成路径。 */
 void battle_tutorial_tick(Game *w);
+void battle_guide_planted(Game *w);
+void battle_guide_picked_sun(void);
+int battle_guide_waiting_first_plant(void);
 
 /* 叠加层绘制（在 HUD 之上、全屏演出之下）。 */
 void battle_tutorial_draw(const Game *w);

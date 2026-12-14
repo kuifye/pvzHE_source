@@ -326,8 +326,8 @@ static void setup_catapult_lob(BattlePlantsContext *ctx, Bullet *b, int r, int c
     /* v228：站在花盆/莲叶上时，整条抛物线（起点 + 落点）一起上移。
      * 必须两点同时抬：vy/T 是按「回到同高所需时间」反解的，只抬起点
      * 会让落点飞过头。索敌射线仍用未抬升的 cell_shot_y(r)。 */
-    float start_y = cell_shot_y(r) - lift_px + S(terrain_dy_cell(r,c));
-    float ty = cell_shot_y(r) - lift_px + S(terrain_dy_x(r,catapult_target ? catapult_target->x : tx));
+    float start_y = cell_shot_y(r) - lift_px + S(terrain_surface_dy_cell(ctx->world,r,c));
+    float ty = cell_shot_y(r) - lift_px + S(terrain_surface_dy_x(ctx->world,r,catapult_target ? catapult_target->x : tx));
     /* ---- 原作投手弹道（Plant::Fire，反编译 Plant.cpp:6205-6226）----
      * 原作按 100Hz 逻辑帧逐帧积分：
      *   mVelZ = aRangeY/120 - 7，mAccZ = 0.115
@@ -364,6 +364,8 @@ static void setup_catapult_lob(BattlePlantsContext *ctx, Bullet *b, int r, int c
  * 让这一发直穿台阶、飞行高度恒定。 */
 #define CACTUS_HIGHLAND_LIFT      63.0f
 #define SUN_CACTUS_HIGHLAND_LIFT  77.0f
+/* Shared by the three needles of one IceCactus burst, not persistent state. */
+enum { CACTUS_LOW, CACTUS_UP, ICE_CACTUS_DECK };
 
 /* v285：骄阳仙人掌的骄阳尖刺一发最多结算 4 个单位（第一个 + 穿透后面 3 个）。
  * pierce_left 的语义是「还能命中几次」（见 battle_internal.h），
@@ -590,8 +592,7 @@ static void projectile_spawn_init_payload(BattlePlantsContext *ctx, Bullet *b, c
     /* v158：仙人掌族的对空优先弹。按发射者静态判定（不按实际弹种，
      * 与 balloon_first 同理）；命中侧 update_straight() 每帧重算
      * 「前方还有没有气球」，气球落地后这颗刺会自动恢复打地面。
-     * 追踪弹不走 update_straight，交给已有的 balloon_first（寒冰仙人掌
-     * 在移植表里 trajectory=3，走的就是这条路）。 */
+     * 追踪弹交给 balloon_first；寒冰仙人掌是三行直线刺。 */
     b->air_first = pb_cactus_air_first(ptype) && b->air_hit;
     projectile_spawn_apply_shooter_overrides(ctx, b, spec);
 }
@@ -626,7 +627,9 @@ static float projectile_spawn_init_muzzle(BattlePlantsContext *ctx, Bullet *b, c
      * 判定与 plant_visual_pose() 共用 battle_mount_lift.h，值来自
      * pb_slot_mount_lift()（当前所有底座统一 24 世界单位）。
      * 只把它折进 muzzle_dy 一次，本行弹与扩散弹的起止点自然全跟随。 */
-    const float fire_lift = plant_fire_lift_at(ctx->world, r, c);
+    const int ice_cactus = !strcmp(spec->plant->saveName, "PlantIceCactus");
+    const int plant_row = ice_cactus && src_row >= 0 ? src_row : r;
+    const float fire_lift = plant_fire_lift_at(ctx->world, plant_row, c);
 #if PLANT_ROOT_ANCHOR_ENABLE
     {
         const char *sname = pdef(ptype)->saveName;
@@ -657,7 +660,8 @@ static float projectile_spawn_init_muzzle(BattlePlantsContext *ctx, Bullet *b, c
     b->x = grid_plant_muzzle_x(c, pb_plant_col_span(ptype), b->dir);
 #endif
     /* v282：高台格整体右移，出膛点跟着格子走（平地该项恒 0）。 */
-    b->x += S(terrain_dx_cell(r, c));
+    int muzzle_row = (src_row >= 0 && !shot.lob && !shot.track) ? src_row : r;
+    b->x += S(terrain_dx_cell(muzzle_row, c));
     /* v228：把底座抬升折进出膛偏移（向上 = 负 y 偏移）。
      * 判行保护：cell_shot_y 同时是命中判定的水平基准线，|总偏移|
      * 必须小于半格 CELL_H/2 = 49，留 2 世界单位余量。无底座时
@@ -671,7 +675,7 @@ static float projectile_spawn_init_muzzle(BattlePlantsContext *ctx, Bullet *b, c
     }
     /* v228：b->y 只在这里算一次（原来分散在三个条件编译分支里），
      * 与 spread_y0 / spread_y1 共用同一个 muzzle_dy，不会漂移。 */
-    b->y = cell_shot_y(r) + S(muzzle_dy) + S(roof_dy_col(ctx->world, c)+terrain_dy_cell(r,c));
+    b->y = cell_shot_y(r) + S(muzzle_dy) + S(terrain_surface_dy_cell(ctx->world,r,c));
     /* v86：多路发射的每一颗都从**射手所在行**出膛，目标行 != 射手行
      * 的那两颗再在弹道更新里渐近扩散过去（原版 MOTION_THREEPEATER）。
      * 抛射/追踪弹自带 y 轨迹，不参与扩散；src_row < 0 表示单路植物。
@@ -684,7 +688,7 @@ static float projectile_spawn_init_muzzle(BattlePlantsContext *ctx, Bullet *b, c
      *「中间那一发位置偏了」。 */
     if (src_row >= 0 && src_row != r && !shot.lob && !shot.track) {
         b->spread = 1;
-        b->spread_y0 = cell_shot_y(src_row) + S(muzzle_dy) + S(roof_dy_col(ctx->world, c)+terrain_dy_cell(src_row,c));
+        b->spread_y0 = cell_shot_y(src_row) + S(muzzle_dy) + S(terrain_surface_dy_cell(ctx->world,src_row,c));
         b->spread_y1 = b->spread_y0 + cell_shot_y(r) - cell_shot_y(src_row);
         b->spread_t  = 0.0f;
         b->y = b->spread_y0;
@@ -694,11 +698,11 @@ static float projectile_spawn_init_muzzle(BattlePlantsContext *ctx, Bullet *b, c
      * 只在这两种情况下抬：目标踩在高台格上、且自己不在高台格上。
      *   · 自己也在高台：出膛高度本来就跟着格子走，没有台阶可跳，抬了反而偏高；
      *   · 目标在低处：保持原样，不做任何变化。
-     * 位置必须在 spread 之后 —— 三线射手那套会把 b->y 重写成 spread_y0，
-     * 放前面会被覆盖（仙人掌是单路弹，本来就不会走 spread，这里只是防以后）。 */
-    if (pb_cactus_air_first(ptype) && !shot.track &&
-        !terrain_is_highland_cell(r, c) &&
-        row_has_highland_zombie(ctx->world, r)) {
+     * 寒冰仙人掌三路共用一个炮口，不能按目标行逐颗决定是否长高。
+     * spread_y0/y1 留作判行基线；实际炮口高度随后存进 oy，扩散时叠加。 */
+    if (spec->raised_cactus == ICE_CACTUS_DECK ||
+        (!ice_cactus && pb_cactus_air_first(ptype) && !shot.track &&
+         !terrain_is_highland_cell(r, c) && row_has_highland_zombie(ctx->world, r))) {
         const char *cshooter = pdef(ptype)->saveName;
         b->y -= (cshooter && !strcmp(cshooter, "PlantSunCactus"))
                     ? SUN_CACTUS_HIGHLAND_LIFT : CACTUS_HIGHLAND_LIFT;
@@ -805,7 +809,7 @@ static void projectile_spawn_setup_magnet(BattlePlantsContext *ctx, Bullet *b, c
         b->mag_t = 0.0f;
         b->target_row = mag->row;
         b->target_x = mag->x;
-        b->target_y = cell_shot_y(mag->row) + S(terrain_dy_x(mag->row,mag->x));
+        b->target_y = terrain_shot_y_x(ctx->world,mag->row,mag->x);
         b->hit_radius = S(18.0f);
         int pj = proj_by_name("Magnet");
         if (pj) { b->ptype = pj; b->frozen = pj_frozen(ctx, pj); }
@@ -853,7 +857,7 @@ static void projectile_spawn_acquire_track_target(BattlePlantsContext *ctx, Bull
         if (z->x > GROUND_RIGHT_S) continue;   /* 对齐 groundRight 边界 */
         /* 欧氏距离（含 Y），取最近 —— 与 POSITION 方法一致 */
         float dx = z->x - b->x;
-        float dy = cell_shot_y(z->row) - b->y;
+        float dy = terrain_shot_y_x(ctx->world,z->row,z->x) - b->y;
         float score = dx * dx + dy * dy;
         if (score < best) {
             best = score;
@@ -865,7 +869,7 @@ static void projectile_spawn_acquire_track_target(BattlePlantsContext *ctx, Bull
     if (best < 1e8f) {
         b->has_target = 1;
         b->target_row = best_row;
-        b->target_y = cell_shot_y(best_row);
+        b->target_y = terrain_shot_y_x(ctx->world,best_row,b->target_x);
         /* 朝目标方向发射（不是水平向右） */
         float dx = b->target_x - b->x;
         float dy = b->target_y - b->y;
@@ -1094,8 +1098,15 @@ static int check_ray_hit(BattlePlantsContext *ctx, float ox, float oy, float tx,
                                   segs, PORTAL_ROUTE_MAX_SEG);
     int best = -1;
     float best_d = 1e9f;
-    for (int i = 0; i < ZOMBIE_COUNT; i++) {
+    /* 仅缩小本行射线的候选集，不缓存目标或阵营。传送门、全行攻击保留原遍历；
+     * 首次查询、独立查询和跨行僵王走全池，但仍可先筛行再算碰撞框。 */
+    const int single_row = !all_line && !ctx->world->portal_count;
+    int first = 0;
+    const int16_t *next = single_row
+        ? plant_ray_row_chain(ctx->lob_rows, ctx->world, row, &first) : NULL;
+    for (int i = first; i >= 0 && i < ZOMBIE_COUNT; i = next ? next[i] : i + 1) {
         Zombie *z = &ctx->world->zombies[i];
+        if (single_row && (!z->used || (z->row != row && !z->boss_classic))) continue;
         if (!plant_target_eligible(z, air_ok, air_only)) continue;
         /* v158：airFirst 仙人掌第 0 轮 priority pass 只跑 OFF_GROUND 那条
          * check（FireComponent.cs:773）。这一轮专供「有没有气球」判定。 */
@@ -1268,7 +1279,7 @@ static int fire_cannon_shell(BattlePlantsContext *ctx, int r, int c, int span,
         b->frozen = (spec.land == PB_LAND_FREEZE_ALL);
         b->dir = 1;
         /* v79：加农炮占两格，炮管在右半格；炮弹从两格中点的炮口抛出。 */
-        b->x = grid_plant_cx(c, span)+S(terrain_dx_cell(r,c));
+        b->x = terrain_plant_cx(r,c,span);
         /* v228：加农炮也能种在花盆上（v210 两格底座），炮口跟着抬。 */
         b->y = cell_shot_y(r) - S(30.0f) - S(plant_fire_lift_at(ctx->world, r, c))
                + S(roof_dy_col(ctx->world, c)+terrain_dy_cell(r,c));   /* 炮口：植物躯干再往上一点（炮管） */
@@ -1337,7 +1348,7 @@ static int cannon_fire_at(Game *world, int row, int col, int slot,
     if (plant_visual_profile(pdef(p->type)->saveName, PLANT_VISUAL_FIRE)) {
         p->cannon_pending = 1;
         p->cannon_target_row = trow;
-        p->cannon_target_col = grid_col_of_x(tx);
+        p->cannon_target_col = terrain_point_grid_col(trow, tx);
         p->visual_action = (PlantVisualAction){PLANT_VISUAL_FIRE, 0.0f};
         return 1;
     }
@@ -1359,7 +1370,7 @@ int battle_plants_cannon_fire(Game *world, int row, int col, int slot,
     int tc = tcol < 0 ? 0 : (tcol >= COLS ? COLS - 1 : tcol);
     int tr = trow < 0 ? 0 : (trow >= world->rows ? world->rows - 1 : trow);
     float tx = terrain_cell_cx(tr, tc);
-    float ty = cell_shot_y(tr) + S(roof_dy_col(world, tc) + terrain_dy_cell(tr, tc));
+    float ty = terrain_cell_shot_y(world, tr, tc);
     return cannon_fire_at(world, row, col, slot, tx, ty, tr);
 }
 
@@ -1369,8 +1380,7 @@ int battle_plants_cannon_fire_px(Game *world, int row, int col, int slot,
                                  float tx, float ty) {
     if (!world) return 0;
     cannon_clamp_target(world, &tx, &ty);
-    int tcol = grid_col_of_x(tx);
-    int trow = cannon_row_of_y(world, ty, tcol);
+    int trow = cannon_row_at(world, tx, ty);
     return cannon_fire_at(world, row, col, slot, tx, ty, trow);
 }
 
@@ -2488,9 +2498,11 @@ static float burst_randf(BattlePlantsContext *ctx, float lo, float hi) {
  * 速度 speed<0 时每颗 200~800 随机（原作 RandfRange）。弹种/dmg/air_hit
  * 由调用侧按植物行补全（proj/dmg/air_hit 字段在本函数内覆盖为最终值）。
  * v37 豌豆炸弹爆发 / v38 狂野机枪扇形 / v38 豌豆许愿池径向都收敛到这里。 */
-static void fire_volley_at(BattlePlantsContext *ctx, float bx, float by, int row,
+/* Both launchers below accept projected screen coordinates. A freely aimed
+ * impact also needs an explicit altitude: aiming lower on the same tile is
+ * movement in lane depth, not a request to fire underground. */
+static void fire_volley_at_z(BattlePlantsContext *ctx, float bx, float by, int row, float launch_z,
                            const PbVolley *v, int proj, float dmg, int air_ok, int weak) {
-    (void)ctx;
     if (!v || proj <= 0 || proj >= TD_PROJECTILE_COUNT) return;
     /* dirs==NULL = 全圆均分 count 向（360*i/count 度）。
      * count=36 时与旧版写死的 i*10 度逐像素等价（樱桃豌豆 / 豌豆炸弹不变）；
@@ -2518,7 +2530,7 @@ static void fire_volley_at(BattlePlantsContext *ctx, float bx, float by, int row
             b->angle = 1;
             b->x = bx;
             b->y = by;
-            b->fly_z = projectile_launch_z(row, by);
+            b->fly_z = launch_z;
             b->vx = cosf(ang) * sp;
             b->vy = sinf(ang) * sp;
             b->hit_radius = v->hit_radius;
@@ -2527,6 +2539,11 @@ static void fire_volley_at(BattlePlantsContext *ctx, float bx, float by, int row
             break;
         }
     }
+}
+
+static void fire_volley_at(BattlePlantsContext *ctx, float bx, float by, int row,
+                           const PbVolley *v, int proj, float dmg, int air_ok, int weak) {
+    fire_volley_at_z(ctx,bx,by,row,projectile_launch_z(row,by),v,proj,dmg,air_ok,weak);
 }
 
 /* ---- v301：单发任意角弹丸（巫师南瓜 / 魔法睡莲） ----------------------
@@ -2556,7 +2573,7 @@ static Bullet *plant_spawn_bullet_angled(BattlePlantsContext *ctx, float bx, flo
         b->air_hit = air_ok;
         b->angle = 1;
         b->x = bx;
-        b->y = by + S(roof_dy_x(ctx->world, bx) + terrain_dy_x(row, bx));
+        b->y = by;
         b->fly_z = projectile_launch_z(row, b->y);
         b->vx = dx / len * speed;
         b->vy = dy / len * speed;
@@ -2573,8 +2590,8 @@ static void fire_volley(BattlePlantsContext *ctx, int r, int c, const PbVolley *
                         int proj, float dmg, int air_ok) {
     if (!v) return;
     /* 同一轮弹幕共享爆心的世界高度；方向角只作用在草坪平面内。 */
-    float by = cell_shot_y(r) - v->spawn_dy - S(plant_fire_lift_at(ctx->world, r, c))
-               + S(roof_dy_col(ctx->world, c)+terrain_dy_cell(r,c));
+    float by = terrain_cell_shot_y(ctx->world,r,c) - v->spawn_dy
+               - S(plant_fire_lift_at(ctx->world, r, c));
     fire_volley_at(ctx, terrain_cell_cx(r,c), by, r, v, proj, dmg, air_ok, v->weak);
 }
 
@@ -2639,8 +2656,7 @@ static void fire_starfruit_five(BattlePlantsContext *ctx, int r, int c,
     v.weak = (!strcmp(pdef(ptype)->saveName, "PlantSeaStar")) ? 1 : 0;
     /* 与 fire_bullet_proj 一致：屋顶关的格子有 y 偏移。
      * v228：还有底座挂载抬高，五向弹幕共用同一个出膛点。 */
-    float by = cell_shot_y(r) - S(plant_fire_lift_at(ctx->world, r, c))
-               + S(roof_dy_col(ctx->world, c)+terrain_dy_cell(r,c));
+    float by = terrain_cell_shot_y(ctx->world,r,c) - S(plant_fire_lift_at(ctx->world, r, c));
     fire_volley_at(ctx, terrain_cell_cx(r,c), by, r, &v, proj, v.dmg, v.air_hit, v.weak);
 }
 
@@ -2793,9 +2809,10 @@ void battle_plants_pea_bomb(Game *world, float x, float y, int row) {
     PbVolley v = { proj, 20.0f, 0, 0, 10.0f, 20.0f, 4.0f, 36, NULL, -1.0f };
     /* 出膛高度 = 爆心向上 10 世界单位（TryPrepareProjectileBurstPositionByConfig
      * 的 height 参数）。 */
-    float by = y - S(v.spawn_dy);
+    const float by = y - S(v.spawn_dy);
+    const float launch_z = projectile_launch_z(row, terrain_shot_y_x(world,row,x) - S(v.spawn_dy));
     for (int wave = 0; wave < 10; wave++)
-        fire_volley_at(&ctx, x, by, row, &v, proj, v.dmg, 0, v.weak);
+        fire_volley_at_z(&ctx, x, by, row, launch_z, &v, proj, v.dmg, 0, v.weak);
 }
 
 /* ---------------- 近战 / 范围攻击的公共判定 ----------------
@@ -2812,17 +2829,20 @@ void battle_plants_pea_bomb(Game *world, float x, float y, int row) {
  */
 static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c, const Zombie *z) {
     (void)ctx;
-    if (ml->checkLine && z->row != r) return 0;
+    if ((ml->checkLine || ml->smash) && z->row != r) return 0;
     if (ml->gridCols > 0 || ml->gridRows > 0) {
-        int zc = zombie_col(z->x);
+        int zc = terrain_zombie_col(z->row,z->x);
         return (abs(zc - c) <= ml->gridCols) &&
                (abs(z->row - r) <= ml->gridRows);
     }
     {
-        float px = plant_hit_cx(r, c, 1);
-        float py = cell_cy(r);
+        const float px = terrain_cell_cx(r,c);
+        /* Height is not lane depth. The same row on a slope stays in range;
+         * an adjacent row does not become closer just because it is raised. */
+        const float py = cell_cy(r);
         if (ml->stress_cross) {
-            float dx=fabsf(z->x-px), dy=fabsf(cell_cy(z->row)-py);
+            float dx=fabsf(z->x-px);
+            float dy=fabsf(cell_cy(z->row)-py);
             /* Six original segments form a horizontal and vertical cross.
              * A small horizontal tolerance accounts for zombie body width. */
             return (z->row==r && dx<=S(6.5f*CELL_W)+S(30.0f)) ||
@@ -2847,7 +2867,7 @@ static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, in
         /* v325 大海菇：同一条前向线段，但长度按它自己的 6.5 格。
          * 同样是真值，必须排在上面的 `if (ml->forward)` 之前。 */
         if (ml->forward == 5) {
-            float dx = z->x - terrain_cell_cx(r,c);
+            float dx = z->x - px;
             return dx >= 0.0f && dx <= S(6.0f * CELL_W);
         }
         if (ml->forward == 4) {
@@ -2876,7 +2896,7 @@ static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, in
  * 返回位掩码：bit0 右 / bit1 下 / bit2 左 / bit3 上。 */
 static int stress_hit_dirs(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c, int air_ok) {
     int mask = 0;
-    float px = plant_hit_cx(r, c, 1), py = cell_cy(r);
+    float px = terrain_cell_cx(r,c);
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
         Zombie *z = &ctx->world->zombies[i];
         if (!z->used || z->hypno) continue;
@@ -2887,7 +2907,7 @@ static int stress_hit_dirs(BattlePlantsContext *ctx, const PbMelee *ml, int r, i
         if (z->row == r) {
             d = (z->x >= px) ? FUME_DIR_RIGHT : FUME_DIR_LEFT;
         } else {
-            d = (cell_cy(z->row) >= py) ? FUME_DIR_DOWN : FUME_DIR_UP;
+            d = z->row > r ? FUME_DIR_DOWN : FUME_DIR_UP;
         }
         mask |= 1 << d;
     }
@@ -2904,7 +2924,7 @@ static void magic_fume_split(BattlePlantsContext *ctx, float x, int row, int air
         if (destination < 0 || destination >= ctx->world->rows) continue;
         float dx = offset == 0 ? 1.0f : 0.0f;
         float dy = offset < 0 ? -1.0f : offset > 0 ? 1.0f : 0.0f;
-        Bullet *spore = plant_spawn_bullet_angled(ctx, x, cell_shot_y(destination),
+        Bullet *spore = plant_spawn_bullet_angled(ctx, x, terrain_shot_y_x(ctx->world,destination,x),
             destination, projectile, 20.0f, S(300.0f), dx, dy,
             S(CELL_W * 0.5f), 0.4f * CELL_W / 300.0f, air_ok);
         if (spore) spore->pierce_left = 6;
@@ -3580,7 +3600,7 @@ if (pb_is_fan(p->type)) {
      * 全场索敌，这里改用通用 check_ray_hit 打一条全屏水平射线
      * （all_line=1），命中即开火，语义对齐原作。 */
 float oy = cell_shot_y(r);
-int has = check_ray_hit(ctx, plant_hit_cx(r, c, 1), oy, GROUND_RIGHT_S, oy,
+int has = check_ray_hit(ctx, terrain_cell_cx(r,c), oy, GROUND_RIGHT_S, oy,
     air_ok, 1, r, 0) >= 0;
 /* v49：上面这条射线是水平的（oy 固定在本行高度），
      * 只能命中本行；补全屏判定，扇形本该探到邻行。 */
@@ -3765,8 +3785,8 @@ static void comp_wizard_update(BattlePlantsContext *ctx, Plant *p, int r, int c,
 
     int proj = proj_by_name("PumpkinWizard");
     if (proj <= 0) return;
-    float bx = plant_hit_cx(r, c, 1);
-    float by = cell_cy(r) - S(40.0f);      /* 从头顶那团火里出来 */
+    float bx = terrain_cell_cx(r,c);
+    float by = cell_cy(r) - S(40.0f) + S(terrain_surface_dy_cell(ctx->world,r,c));
     unsigned char picked[ZOMBIE_COUNT];
     memset(picked, 0, sizeof(picked));
     int fired = 0;
@@ -3784,8 +3804,7 @@ static void comp_wizard_update(BattlePlantsContext *ctx, Plant *p, int r, int c,
         Bullet *b = plant_spawn_bullet_angled(ctx, bx, by, r, proj, 0.0f,
                                               WIZARD_BULLET_SPEED,
                                               z->x - bx, cell_cy(z->row) - by +
-                                              S(roof_dy_x(ctx->world, z->x) - roof_dy_x(ctx->world, bx)
-                                              + terrain_dy_x(z->row, z->x) - terrain_dy_x(r, bx)),
+                                              S(terrain_surface_dy_x(ctx->world,z->row,z->x)),
                                               24.0f, 5.0f, 1);
         if (b) fired++;
     }
@@ -3833,7 +3852,7 @@ static void comp_lily_magic_update(BattlePlantsContext *ctx, Plant *p, int r, in
     if (p->fire_timer < LILY_MAGIC_SEC) return;
     int proj = proj_by_name("MagicShock");
     if (proj <= 0) return;
-    float px = plant_hit_cx(r, c, 1);
+    float px = terrain_cell_cx(r,c);
     Zombie *best = NULL;
     float best_dx = 1e9f;
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
@@ -3847,7 +3866,7 @@ static void comp_lily_magic_update(BattlePlantsContext *ctx, Plant *p, int r, in
     }
     if (!best) return;   /* FireComponent 也是没有目标就不射，计时留着 */
     p->fire_timer = 0.0f;
-    plant_spawn_bullet_angled(ctx, px, cell_shot_y(r) - S(8.0f), r, proj,
+    plant_spawn_bullet_angled(ctx, px, terrain_cell_shot_y(ctx->world,r,c) - S(8.0f), r, proj,
                               LILY_SHOCK_DMG, S(300.0f), 1.0f, 0.0f,
                               20.0f, 4.0f, 0);
 }
@@ -3928,8 +3947,8 @@ void battle_plants_hypno_light_announce(Game *w, int r, int c) {
                 Plant *q = &w->plants[rr][cc][sl];
                 if (!q->used || !pb_is_hypno_light(q->type)) continue;
                 if (q->asleep || q->flash_n >= HYPNO_LIGHT_MAX_FLASH) continue;
-                float bx = plant_hit_cx(rr, cc, 1) + S(20.0f);
-                float by = cell_cy(rr) - S(30.0f);
+                float bx = terrain_cell_cx(rr,cc) + S(20.0f);
+                float by = cell_cy(rr) - S(30.0f) + S(terrain_surface_dy_cell(w,rr,cc));
                 if (!plant_spawn_bullet_angled(&ctx, bx, by, rr, proj, 0.0f,
                                                HYPNO_LIGHT_FLASH_SPEED,
                                                1.0f, 0.0f, 24.0f, 6.0f, 1))
@@ -4155,7 +4174,7 @@ typedef struct {
     /* v341：本行前方有宝箱也开火（只有海盗三线会置 1）。 */
     int chest_buster, rebound;
 } PlantShotLayout;
-typedef struct { int front, back, air_only; } PlantShotTargets;
+typedef struct { int front, back, air_only, ice_highland; } PlantShotTargets;
 
 static PlantShotLayout plant_shot_layout(int type, int row) {
     PlantShotLayout shot = {0};
@@ -4191,8 +4210,7 @@ static int plant_shot_lane_has_target(BattlePlantsContext *ctx, int r, int c,
         float end = direction > 0 ? GROUND_RIGHT_S : W2SX(GRID_X);
         /* 两格植物：射线从自己占地区域的边缘起算，别把右半格里的
          * 「正在啃自己的僵尸」误判成前方目标（也别从炮身中间扫起）。 */
-        float sx = direction > 0 ? grid_plant_muzzle_x(c, shot->span, 1)
-                                 : grid_plant_muzzle_x(c, shot->span, -1);
+        float sx = grid_plant_muzzle_x(c, shot->span, direction) + S(terrain_dx_cell(r,c));
         /* v223：有射程上限的植物（fireLength 非 -1）索敌射线也要截断，
          * 否则「3 格外还有僵尸」照样会让它开火 —— 子弹飞到 limit 就没了，
          * 等于空放。截断点与 fire_bullet_proj 的 travel_limit 同一口径
@@ -4234,7 +4252,7 @@ static int plant_shot_lane_has_target(BattlePlantsContext *ctx, int r, int c,
  * 「只有本行有僵尸才开火」会让三行检索形同虚设。
  * 判据与 check_ray_hit 一致：非魅惑 / 非濒死 / 非地下 / 非蹦极，且在前方。 */
 static int magnet_cornpult_in_rows(BattlePlantsContext *ctx, int r, int c) {
-    float sx = plant_hit_cx(r, c, 1);
+    float sx = terrain_cell_cx(r,c);
     for (int k = 0; k < ZOMBIE_COUNT; ++k) {
         Zombie *z = &ctx->world->zombies[k];
         if (!z->used || z->hypno || z->dying) continue;
@@ -4268,11 +4286,7 @@ static PlantShotTargets plant_shot_targets(BattlePlantsContext *ctx, int type,
     /* 追踪弹是全屏锁定，本来就不分 lane（v63 口径）。 */
     if (shot->wide && pb_is_track(type)) {
         targets.front = zombie_anywhere(ctx, shot->air_ok, 0) ? 1 : 0;
-        /* v158：寒冰仙人掌在移植表里 trajectory=3（TRACK），索敌走的是
-         * 这条全屏分支而非下面的水平射线。它同样挂 FireComponentExtendCactus
-         * 且有 UpFire 贴图，所以补一轮「场上有没有气球」判定，让长高动画
-         * 照样能切。索敌优先级本身已由 v138 的 Bullet.balloon_first 执行
-         * （IceSpike 是 TRACK + Spike，find_tracking_target 有气球只锁气球）。 */
+        /* Only tracking variants use this path. IceCactus fires three lanes. */
         if (targets.front && pb_cactus_air_first(type) && shot->air_ok &&
             zombie_anywhere(ctx, shot->air_ok, 1)) targets.air_only = 1;
         return targets;
@@ -4290,6 +4304,21 @@ static PlantShotTargets plant_shot_targets(BattlePlantsContext *ctx, int type,
      * 把 checkRay 绑到相邻两条 gridRow 上。
      * 因此这里按 shot->lanes 逐行打射线，宽植物保留 all_line=1。 */
     int all_line = shot->wide ? 1 : 0;
+
+    /* Match the visible deck, not the flat grid's column-four boundary.
+     * A target on any covered high lane raises the whole volley. Air-first
+     * collision filtering still runs independently for each needle. */
+    const int ice_cactus = shot->lanes == 3 && !strcmp(pdef(type)->saveName, "PlantIceCactus");
+    if (ice_cactus && c < DAVE_HIGHLAND_C0 && terrain_is_dave_highland()) {
+        for (int k = 0; k < ZOMBIE_COUNT; ++k) {
+            const Zombie *z = &ctx->world->zombies[k];
+            if (!z->used || z->row < 0 || z->row >= ctx->world->rows || z->row >= DAVE_HIGHLAND_ROWS ||
+                abs(z->row-r) > 1 || !plant_target_eligible(z,shot->air_ok,0) ||
+                !terrain_on_highland_x(z->x / WORLD_SCALE + CAM_X)) continue;
+            targets.front = targets.air_only = targets.ice_highland = 1;
+            return targets;
+        }
+    }
 
     /* v158：仙人掌族「优先攻击气球僵尸」+ 长高。
      * 原作 FireComponent.cs:3616 GetIdleFireCheckPriorityPassCount(airFirst,
@@ -4310,7 +4339,7 @@ static PlantShotTargets plant_shot_targets(BattlePlantsContext *ctx, int type,
     /* 前三行低处的仙人掌面对高台僵尸也保持高姿态。
      * v281：原来只判 r==2，第 1、2 行的仙人掌会被 highland_wall_hit() 的
      * 台阶判定吃掉刺（低地直线弹撞台阶），玩家看到「只有第三行的仙人掌打得着」。 */
-    if (pb_cactus_air_first(type) && battle_map_dave_highland(g_level) && r < 3 && c < 4) {
+    if (!ice_cactus && pb_cactus_air_first(type) && battle_map_dave_highland(g_level) && r < 3 && c < 4) {
         float edge = W2SX(GRID_X + 4.0f * CELL_W);
         for (int k = 0; k < ZOMBIE_COUNT; ++k) {
             const Zombie *z = &ctx->world->zombies[k];
@@ -4489,15 +4518,18 @@ static void plant_fire_lane_corn_rotater(BattlePlantsContext *ctx, Plant *p, int
     PbShot ps;
     if (!pb_shot(p->type, &ps)) return;
     float dmg = d->projectileDamage > 0.0f ? d->projectileDamage : 20.0f;
-    float bx = plant_hit_cx(row, c, 1);
-    float by = cell_shot_y(row) - S(plant_fire_lift_at(ctx->world, row, c));
+    float bx = terrain_cell_cx(row,c);
+    float by = terrain_cell_shot_y(ctx->world,row,c) - S(plant_fire_lift_at(ctx->world, row, c));
     int air_ok = pb_shot_can_hit_air(p->type);
     audio_sfx_play_pick("ProjectileThrow", 2);
     for (int i = 0; i < 4; i++) {
         float oy = ctx->effects->rndf(-S(50.0f), S(50.0f));
         float sp = ctx->effects->rndf(300.0f, 400.0f);
-        plant_spawn_bullet_angled(ctx, bx, by + oy, row, proj, dmg, sp,
-                                  1.0f, 0.0f, ps.hitRadius, 4.0f, air_ok);
+        /* The random vertical fan is spread on the lawn, not a change in
+         * muzzle altitude. In particular the lowest shots must clear a pot. */
+        Bullet *kernel = plant_spawn_bullet_angled(ctx, bx, by + oy, row, proj, dmg, sp,
+                                                  1.0f, 0.0f, ps.hitRadius, 4.0f, air_ok);
+        if (kernel) kernel->fly_z = projectile_launch_z(row,by);
     }
     return;
 }
@@ -4524,7 +4556,8 @@ static void plant_fire_lane(BattlePlantsContext *ctx, Plant *p, int row, int src
 
     if (targets.front) {
         float dmg_ov = plant_grown_damage(p);
-        int raised_cactus = targets.air_only && pb_cactus_air_first(p->type);
+        int raised_cactus = targets.ice_highland ? ICE_CACTUS_DECK :
+            (targets.air_only && pb_cactus_air_first(p->type) ? CACTUS_UP : CACTUS_LOW);
         for (int q = 0; q < shot->per_lane; q++) {
             /* v314 玉米卷重炮手：齐射的抛物线高度按发序**递增**阶梯，
              * CabbageCobX.cs:PrepareVolleyProjectileData(:163)：
@@ -4619,9 +4652,9 @@ static void fire_queen_ring(BattlePlantsContext *ctx, int r, int c, int ptype,
     int n = (d->fireNum > 0) ? d->fireNum : 1;
     float dmg = d->projectileDamage > 0.0f ? d->projectileDamage : 20.0f;
     int air_ok = pb_shot_can_hit_air(ptype);   /* 仅 Spike 弹种能打气球；纯追踪(FirePea)不再能 */
-    float bx = plant_hit_cx(r, c, 1);
+    float bx = terrain_cell_cx(r,c);
     /* v228：环射（女王/全圆弹幕）的出膛点同样跟随底座。 */
-    float by = cell_shot_y(r) - S(plant_fire_lift_at(ctx->world, r, c));
+    float by = terrain_cell_shot_y(ctx->world,r,c) - S(plant_fire_lift_at(ctx->world, r, c));
     audio_sfx_play_pick("ProjectileThrow", 2); /* 与通用枪口一致 */
     for (int i = 0; i < n; i++) {
         float ang = (360.0f / (float)n) * (float)i * 3.14159265f / 180.0f;
@@ -4640,6 +4673,7 @@ static void fire_queen_ring(BattlePlantsContext *ctx, int r, int c, int ptype,
             b->air_hit = air_ok;
             b->x = bx + S(50.0f) * dx;   /* 原版 spawnTweenOffset = dir*50 */
             b->y = by + S(50.0f) * dy;
+            b->fly_z = projectile_launch_z(r, by);
             b->vx = dx * 600.0f;         /* 原版初速模长 600 */
             b->vy = dy * 600.0f;
             b->speed = shot.speed;
@@ -4685,9 +4719,9 @@ static int queen_ring_update(BattlePlantsContext *ctx, Plant *p, int r, int c,
 static void fire_marigold_ring(BattlePlantsContext *ctx, int r, int c, int ptype,
                                const TowerDefensePlantRow *d) {
     int n = (d->fireNum > 0) ? d->fireNum : 8;
-    float bx = plant_hit_cx(r, c, 1);
+    float bx = terrain_cell_cx(r,c);
     /* v228：环射出膛点同样跟随底座。 */
-    float by = cell_shot_y(r) - S(plant_fire_lift_at(ctx->world, r, c));
+    float by = terrain_cell_shot_y(ctx->world,r,c) - S(plant_fire_lift_at(ctx->world, r, c));
     int air_ok = pb_shot_can_hit_air(ptype);
     audio_sfx_play_pick("ProjectileThrow", 2);
     for (int i = 0; i < n; i++) {
@@ -4711,13 +4745,10 @@ static void fire_marigold_ring(BattlePlantsContext *ctx, int r, int c, int ptype
             b->air_hit = air_ok;
             b->track = 1;                    /* v366：全屏追踪（同女王环射） */
             b->x = bx + S(50.0f) * dx;       /* spawnTweenOffset = dir*50 */
-            const float launch_y = by + S(roof_dy_x(ctx->world, bx) + terrain_dy_x(r, bx));
-            b->y = launch_y + S(50.0f) * dy;
-            b->fly_z = projectile_launch_z(r, launch_y);
-            /* v366：初速固定朝右（原作 new Vector2(600f, 0f)），
-             * 方向交给 update_track 逐帧重定向；dx/dy 只用于出膛点偏移。 */
-            b->vx = S(600.0f);
-            b->vy = 0.0f;
+            b->y = by + S(50.0f) * dy;
+            b->fly_z = projectile_launch_z(r, by);
+            b->vx = dx * S(600.0f);
+            b->vy = dy * S(600.0f);
             b->speed = S(600.0f);
             b->hit_radius = S(20.0f);
             b->ox = b->x;
@@ -4753,7 +4784,7 @@ static PlantShotTargets plant_shooting_find_targets(BattlePlantsContext *ctx, Pl
     /* v194：坚果投手只在身前 4 格内索敌。通用索敌是整行到 groundRight 的
      * 长射线，而弹丸只有 4 格射程，不对远处空气开火才符合手感。 */
     if (!strcmp(d->saveName, "PlantNutpult")) {
-        float sx = grid_plant_muzzle_x(c, 1, 1);
+        float sx = grid_plant_muzzle_x(c, 1, 1) + S(terrain_dx_cell(r,c));
         float end = sx + S(CELL_W * NUTPULT_RANGE_CELLS);
         if (end > GROUND_RIGHT_S) end = GROUND_RIGHT_S;
         targets.front = check_ray_hit(ctx, sx, cell_shot_y(r), end,
@@ -5919,11 +5950,12 @@ static int squash_animated(const char *name) {
 }
 static int squash_begin(BattlePlantsContext *ctx,Plant *p,const PbMelee *ml,int r,int c,int air_ok) {
     int best=-1; float distance=1e30f;
+    const float cx=terrain_cell_cx(r,c);
     for(int i=0;i<ZOMBIE_COUNT;++i) {
         Zombie *z=&ctx->world->zombies[i];
         if(!z->used || z->dying || z->hypno || (z->air && !air_ok) || zombie_underground_hidden(z)) continue;
         if(!melee_in_range(ctx,ml,r,c,z)) continue;
-        float d=fabsf(z->x-plant_hit_cx(r,c,1)); if(d<distance){distance=d;best=i;}
+        float d=fabsf(z->x-cx); if(d<distance){distance=d;best=i;}
     }
     if(best<0) return 0;
     p->squash_phase=1; p->squash_elapsed=0.0f;
@@ -5932,7 +5964,7 @@ static int squash_begin(BattlePlantsContext *ctx,Plant *p,const PbMelee *ml,int 
     if (!strcmp(pdef(p->type)->saveName,"PlantBungiSquash"))
         p->visual_action.kind=PLANT_VISUAL_JUMP_UP;
     else
-        p->visual_action.kind=p->squash_target_x<plant_hit_cx(r,c,1) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
+        p->visual_action.kind=p->squash_target_x<cx ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
     p->visual_action.elapsed=0.0f;
     audio_sfx_play("SquasHmm");
     return 1;
@@ -5967,7 +5999,7 @@ static void squash_update(BattlePlantsContext *ctx,Plant *p,int r,int c,float dt
         /* LOOK：看向目标（LookLeft/Right @lookAnimeTimeScale2，之后保持末帧）。 */
         if(is_bungi) { p->visual_action.kind=PLANT_VISUAL_JUMP_UP; p->visual_action.elapsed=0.0f; }
         else {
-            p->visual_action.kind=p->squash_target_x<plant_hit_cx(r,c,1) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
+            p->visual_action.kind=p->squash_target_x<terrain_cell_cx(r,c) ? PLANT_VISUAL_LOOK_LEFT : PLANT_VISUAL_LOOK_RIGHT;
             p->visual_action.elapsed=t*2.0f;
         }
     } else if(t<rise_end) {
@@ -6073,7 +6105,8 @@ static void bungi_squash_update(BattlePlantsContext *ctx, Plant *p, int r, int c
         p->visual_action.kind = PLANT_VISUAL_JUMP_DOWN;
         p->visual_action.elapsed = 0.0f;
         {
-            const float px = plant_hit_cx(r, c, 1);
+            /* 与空投动画的格心一致；贴图的留白和根茎校正不属于伤害范围。 */
+            const float px = terrain_cell_cx(r,c);
             const float rad = S(CELL_W * 0.625f);
             for (int i = 0; i < ZOMBIE_COUNT; ++i) {
                 Zombie *z = &ctx->world->zombies[i];
@@ -6932,7 +6965,7 @@ static void elf_release_spores(BattlePlantsContext *ctx, Plant *p, int r, int c)
     v.life        = 2.0f;
     /* 出膛点：原作 `GetGroundHeight(y) + 10`，也就是脚下略高一点，
      * 这样 36 向里朝下的那几发不会立刻钻地。 */
-    fire_volley_at(ctx, plant_hit_cx(r, c, 1), cell_cy(r) + S(10.0f + roof_dy_col(ctx->world, c) + terrain_dy_cell(r, c)), r, &v, proj,
+    fire_volley_at(ctx, terrain_cell_cx(r,c), cell_cy(r) + S(10.0f + terrain_surface_dy_cell(ctx->world,r,c)), r, &v, proj,
                    ELF_SPORE_DMG, 0, 0);
 }
 
@@ -7109,8 +7142,8 @@ static void plant_update_cannon_pending(BattlePlantsContext *ctx, Plant *p,
         } else {
             int tc = p->cannon_target_col < 0 ? 0
                    : (p->cannon_target_col >= COLS ? COLS - 1 : p->cannon_target_col);
-            tx = cell_cx(tc);
-            ty = cell_shot_y(tr) + S(roof_dy_col(ctx->world, tc));
+            tx = terrain_cell_cx(tr, tc);
+            ty = terrain_cell_shot_y(ctx->world, tr, tc);
         }
         int span = pb_plant_col_span(p->type);
         int fired = fire_cannon_shell(ctx, r, c, span, tx, ty, tr,

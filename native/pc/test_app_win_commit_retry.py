@@ -1,6 +1,6 @@
 """Fault-inject app settlement: one reward after a failed progress commit.
 
-Extracts the production functions from app.c, compiles them
+Extracts the production functions from app_battle_flow.inc, compiles them
 with a tiny host-only App/model stub, and checks failure/retry behavior.
 Run: python3 native/pc/test_app_win_commit_retry.py
 """
@@ -44,8 +44,7 @@ harness = r'''
 
 enum { SCENE_AWARD=10, SCENE_MODES=11 };
 typedef struct {
-    int completed_count, max_unlocked, level_index;
-    int adventure_clear_count;
+    int completed_count, max_unlocked, level_index, adventure_clear_count;
     char completed_levels[8][64];
     int64_t coins;
     char award_plant[64];
@@ -61,7 +60,6 @@ static int app_level_completed(const char *name) {
     return 0;
 }
 static Level *app_level(void) { return &level; }
-static Level *app_level_at(int i) { (void)i; return &level; }
 static int app_mark_level_completed(const char *name) {
     if(app_level_completed(name))return 1;
     if(app.completed_count==8)return 0;
@@ -84,6 +82,11 @@ static const char *app_level_reward_plant(const char *name) {
     (void)name;return "PlantPeaShooter";
 }
 static int app_level_count(void) { return 40; }
+static const Level *app_level_at(int i) {
+    static const Level last = {"Level10_20"};
+    assert(i==app_level_count()-1);
+    return &last;
+}
 static void modes_request_tab(int value) { tab=value; }
 static void app_goto(int scene) { nav=scene; }
 static void app_goto_next_level(void) { nav=42; }
@@ -118,6 +121,28 @@ int main(void) {
     assert(app_battle_win_adventure());
     assert(app.completed_count==1 && app.max_unlocked==4 && nav==SCENE_AWARD);
     assert(app.coins==250);
+    assert(app.adventure_clear_count==0);
+
+    /* The finale write must roll back both the level and the clear counter. */
+    app.level_index=app_level_count()-1;app.max_unlocked=38;app.adventure_clear_count=2;
+    level.name="Level10_20";persist_ok=0;nav=-1;
+    assert(!app_battle_win_adventure());
+    assert(app.adventure_clear_count==2 && app.completed_count==1);
+    assert(!app.completed_levels[1][0] && app.max_unlocked==38 && nav==-1 && app.coins==250);
+    persist_ok=1;
+    assert(app_battle_win_adventure());
+    assert(app.adventure_clear_count==3 && app.completed_count==2);
+    assert(app.max_unlocked==39 && nav==SCENE_AWARD && app.coins==250);
+    /* Replaying the finale counts another clear but not a second level. */
+    assert(app_battle_win_adventure());
+    assert(app.adventure_clear_count==4 && app.completed_count==2);
+    level.name="NotTheFinale";
+    assert(app_battle_win_adventure());
+    assert(app.adventure_clear_count==4 && app.max_unlocked==39);
+    level.name="Level10_20";app.adventure_clear_count=INT32_MAX;
+    assert(app_battle_win_adventure());
+    assert(app.adventure_clear_count==INT32_MAX);
+    puts("PASS finale rollback, replay, non-finale override and counter saturation");
     puts("PASS reward rollback, first-clear idempotence, navigation gating");
 }
 ''';

@@ -204,13 +204,57 @@ static inline float roof_dy_x(const Game *w, float sx) {
 	return w->roof_dy[c] + (w->roof_dy[c + 1] - w->roof_dy[c]) * t;
 }
 
-/* 平面弹只在出膛时从投影还原高度；跨行时保持该高度。 */
+/* One projection contract for terrain users. Fixed objects follow their cell
+ * (roof column, not a half-column interpolation); moving objects sample the
+ * surface at their current x. dy is in world units; *_shot_y returns screen y.
+ * A screen point already projected here must never be lifted again at spawn. */
+/* v361（2026-12-14）：屋顶与高台是两套互斥的高度场，terrain_surface_dy_*
+ * 靠 is_roof 二选一。若新增地图同时踩中两套，这里只会取屋顶分支，而挡弹侧
+ * projectile_hit_roof + terrain_is_dave_highland() 两套都会生效 —— 高度相加、
+ * 阈值双重判定，静默且极难定位。由 battle_start 启动时检查一次（不放热路径）。 */
+static inline int terrain_surface_system_conflict(const Game *w) {
+    return w && w->is_roof && terrain_is_dave_highland();
+}
+static inline float terrain_surface_dy_cell(const Game *w, int row, int col) {
+    return w && w->is_roof ? roof_dy_col(w,col) : terrain_dy_cell(row,col);
+}
+static inline float terrain_surface_dy_x(const Game *w, int row, float screen_x) {
+    return w && w->is_roof ? roof_dy_x(w,screen_x) : terrain_dy_x(row,screen_x);
+}
+static inline float terrain_cell_shot_y(const Game *w,int row,int col) {
+    return cell_shot_y(row) + S(terrain_surface_dy_cell(w,row,col));
+}
+static inline float terrain_shot_y_x(const Game *w,int row,float screen_x) {
+    return cell_shot_y(row) + S(terrain_surface_dy_x(w,row,screen_x));
+}
+
+/* v361（2026-12-14）契约 —— fly_z 反算的合法前提：
+ *
+ * 本函数是「屏幕 y -> 世界高度」的反投影，只有在 screen_y 是**已投影、
+ * 但未被随机散布 / 瞄准像素 / 炮口外移污染**的炮口 y 时才成立。原因：
+ * 屏幕 y 同时编码了草坪纵深、地形抬升和炮口抬升；一旦再叠加 aim 像素、
+ * spread 随机偏移或 spawnTween 外移，反算出的 fly_z 就不再是物理高度，
+ * 挡弹判定（battle_projectile_wall.h / projectile_hit_roof）会随之出错。
+ *
+ * 合法（当前 10 处的口径）：
+ *   - 用 by / 出生基线反算，即便实际 b->y 另加随机散布：
+ *     battle_plants.c:4532 用 by 而非 by+oy（垂直扇面）、
+ *     :4676/:4749 用 by 而非 by+S(50)*dir（炮口外移）。
+ *   - 用已含地形投影的 terrain_shot_y_x() 结果反算：
+ *     battle_projectiles.c:1386、battle_zombie_fire_projectile.c:62、
+ *     battle.c:1075（先加 terrain_surface_dy_x 再反算）。
+ *   - 出膛 finalize 阶段，b->y 已经过所有合法抬升：
+ *     battle_plants.c:730、battle_richwood.c:101、:2577、:2781。
+ *
+ * 禁止：把 aimed_px / spread 随机量 / S(50.0f) 外移量之后的 b->y 传进来。
+ * 若确实需要在散布后的高度上判定，应像 fire_volley_at_z() 那样显式传 z，
+ * 不要在这里反算。改任一调用点前请先看 tools/check_v361_*.py 的模式断言。 */
 static inline float projectile_launch_z(int launch_row, float screen_y) {
     return (cell_bottom(launch_row) - screen_y) / WORLD_SCALE;
 }
 
 static inline int projectile_hit_roof(const Game *roof, Bullet *b) {
-    if (!roof || b->fly_z >= -roof_dy_x(roof, b->x)) return 0;
+    if (!roof || b->fly_z >= -terrain_surface_dy_x(roof, b->row, b->x)) return 0;
     b->used = 0;
     return 1;
 }
@@ -345,10 +389,20 @@ static inline int grid_cell_at_screen(const Game *w, int sx, int sy, int *pr, in
  *   2) 像素 y -> 行，供 AOE 行窗口中心使用（原版 CreateExplode 也按像素反算格）。 */
 static inline void cannon_clamp_target(const Game *w, float *tx, float *ty) {
 	float lo_x = W2SX(GRID_X);
-	float hi_x = LAWN_RIGHT_S;
+	/* A point on the exclusive right edge reprojects to column COLS. */
+	float hi_x = W2SX(GRID_X + (float)COLS * CELL_W - 0.01f);
 	int rows = (w && w->rows > 0) ? w->rows : ROWS;
 	float lo_y = cell_bottom(0) - S(CELL_H);
 	float hi_y = cell_bottom(rows - 1) + S(CELL_H * 0.5f);  /* 留半格，兼容屋顶下移 */
+	/* The raised lawn extends both above and to the right of the ordinary
+	 * grid. Do not extend the lower two rows or snap the aim to a cell. */
+	if (terrain_is_dave_highland() &&
+	    *ty < W2SY(DAVE_HIGHLAND_Y0 + DAVE_HIGHLAND_ROWS * DAVE_HIGHLAND_ROW_H) &&
+	    *tx >= W2SX(DAVE_HIGHLAND_X0)) {
+		/* One screen ULP can round right back to 1035 on unprojection. */
+		hi_x = W2SX(DAVE_HIGHLAND_X0 + DAVE_HIGHLAND_COLS * DAVE_HIGHLAND_COL_W - 0.01f);
+		lo_y = W2SY(DAVE_HIGHLAND_Y0);
+	}
 	if (*tx < lo_x) *tx = lo_x;
 	if (*tx > hi_x) *tx = hi_x;
 	if (*ty < lo_y) *ty = lo_y;
@@ -364,6 +418,14 @@ static inline int cannon_row_of_y(const Game *w, float ty, int col) {
 	if (r < 0) r = 0;
 	if (r >= rows) r = rows - 1;
 	return r;
+}
+
+static inline int cannon_row_at(const Game *w, float sx, float sy) {
+    if (terrain_on_highland_x(sx / WORLD_SCALE + CAM_X)) {
+        float ry = (sy / WORLD_SCALE + CAM_Y - DAVE_HIGHLAND_Y0) / DAVE_HIGHLAND_ROW_H;
+        if (ry >= 0 && ry < DAVE_HIGHLAND_ROWS && w && ry < w->rows) return (int)ry;
+    }
+    return cannon_row_of_y(w, sy, grid_col_of_x(sx));
 }
 
 /* 方形格窗口判定 —— 原作 TowerDefenseExplode.GetCharactersForGridWindowList
@@ -407,6 +469,12 @@ static inline float grid_plant_cx(int col, int span) {
 	return cell_cx(col) + S(CELL_W * 0.5f * (float)(span - 1));
 }
 
+/* Same footprint centre as plant_visual_pose; art-specific padding is not
+ * part of an attack range or a hit box. */
+static inline float terrain_plant_cx(int row, int col, int span) {
+    return grid_plant_cx(col,span) + S(terrain_dx_cell(row,col));
+}
+
 /* 加农炮炮身矩形命中 —— 只给「精确格取不到本体」时兜底。
  *
  * 实测烘焙页（`vpk/PVZH/assets/game/plants_anim/<角色>/Idle__part000.png`，
@@ -428,7 +496,7 @@ static inline float grid_plant_cx(int col, int span) {
 static inline int grid_cannon_body_hit(int row, int own_col, int span, float roof_dy,
                                        float sx, float sy) {
 	if (span < 1) span = 1;
-	float cx  = grid_plant_cx(own_col, span);
+	float cx  = terrain_plant_cx(row,own_col,span);
 	float half = S(CELL_W * 0.5f * (float)span) + CANNON_BODY_SLACK_X;
 	float bot = cell_bottom(row) + S(roof_dy) + S(4.0f);
 	float top = cell_bottom(row) + S(roof_dy) - S(CELL_H) - CANNON_BODY_SLACK_TOP;

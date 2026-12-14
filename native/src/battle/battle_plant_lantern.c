@@ -58,7 +58,7 @@ void battle_plant_lantern_tangle_update(Game *world, const BattlePlantEffects *e
      * 直接归零会悄悄吞掉一轮伤害。 */
     p->aura_timer += TLKELP_AURA_SEC;
     if (p->aura_timer <= 0.0f) p->aura_timer = TLKELP_AURA_SEC;
-    float px = cell_cx(c);
+    float px = terrain_cell_cx(r, c);
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
         Zombie *z = &world->zombies[i];
         if (!z->used || z->hypno || z->dying) continue;
@@ -90,9 +90,9 @@ void battle_plant_lantern_tangle_death(Game *world, const BattlePlantEffects *ef
                                       Plant *p, int r, int c) {
     Game *w = world;
     int in_water = level && battle_map_cell_is_water(level, r, c);
-    float px = cell_cx(c);
+    float px = terrain_cell_cx(r, c);
     /* 落点：整块草坪最右缘再往里 60 世界单位（原作 groundRight-60）。 */
-    float right_x = cell_cx(COLS - 1) + S(CELL_W * 0.5f) - S(TLKELP_DEATH_KNOCK_PAD);
+    float right_x = terrain_cell_cx(r, COLS - 1) + S(CELL_W * 0.5f) - S(TLKELP_DEATH_KNOCK_PAD);
     int hits = 0;
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
         Zombie *z = &w->zombies[i];
@@ -106,7 +106,8 @@ void battle_plant_lantern_tangle_death(Game *world, const BattlePlantEffects *ef
             /* 拖下水：直接淹死（原作 Hurt(100000)），落一格水花。 */
             effects->damage_zombie(z, 100000.0f);
             for (int vi = 0; vi < IMPACT_POOL_MAX; ++vi) if (!w->impacts[vi].kind) {
-                w->impacts[vi] = (ImpactVisual){z->x, cell_cy(r), 0.0f, IMPACT_SPLASH, 0.0f, 0};
+                w->impacts[vi] = (ImpactVisual){z->x, cell_cy(r) + S(terrain_surface_dy_x(w, r, z->x)),
+                                                0.0f, IMPACT_SPLASH, 0.0f, 0};
                 break;
             }
         } else {
@@ -145,6 +146,47 @@ void battle_plant_lantern_tangle_death(Game *world, const BattlePlantEffects *ef
  * 每次自增后跳过 0，避免回绕时把没打过当成打过。 */
 static unsigned s_em_pulse_token = 0;
 
+/* The saved em_pulse is the most recent hit, not a set: crossing A and B
+ * used to overwrite each other every tick. Keep one bit per emitter/direction
+ * for each live slot, outside the checkpoint ABI. No pointers or allocations.
+ * A new pulse clears only its bit, in the existing zombie loop. */
+enum { EM_CHANNELS = GRID_MAX_ROWS * GRID_MAX_COLS * 2 };
+typedef struct {
+    uint64_t generation;
+    unsigned restored;
+    uint32_t bits[(EM_CHANNELS + 31) / 32];
+} EmHits;
+static EmHits em_hits[ZOMBIE_COUNT];
+static unsigned em_channel_token[EM_CHANNELS];
+static int em_initialized;
+
+void battle_lantern_reset_hits(void) {
+    em_initialized = 0;
+}
+
+static void em_begin_if_needed(const Game *w) {
+    if (em_initialized) return;
+    memset(em_hits,0,sizeof(em_hits));
+    memset(em_channel_token,0,sizeof(em_channel_token));
+    /* A survival checkpoint can be restored after battle_start. Do not
+     * reissue a pulse ID already recorded in the restored world. */
+    for (int i=0; i<ZOMBIE_COUNT; ++i) {
+        const Zombie *z=&w->zombies[i];
+        if (!z->used) continue;
+        em_hits[i].generation = z->generation;
+        em_hits[i].restored = z->em_pulse;
+        if (z->em_pulse > s_em_pulse_token) s_em_pulse_token = z->em_pulse;
+    }
+    for (int r=0; r<w->rows; ++r) for (int c=0; c<COLS; ++c)
+        for (int sl=0; sl<TD_SLOT_COUNT; ++sl) {
+            const Plant *p=&w->plants[r][c][sl];
+            if (!p->used) continue;
+            for (int dir=0;dir<2;++dir)
+                if (p->em_token[dir]>s_em_pulse_token) s_em_pulse_token=p->em_token[dir];
+        }
+    em_initialized = 1;
+}
+
 /* 原作 IsElectromagneticTarget()：
  *   physiqueTypeFlags & MACHINE(0x800)，或身上任一件金属护甲
  *   （头 / 盾 / 盔 / 本体，IsMetallic()）。
@@ -158,12 +200,12 @@ static int em_is_em_target(const Zombie *z) {
     return 0;
 }
 
-static int em_aura_hit_ok(const Zombie *z, int r, int c) {
+static int em_aura_hit_ok(const Zombie *z, int r, float center_x) {
     if (!z->used || z->hypno || z->dying) return 0;
     if (z->air) return 0;
     if (zombie_blown_hidden(z) || zombie_underground_hidden(z)) return 0;
     if (abs(z->row - r) > 1) return 0;
-    if (fabsf(z->x - cell_cx(c)) > S(CELL_W * 1.5f)) return 0;
+    if (fabsf(z->x - center_x) > S(CELL_W * 1.5f)) return 0;
     return 1;
 }
 
@@ -183,16 +225,21 @@ static Plant *em_find_partner(Game *w, int r, int c, int dr, int dc) {
     return NULL;
 }
 
+/* Keep the original cell-centred visual offset (distinct from the muzzle). */
+static float em_node_y(const Game *w, int r, int c) {
+    return cell_cy(r) + S(terrain_surface_dy_cell(w, r, c));
+}
+
 /* 电流线段的表现层（kind 42）：只在放电那一帧生成一次，life = 电流时长，
  * 渲染层按 age 做闪烁/淡出。 */
 static void em_spawn_beam(Game *w, int r, int c, int pr, int pc) {
     for (int i = 0; i < IMPACT_POOL_MAX; ++i) {
         if (w->impacts[i].kind) continue;
         ImpactVisual v = {0};
-        v.x  = cell_cx(c);
-        v.y  = cell_cy(r);
-        v.x2 = cell_cx(pc);
-        v.y2 = cell_cy(pr);
+        v.x  = terrain_cell_cx(r, c);
+        v.y  = em_node_y(w, r, c);
+        v.x2 = terrain_cell_cx(pr, pc);
+        v.y2 = em_node_y(w, pr, pc);
         v.kind = IMPACT_EMP_CURRENT;
         v.life = EMP_BEAM_SEC;
         w->impacts[i] = v;
@@ -228,8 +275,8 @@ static void em_spawn_aura_ring(Game *w, int r, int c) {
     for (int i = 0; i < IMPACT_POOL_MAX; ++i) {
         if (w->impacts[i].kind) continue;
         ImpactVisual v = {0};
-        v.x = cell_cx(c);
-        v.y = cell_cy(r);
+        v.x = terrain_cell_cx(r, c);
+        v.y = em_node_y(w, r, c);
         v.kind = IMPACT_EMP_AURA;
         v.life = EMP_AURA_RING_LIFE;
         v.dir = 0;
@@ -242,8 +289,8 @@ static void em_spawn_aura_arc(Game *w, int r, int c, float tx, float ty) {
     for (int i = 0; i < IMPACT_POOL_MAX; ++i) {
         if (w->impacts[i].kind) continue;
         ImpactVisual v = {0};
-        v.x = cell_cx(c);
-        v.y = cell_shot_y(r);      /* 从躯干出电弧，不用格心（比植物顶端还高） */
+        v.x = terrain_cell_cx(r, c);
+        v.y = terrain_cell_shot_y(w, r, c); /* 从躯干出电弧，而不是格心 */
         v.x2 = tx;
         v.y2 = ty;
         /* v326：复用成对放电的 kind 42（同一套六段锯齿 / 辉光 / 电极），
@@ -262,35 +309,64 @@ static void em_beam_apply(Game *world, const BattlePlantEffects *effects,
                           Plant *p, int r, int c,
                           int pr, int pc, int dir) {
     Game *w = world;
+    if ((unsigned)r>=GRID_MAX_ROWS || (unsigned)c>=GRID_MAX_COLS || (unsigned)dir>=2) return;
     unsigned tok = p->em_token[dir];
     if (!tok) return;
-    float x1 = cell_cx(c), x2 = cell_cx(pc);
+    em_begin_if_needed(w);
+    const int channel = 2*(r*GRID_MAX_COLS+c)+dir;
+    const int word = channel/32;
+    const uint32_t bit = UINT32_C(1) << (channel%32);
+    const int fresh = em_channel_token[channel] != tok;
+    em_channel_token[channel] = tok;
+    float x1 = terrain_cell_cx(r, c), x2 = terrain_cell_cx(pr, pc);
     float lo = x1 < x2 ? x1 : x2;
     float hi = x1 > x2 ? x1 : x2;
     int r_lo = r < pr ? r : pr, r_hi = r > pr ? r : pr;
     int horizontal = (r == pr);
+    /* A column can connect an elevated cell to a flat one. The visible beam
+     * then runs diagonally, not through x1 for every row. Interpolate once
+     * per logical row. Preserve the original half-cell and contact margins. */
+    float beam_x[GRID_MAX_ROWS];
+    if (!horizontal) {
+        if (r_lo < 0 || r_hi >= GRID_MAX_ROWS) return;
+        const float y1 = em_node_y(w, r, c), y2 = em_node_y(w, pr, pc);
+        for (int row = r_lo; row <= r_hi; ++row) {
+            float k = y1 != y2 ? (em_node_y(w, row, c) - y1) / (y2 - y1) : 0.0f;
+            beam_x[row] = x1 + (x2 - x1) * k;
+        }
+    }
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
+        EmHits *seen = &em_hits[i];
+        if (fresh) seen->bits[word] &= ~bit;
         Zombie *z = &w->zombies[i];
         if (!z->used || z->hypno || z->dying) continue;
         if (z->air) continue;
         if (zombie_blown_hidden(z) || zombie_underground_hidden(z)) continue;
-        if (z->em_pulse == tok) continue;      /* 这一发已经打过它 */
         if (horizontal) {
             if (z->row != r) continue;
             if (z->x < lo - S(24.0f) || z->x > hi + S(24.0f)) continue;
         } else {
             if (z->row < r_lo || z->row > r_hi) continue;
-            if (fabsf(z->x - x1) > S(CELL_W * 0.5f) + S(24.0f)) continue;
+            if (fabsf(z->x - beam_x[z->row]) > S(CELL_W * 0.5f) + S(24.0f)) continue;
         }
+        if (seen->generation != z->generation || !z->em_pulse) {
+            memset(seen->bits,0,sizeof(seen->bits));
+            seen->generation=z->generation;
+            seen->restored=0;
+        }
+        if (seen->bits[word] & bit) continue;
+        seen->bits[word] |= bit;
+        if (z->em_pulse == tok || seen->restored == tok) continue;
+        z->em_pulse = tok;
         int em = em_is_em_target(z);
         effects->damage_zombie(z, em ? EMP_BEAM_DMG_EM : EMP_BEAM_DMG);
+        if (z->generation != seen->generation) continue;
         /* 麻痹：BOSS 免疫；原作 20% / 电磁目标 40%，命中即刷新 1 秒。 */
         if (z->used && !z->dying && zdef(z)->physique != TD_ZP_BOSS &&
             !zombie_buff_immune(z, TD_BUF_DIZZINESS)) {
             float chance = em ? EMP_STUN_CHANCE_EM : EMP_STUN_CHANCE;
             if (effects->rndf(0.0f, 1.0f) < chance) z->dizziness_t = EMP_STUN_SEC;
         }
-        z->em_pulse = tok;
     }
 }
 
@@ -299,13 +375,15 @@ void battle_plant_lantern_em_update(Game *world, const BattlePlantEffects *effec
                                     const TowerDefensePlantRow *d, float dt) {
     if (strcmp(d->saveName, "PlantEMPlantern") != 0) return;
     Game *w = world;
+    em_begin_if_needed(w);
+    const float ox = terrain_cell_cx(r, c);
 
     /* ---- ① 光环减速：每帧刷新 0.35s（原作 ApplyAuraSlow）----
      * 只在「没有更强的冰减速 / 冻结」时上，且不缩短已有的长减速：
      * 移植版 z->slow 与 EMSpeedDown 都是 ×0.5，取 max 即可等价。 */
     for (int i = 0; i < ZOMBIE_COUNT; i++) {
         Zombie *z = &w->zombies[i];
-        if (!em_aura_hit_ok(z, r, c)) continue;
+        if (!em_aura_hit_ok(z, r, ox)) continue;
         if (!em_is_em_target(z)) continue;            /* 只对电磁目标生效 */
         if (zdef(z)->physique == TD_ZP_BOSS) continue;
         if (z->freeze > 0.0f) continue;
@@ -324,11 +402,11 @@ void battle_plant_lantern_em_update(Game *world, const BattlePlantEffects *effec
          * 同扇区内只记距离最大的落点。 */
         float arc_d[EMP_AURA_ARC_DIRS], arc_x[EMP_AURA_ARC_DIRS], arc_y[EMP_AURA_ARC_DIRS];
         for (int k = 0; k < EMP_AURA_ARC_DIRS; ++k) arc_d[k] = -1.0f;
-        float ox = cell_cx(c), oy = cell_shot_y(r);
+        float oy = terrain_cell_shot_y(w, r, c);
         for (int i = 0; i < ZOMBIE_COUNT; i++) {
             Zombie *z = &w->zombies[i];
-            if (!em_aura_hit_ok(z, r, c)) continue;
-            float zx = z->x, zy = cell_shot_y(z->row);
+            if (!em_aura_hit_ok(z, r, ox)) continue;
+            float zx = z->x, zy = terrain_shot_y_x(w, z->row, z->x);
             effects->damage_zombie(z, em_is_em_target(z) ? EMP_AURA_DMG_EM : EMP_AURA_DMG);
             float ddx = zx - ox, ddy = zy - oy;
             float dist = sqrtf(ddx * ddx + ddy * ddy);

@@ -1,5 +1,5 @@
 from pathlib import Path
-import subprocess,tempfile
+import subprocess,sys,tempfile
 R=Path(__file__).resolve().parents[2]
 incs=['-I'+str(R/'native/pc/perf/platform/include'),'-I'+str(R/'native/src'),'-I'+str(R/'native/generated/animate')]+['-I'+str(R/'native/src'/x) for x in ['battle','animation','rendering','gameplay','scenes','audio','debug','platform','zen']]
 with tempfile.TemporaryDirectory() as td:
@@ -24,5 +24,5 @@ int main(void){TowerDefenseLevelConfig lv={.map="DaveHighlandDay"};g_level=&lv;G
  lv.map="Frontlawn";for(int row=0;row<5;row++)for(int col=0;col<9;col++){closef(terrain_cell_cx(row,col),cell_cx(col));float x=cell_cx(col)+24;assert(terrain_zombie_col(row,x)==zombie_col(x));}
  free(w);puts("PASS highland fume/explosion sources follow plant translation, zombie contact inverse, lower rows and ordinary maps unchanged");}
 ''')
- subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections',*incs,str(d/'anchors.c'),'-Wl,--gc-sections','-lm','-o',str(d/'anchors')],check=True)
+ subprocess.run(['gcc','-std=gnu11','-O1','-ffunction-sections','-fdata-sections',*incs,str(d/'anchors.c'),'-Wl,-dead_strip' if sys.platform=='darwin' else '-Wl,--gc-sections','-lm','-o',str(d/'anchors')],check=True)
  subprocess.run([str(d/'anchors')],check=True)
