@@ -16,7 +16,9 @@ void sprite_pack_reset(void);
 /* Independent read handle for a background thread. The shared FILE* above is
  * not reentrant (fseek+fread), so the worker opens its own descriptor while
  * reusing the already-loaded, read-only entry table. Open on the render
- * thread: it may need to initialize the pack index, which is not reentrant. */
+ * thread: it may need to initialize the pack index, which is not reentrant.
+ * Each handle has one owner, including its one-use header probe. Stop/join
+ * every reader before sprite_pack_reset releases the immutable index. */
 typedef struct SpritePackReader SpritePackReader;
 SpritePackReader *sprite_pack_reader_open(void);
 void *sprite_pack_reader_read(SpritePackReader *reader,const char *relative,size_t *length);

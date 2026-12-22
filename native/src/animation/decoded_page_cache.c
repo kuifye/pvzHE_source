@@ -65,6 +65,43 @@ static int oldest(void) {
     return slot;
 }
 void decoded_page_cache_unprotect(void){protected_page=-1;}
+#ifdef PVZ_VITA_BUILD
+/* The kernel count excludes reusable heap blocks. Do not drain the tier if
+ * freeing a victim cannot improve the measured headroom. */
+static int reserve_available(size_t extra) {
+    SceKernelFreeMemorySizeInfo memory = {0};
+    memory.size = sizeof(memory);
+    if (sceKernelGetFreeMemorySize(&memory) < 0) return 1;
+    struct mallinfo heap = mallinfo();
+    unsigned long long available = (unsigned long long)memory.size_user +
+        (heap.fordblks > 0 ? (unsigned long long)heap.fordblks : 0);
+    while (available < CPU_PAGE_FREE_RESERVE + extra) {
+        int victim = oldest();
+        if (victim < 0) return 0;
+        unsigned long long before = available;
+        discard(victim);
+        if (sceKernelGetFreeMemorySize(&memory) < 0) return 0;
+        heap = mallinfo();
+        available = (unsigned long long)memory.size_user +
+            (heap.fordblks > 0 ? (unsigned long long)heap.fordblks : 0);
+        if (available <= before) return 0;
+    }
+    return 1;
+}
+#endif
+
+void decoded_page_cache_purge_animation(void) {
+    /* Match the ui_shell_cache namespace, not the soft workset priority:
+     * some animation effects have the same high priority as UI entries. */
+    protected_page = -1;
+    for (int i = 0; i < CPU_PAGE_LIMIT; ++i) {
+        if (pages[i].pixels && strncmp(pages[i].key, "ui:", 3))
+            remove_page(i, 0);
+    }
+#ifdef PVZ_VITA_BUILD
+    if (stats.bytes) (void)reserve_available(0);
+#endif
+}
 void decoded_page_cache_reset(void){for(int i=0;i<CPU_PAGE_LIMIT;i++)if(pages[i].pixels)free(pages[i].pixels);memset(pages,0,sizeof(pages));memset(&stats,0,sizeof(stats));initialized=0;clock_tick=0;protected_page=-1;init();}
 void decoded_page_cache_budget(unsigned long long value){protected_page=-1;budget=value>CPU_PAGE_MAX_BUDGET?CPU_PAGE_MAX_BUDGET:value;while(stats.bytes>budget){int i=oldest();if(i<0)break;discard(i);}}
 unsigned long long decoded_page_cache_get_budget(void){return budget;}
@@ -136,21 +173,7 @@ void decoded_page_cache_store(const char *key,vita2d_texture *texture,unsigned l
  unsigned char *source=vita2d_texture_get_datap(texture);if(!source)return;
 #ifdef PVZ_VITA_BUILD
  void *palette=indexed?vita2d_texture_get_palette(texture):NULL;if(indexed&&!palette)return;
- /* Kernel free excludes reusable blocks already held by the C heap.
-  * free() need not return its arena to the kernel: counting only size_user
-  * could otherwise drain every cached page without improving that counter. */
- SceKernelFreeMemorySizeInfo memory={0};memory.size=sizeof(memory);
- if(sceKernelGetFreeMemorySize(&memory)>=0){
-  struct mallinfo heap=mallinfo();
-  unsigned long long available=(unsigned long long)memory.size_user+(heap.fordblks>0?(unsigned long long)heap.fordblks:0);
-  while(available<CPU_PAGE_FREE_RESERVE+bytes){
-   int victim=oldest();if(victim<0)return;
-   unsigned long long before=available;discard(victim);
-   if(sceKernelGetFreeMemorySize(&memory)<0)return;
-   heap=mallinfo();available=(unsigned long long)memory.size_user+(heap.fordblks>0?(unsigned long long)heap.fordblks:0);
-   if(available<=before)return; /* Do not drain the tier if freeing cannot help. */
-  }
- }
+ if(!reserve_available(bytes))return;
 #endif
  while(stats.bytes+bytes>budget){int victim=oldest();if(victim<0)return;discard(victim);}
  int slot=-1;for(int i=0;i<CPU_PAGE_LIMIT;i++)if(!pages[i].pixels){slot=i;break;}if(slot<0){slot=oldest();if(slot<0)return;discard(slot);}

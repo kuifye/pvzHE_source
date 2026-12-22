@@ -16,7 +16,10 @@ assert a.count("dolphin_dismount_sink(z)") == 3
 assert "zombie_ladder_placed(z);" in c
 assert "z->x -= S(CELL_W);" not in c
 assert "zombie_is_dolphi_sn(z) && !z->dolphin" in r
-assert "PVZ_VITA_PNG_BUDGET_BYTES (128ULL * 1024 * 1024)" in m
+foam = r.split("static float zombie_pool_overlay_dx(",1)[1].split("\n}",1)[0]
+assert "zombie_is_snorkel(z)" in foam and "zombie_is_dolphi_sn" not in foam
+assert "PVZ_VITA_PNG_BUDGET_BYTES PNG_SPRITE_BUDGET_MAX_BYTES" in m
+assert "PNG_SPRITE_BUDGET_MAX_BYTES (198ULL * 1024 * 1024)" in source("native/src/animation/png_sprite_cache.h")
 assert "PVZ_VITA_DECODED_BUDGET_BYTES (164ULL * 1024 * 1024)" in m
 assert "CPU_PAGE_MAX_BUDGET (164ULL*1024*1024)" in d
 assert "CPU_PAGE_FREE_RESERVE (48ULL*1024*1024)" in d

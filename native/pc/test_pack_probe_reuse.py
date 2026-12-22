@@ -25,13 +25,14 @@ def png(red):
 
 PROBE = r'''
 #include <assert.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 int pvz_perf_old_p8, pvz_perf_compact_palettes;
-static unsigned seeks, short_once;
-static size_t bytes_read;
+static _Thread_local unsigned seeks, short_once;
+static _Thread_local size_t bytes_read;
 static int count_seek(FILE *file, long offset, int origin) {
     ++seeks;
     return fseek(file,offset,origin);
@@ -69,7 +70,7 @@ static void probe(const char *name) {
     assert(sprite_pack_resident_model_cached(name,&resident)==1 && resident==gpu);
     assert(seeks==1 && bytes_read==26);
 }
-static void read_page(const char *name, int reuse, int valid) {
+static void read_from(SpritePackReader *reader, const char *name, int reuse, int valid) {
     /* The original loose page is the oracle. Only the production reader is metered. */
     FILE *loose=fopen(name,"rb");
     assert(loose);
@@ -79,11 +80,23 @@ static void read_page(const char *name, int reuse, int valid) {
     fclose(loose);
     clear_counts();
     size_t length=0;
-    void *buf=sprite_pack_read(name,&length);
+    void *buf=reader ? sprite_pack_reader_read(reader,name,&length) : sprite_pack_read(name,&length);
     assert(seeks==(unsigned)!reuse && bytes_read==n-(reuse?26:0));
     if (valid) assert(buf && length==n && !memcmp(buf,expected,n));
     else assert(!buf && !length);
     free(buf);
+}
+static void read_page(const char *name, int reuse, int valid) {
+    read_from(NULL,name,reuse,valid);
+}
+static void *background(void *arg) {
+    SpritePackReader *reader=arg;
+    for(int i=0;i<2000;++i) {
+        const char *name=(i&1)?B:A;
+        assert(sprite_pack_reader_color(reader,name)==6);
+        read_from(reader,name,1,1);
+    }
+    return NULL;
 }
 int main(void) {
     reopen();
@@ -117,8 +130,45 @@ int main(void) {
     probe(A); reopen(); read_page(A,0,1);
     probe(BAD_BODY); read_page(BAD_BODY,1,0); read_page(BAD_BODY,0,0);
     probe(BAD_PREFIX); read_page(BAD_PREFIX,1,0);
+    reopen();
+    SpritePackReader *reader=sprite_pack_reader_open();
+    assert(reader);
+    probe(A);
+    read_from(reader,A,0,1); /* no probe on this cursor */
+    assert(sprite_pack_reader_color(reader,B)==6);
+    read_page(A,1,1);
+    read_from(reader,B,1,1);
+    assert(sprite_pack_reader_color(reader,A)==6);
+    probe(B);
+    read_from(reader,B,0,1);
+    read_page(B,1,1);
+    read_from(reader,A,0,1);
+    assert(sprite_pack_reader_color(reader,BAD_PREFIX)==6);
+    read_from(reader,BAD_PREFIX,1,0);
+    assert(sprite_pack_reader_color(reader,A)==6);
+    short_once=1;
+    assert(!sprite_pack_reader_read(reader,A,NULL));
+    read_from(reader,A,0,1);
+    pthread_t thread;
+    assert(!pthread_create(&thread,NULL,background,reader));
+    for(int i=0;i<2000;++i) {
+        const char *name=(i&1)?A:B;
+        /* Force a fresh main-thread prefix while the other cursor is live. */
+        gpu_estimates[find_loaded(name)-entries]=0;
+        probe(name);
+        read_page(name,1,1);
+    }
+    assert(!pthread_join(thread,NULL));
+    sprite_pack_reader_close(reader);
     sprite_pack_reset();
-    puts("PASS Vita-budget pack: sequential, direct, interleaved, short read, reset, CRC");
+    assert(!rename(SPRITE_PACK_PATH,"not-mounted"));
+    assert(!sprite_pack_reader_open() && !sprite_pack_probe(A,NULL));
+    assert(!rename("not-mounted",SPRITE_PACK_PATH));
+    reader=sprite_pack_reader_open();assert(reader);
+    read_from(reader,A,0,1);
+    sprite_pack_reader_close(reader);
+    sprite_pack_reset();
+    puts("PASS Vita-budget pack: 4000 simultaneous reads, cursor isolation, short read, reset, late mount, CRC");
     return 0;
 }
 '''
@@ -138,9 +188,10 @@ with tempfile.TemporaryDirectory() as tmp:
     bundle.write_bytes(damaged)
     exe = root / "reader"
     subprocess.run([
-        os.getenv("CC", "cc"), "-O2", "-std=c11", "-DPVZ_PERF_VITA_BUDGET",
+        os.getenv("CC", "cc"), "-O2", "-std=c11", "-pthread", "-DPVZ_PERF_VITA_BUDGET",
+        *(["-fsanitize=address,undefined", "-fno-omit-frame-pointer"] if os.getenv("SANITIZE") else []),
         "-I" + str(ROOT / "native/src/animation"),
         "-I" + str(ROOT / "native/pc/perf/platform/include"),
         "-x", "c", "-", "-lz", "-o", exe,
     ], input=PROBE, text=True, check=True)
-    subprocess.run([exe], cwd=data, check=True)
+    subprocess.run([exe], cwd=data, check=True, timeout=30)

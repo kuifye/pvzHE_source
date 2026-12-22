@@ -4,6 +4,8 @@
 typedef struct {unsigned hits,stores,reused_stores,evictions,allocation_failures;unsigned long long bytes,peak_bytes,budget_bytes,restore_us,restore_max_us,store_us;} DecodedPageStats;
 #ifdef PVZ_DECODED_PAGE_CACHE
 void decoded_page_cache_reset(void);
+/* Scene exit only. UI pixels stay in the same bounded, evictable RAM tier. */
+void decoded_page_cache_purge_animation(void);
 void decoded_page_cache_drop_matching(int (*match)(const char *, const void *), const void *context);
 void decoded_page_cache_unprotect(void);
 void decoded_page_cache_set_priority(int (*priority)(const char *));
@@ -17,6 +19,7 @@ unsigned long long decoded_page_cache_resident_model(const char *key);
 void decoded_page_cache_stats(DecodedPageStats *out);
 #else
 static inline void decoded_page_cache_reset(void){}
+static inline void decoded_page_cache_purge_animation(void){}
 static inline void decoded_page_cache_drop_matching(int (*match)(const char *, const void *), const void *context){(void)match;(void)context;}
 static inline void decoded_page_cache_unprotect(void){}
 static inline void decoded_page_cache_set_priority(int (*priority)(const char*)){(void)priority;}

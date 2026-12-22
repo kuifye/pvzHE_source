@@ -19,9 +19,15 @@ static int pick(const ChallengeDynamicWave *d, unsigned int (*rnd)(void)) {
     return (int)(rnd() % (unsigned)d->pool_count);
 }
 
+static int group_enabled(const ChallengeDynamicWave *d) {
+    return d && d->pool && d->pool_count > 0 && d->budget > 0 &&
+           (d->mode != 2 || (d->col0 > 0 && d->col1 >= d->col0 &&
+                             d->row0 > 0 && d->row1 >= d->row0));
+}
+
 static int plan_one(const ChallengeDynamicWave *d, ChallengeWaveSpawn *out, int max,
                     int n, unsigned int (*random)(void)) {
-    if (!d || d->pool_count < 1 || !d->pool) return n;
+    if (!group_enabled(d)) return n;
     if (d->mode == 0) {
         int left = d->budget, guard = 0;
         while (left > 0 && n < max && guard++ < CH_MAX_SPAWN_PER_WAVE) {
@@ -77,14 +83,21 @@ static int plan_one(const ChallengeDynamicWave *d, ChallengeWaveSpawn *out, int 
     return n;
 }
 
-int challenge_wave_plan(const char *level, int wave,
-                        ChallengeWaveSpawn *out, int max,
-                        unsigned int (*random)(void)) {
-    if (!level || !out || max < 1 || !random) return 0;
+/* A NULL output is a private presence query. Remember only a matched name
+ * from the immutable data tables, never a pointer to a transient level. */
+static int wave_groups(const char *level, int wave, ChallengeWaveSpawn *out,
+                       int max, unsigned int (*random)(void)) {
+    static const char *known_level;
+    static int known_wave;
+    if (!out && known_level && known_wave == wave && !strcmp(known_level,level)) return 1;
     int n = 0;
     for (int i = 0; i < CHALLENGE_DYNAMIC_COUNT; i++) {
         const ChallengeDynamicWave *d = &CHALLENGE_DYNAMIC[i];
         if (d->wave != wave || strcmp(d->level, level)) continue;
+        if (!out) {
+            if (!group_enabled(d)) continue;
+            known_level = d->level; known_wave = wave; return 1;
+        }
         n = plan_one(d, out, max, n, random);
     }
     /* 小游戏 58 关的动态出怪表（结构相同、类型前缀不同），逐字段桥接。 */
@@ -96,9 +109,24 @@ int challenge_wave_plan(const char *level, int wave,
         d.budget = m->budget; d.col0 = m->col0; d.row0 = m->row0;
         d.col1 = m->col1; d.row1 = m->row1; d.hypno = m->hypno;
         d.pool = m->pool; d.pool_count = m->pool_count; d.costs = m->costs;
+        if (!out) {
+            if (!group_enabled(&d)) continue;
+            known_level = m->level; known_wave = wave; return 1;
+        }
         n = plan_one(&d, out, max, n, random);
     }
     return n;
+}
+
+int challenge_wave_has_spawns(const char *level, int wave) {
+    return level && wave >= 0 && wave_groups(level, wave, NULL, 0, NULL);
+}
+
+int challenge_wave_plan(const char *level, int wave,
+                        ChallengeWaveSpawn *out, int max,
+                        unsigned int (*random)(void)) {
+    if (!level || !out || max < 1 || !random) return 0;
+    return wave_groups(level, wave, out, max, random);
 }
 
 int challenge_grave_events(const char *level, int wave,

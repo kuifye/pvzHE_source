@@ -1920,7 +1920,10 @@ static float zombie_render_foot(const Game *w, const Zombie *z, int r) {
      * HEIGHT_IN_TO_POOL 的 -40*mScaleZombie），方向与 lift 相反，
      * 所以这里减 —— 血条、冰壳、断肢都跟着一起沉。 */
     if (battle_zombie_touches_water(z)) {
-        if (zombie_is_snorkel(z) && !z->dying) {
+        if (zombie_is_dolphi_sn(z) && !z->dolphin && !z->dying) {
+            /* DolphiSN SwimWalk / SwimEat are already cropped at the
+             * surface. Keep pool_sink for gameplay and water clipping. */
+        } else if (zombie_is_snorkel(z) && !z->dying) {
             float k = fminf(1.0f, fmaxf(0.0f, z->pool_sink / 40.0f));
             lift -= zombie_sprite_snorkel_water_offset(z->type, zombie_render_height(z, zdef(z))) * k;
         } else {
@@ -2104,11 +2107,8 @@ static void draw_bowling_shadows(const Game *world) {
 }
 
 static float zombie_pool_overlay_dx(const Zombie *z) {
-    /* Unmounted DolphiSN's submerged art has the same waterline/foam
-     * horizontal offset as the ordinary snorkel. Do not shift its mount. */
-    return battle_zombie_touches_water(z) &&
-           (zombie_is_snorkel(z) ||
-            (zombie_is_dolphi_sn(z) && !z->dolphin)) ? -40.0f : 0.0f;
+    /* DolphiSN now aligns its own visible body to the entity anchor. */
+    return battle_zombie_touches_water(z) && zombie_is_snorkel(z) ? -40.0f : 0.0f;
 }
 
 static void draw_zombie_shadows(const Game *world) {
@@ -2861,7 +2861,10 @@ static ZombiePoolClip zombie_pool_clip_begin(const Game *w, const Zombie *z,
     ZombiePoolClip clip = {0};
     clip.x1 = SCREEN_W;
     clip.y1 = SCREEN_H;
-    if (battle_zombie_touches_water(z) && z->pool_sink > 0.5f) {
+    /* The unmounted part of the jump crosses the waterline before the
+     * simulation applies its landing step. Clip the tail, not the vault. */
+    int landing=z->dolphin_jt>0.f && z->dolphin_jt<=8.f/12.f && zombie_is_dolphi_sn(z);
+    if (battle_zombie_touches_water(z) && (z->pool_sink > 0.5f || landing)) {
         clip.water_y = zombie_ground_line(w, z, row);
         int top = (int)(foot - h * 1.5f);
         int bot = (int)clip.water_y;
@@ -2887,7 +2890,8 @@ static void zombie_pool_clip_end(const Zombie *z, float dx,
     else
         vita2d_disable_clipping();
     /* The foam must sit over the surface, not be clipped by it. */
-    draw_water_line(z->x + dx + zombie_pool_overlay_dx(z), clip->water_y, z->anim);
+    if (z->pool_sink > 0.5f)
+        draw_water_line(z->x + dx + zombie_pool_overlay_dx(z), clip->water_y, z->anim);
 }
 
 static void draw_one_zombie(const Game *w, const Zombie *z, int row) {
@@ -6099,7 +6103,6 @@ static void draw_craters(const Game *world, const TowerDefenseLevelConfig *level
         int water = battle_map_cell_is_water(level, r, c);
         const char *path;
         int cel = 0;
-        float dx = 0.0f, dy = 0.0f;   /* 屋顶坑的额外偏移（相对格宽 / 格高） */
         if (water) {
             path = night ? "effects/crater/crater_water_night.png"
                          : "effects/crater/crater_water_day.png";
@@ -6108,9 +6111,6 @@ static void draw_craters(const Game *world, const TowerDefenseLevelConfig *level
             path = c < 5 ? "effects/crater/crater_roof_left.png"
                          : "effects/crater/crater_roof_center.png";
             cel = fading ? 1 : 0;
-            /* 原版：aXPos += 16 / 18，aYPos += -16 / -9（格 80x100） */
-            dx = c < 5 ? 0.20f  : 0.225f;
-            dy = c < 5 ? -0.16f : -0.09f;
         } else if (night) {
             cel = 1;
             path = fading ? "effects/crater/crater_fading.png"
@@ -6134,8 +6134,14 @@ static void draw_craters(const Game *world, const TowerDefenseLevelConfig *level
          * 贴图按格子等比铺开，不同地图的格宽（后院 78 / 其余 80）都适用。 */
         float bw = cw * ((float)cel_w / 80.0f);
         float bh = ch * ((float)tex_h / 100.0f);
-        float bx = x - cw * 0.10f + cw * dx;
-        float by = y + ch * (0.40f + dy);
+        float bx = x - cw * 0.10f;
+        float by = y + ch * 0.40f;
+        /* Roof sprites have their own bounds. Centre the current cel on
+         * the blocked tile, not a lawn rectangle plus a second PC offset. */
+        if (world->is_roof && !water) {
+            bx = x + (cw - bw) * 0.5f;
+            by = y + (ch - bh) * 0.5f;
+        }
         if (water) {
             float phase = (float)r * 3.1415926f + (float)c * 0.7853982f;
             by += S(2.0f) * sinf(phase + cr->age * 3.1415926f);

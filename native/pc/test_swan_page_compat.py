@@ -105,6 +105,7 @@ static int draw_zombie_sprite_impl(int type, float x, float top, float h, int st
     return 1;
 }
 """
+probe += function(sprite, "static int zs_dolphisn(")
 probe += function(sprite, "static int draw_zombie_sprite_profiled(")
 probe += r"""
 static void reset(void) {

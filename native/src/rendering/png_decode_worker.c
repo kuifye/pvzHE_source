@@ -29,6 +29,7 @@
 #define WORKER_FILE_MAX (16u * 1024u * 1024u)
 /* PNG_COLOR_TYPE_PALETTE, spelled out so this file needs no libpng header. */
 #define WORKER_COLOR_PALETTE 3
+#define WORKER_RETRY_US 2000000ULL
 
 typedef struct {
     char key[WORKER_KEY_MAX];
@@ -52,7 +53,8 @@ static SceUID g_thread = -1;
 static SpritePackReader *g_reader;
 static SceKernelLwMutexWork g_lock;
 static SceKernelLwCondWork g_cond;
-static int g_lock_ready;
+/* Lifecycle and retry scheduling are owned by the render thread. */
+static unsigned long long g_start_retry_at, g_reader_retry_at;
 
 static volatile int g_running;
 static volatile int g_stop;
@@ -88,14 +90,10 @@ static void *worker_read_file(const char *relative, size_t *length) {
     return buffer;
 }
 
-static void worker_handle(const PngJob *job) {
+static void worker_handle(const PngJob *job, SpritePackReader *reader) {
     size_t length = 0;
     void *bytes = NULL;
     int status = PNG_CPU_DECODE_ERROR;
-    /* Read the shared handle once: the render thread only ever fills it in
-     * while the worker is idle between jobs, and a stale NULL costs one
-     * dropped job, never a crash. */
-    SpritePackReader *reader = g_reader;
     if (job->packed && reader) {
         /* The pak index stores no colour type, so a 26-byte IHDR read decides
          * whether this page is even a P8 candidate. Without it every RGBA8
@@ -196,21 +194,29 @@ static int worker_entry(SceSize args, void *argp) {
         --g_job_count;
         snprintf(g_active_key, sizeof(g_active_key), "%s", job.key);
         g_cancel_active = 0;
+        SpritePackReader *reader = g_reader;
         sceKernelUnlockLwMutex(&g_lock, 1);
-        worker_handle(&job);
+        worker_handle(&job, reader);
     }
     return sceKernelExitThread(0);
 }
 
-void png_decode_worker_start(void) {
-    if (g_running) return;
-    if (!g_lock_ready) {
-        if (sceKernelCreateLwMutex(&g_lock, "pvz_png_dec_mtx", 0, 0, NULL) < 0) return;
-        if (sceKernelCreateLwCond(&g_cond, "pvz_png_dec_cond", 0, &g_lock, NULL) < 0) {
-            sceKernelDeleteLwMutex(&g_lock);
-            return;
-        }
-        g_lock_ready = 1;
+/* Only before thread start or after join. No queue can still use the reader. */
+static void worker_release_resources(void) {
+    if (g_thread >= 0) sceKernelDeleteThread(g_thread);
+    g_thread = -1;
+    if (g_reader) sprite_pack_reader_close(g_reader);
+    g_reader = NULL;
+    g_reader_retry_at = 0;
+    sceKernelDeleteLwCond(&g_cond);
+    sceKernelDeleteLwMutex(&g_lock);
+}
+
+static int worker_try_start(void) {
+    if (sceKernelCreateLwMutex(&g_lock, "pvz_png_dec_mtx", 0, 0, NULL) < 0) return 0;
+    if (sceKernelCreateLwCond(&g_cond, "pvz_png_dec_cond", 0, &g_lock, NULL) < 0) {
+        sceKernelDeleteLwMutex(&g_lock);
+        return 0;
     }
     /* Opened on the render thread: open_pack() is not reentrant, and the
      * worker then owns this handle for exclusive fseek/fread use. */
@@ -227,15 +233,20 @@ void png_decode_worker_start(void) {
     g_thread = sceKernelCreateThread("pvz_png_dec", worker_entry, WORKER_PRIORITY,
                                      WORKER_STACK, 0,
                                      SCE_KERNEL_THREAD_CPU_AFFINITY_MASK_DEFAULT, NULL);
-    if (g_thread < 0) {
-        if (g_reader) {
-            sprite_pack_reader_close(g_reader);
-            g_reader = NULL;
-        }
-        return;
+    if (g_thread < 0 || sceKernelStartThread(g_thread, 0, NULL) < 0) {
+        worker_release_resources();
+        return 0;
     }
-    sceKernelStartThread(g_thread, 0, NULL);
     g_running = 1;
+    return 1;
+}
+
+void png_decode_worker_start(void) {
+    if (g_running) return;
+    /* One delayed retry per explicit start. Persistent failure stays on
+     * synchronous decode until the next explicit start or cache restart. */
+    g_start_retry_at = worker_try_start() ? 0 :
+                       sceKernelGetProcessTimeWide() + WORKER_RETRY_US;
 }
 
 /* Render-thread only. sprite_pack_reader_open() runs open_pack(), which
@@ -244,11 +255,28 @@ void png_decode_worker_start(void) {
  * mounted yet, g_reader stayed NULL forever and every job fell through to the
  * loose-file path, which does not exist in a compact pack (100% misses). */
 void png_decode_worker_ensure_reader(void) {
-    if (!g_running || g_reader) return;
-    g_reader = sprite_pack_reader_open();
+    if (!g_running) {
+        if (g_start_retry_at && sceKernelGetProcessTimeWide() >= g_start_retry_at) {
+            g_start_retry_at = 0;
+            (void)worker_try_start();
+        }
+        return;
+    }
+    if (g_reader || sceKernelGetProcessTimeWide() < g_reader_retry_at) return;
+    /* Do not hold the queue lock during fopen/index I/O. A worker that
+     * already took a NULL snapshot will finish that job on the loose path. */
+    SpritePackReader *reader = sprite_pack_reader_open();
+    if (!reader) {
+        g_reader_retry_at = sceKernelGetProcessTimeWide() + WORKER_RETRY_US;
+        return;
+    }
+    sceKernelLockLwMutex(&g_lock, 1, NULL);
+    g_reader = reader;
+    sceKernelUnlockLwMutex(&g_lock, 1);
 }
 
 void png_decode_worker_stop(void) {
+    g_start_retry_at = 0;
     if (!g_running) return;
     g_running = 0;
     sceKernelLockLwMutex(&g_lock, 1, NULL);
@@ -258,8 +286,6 @@ void png_decode_worker_stop(void) {
     if (g_thread >= 0) {
         int state = 0;
         sceKernelWaitThreadEnd(g_thread, &state, NULL);
-        sceKernelDeleteThread(g_thread);
-        g_thread = -1;
     }
     for (unsigned i = 0; i < WORKER_DONE; ++i) {
         if (!g_done[i].valid) continue;
@@ -269,10 +295,7 @@ void png_decode_worker_stop(void) {
     g_job_count = 0;
     g_job_head = 0;
     g_active_key[0] = 0;
-    if (g_reader) {
-        sprite_pack_reader_close(g_reader);
-        g_reader = NULL;
-    }
+    worker_release_resources();
 }
 
 int png_decode_worker_running(void) { return g_running; }
@@ -381,6 +404,7 @@ void png_decode_worker_stats(unsigned *submitted, unsigned *decoded,
                              unsigned *not_indexed, unsigned *queue_depth,
                              unsigned long long *decode_us,
                              unsigned long long *decode_max_us) {
+    if (g_running) sceKernelLockLwMutex(&g_lock, 1, NULL);
     if (submitted) *submitted = g_submitted;
     if (decoded) *decoded = g_decoded;
     if (dropped) *dropped = g_dropped;
@@ -389,6 +413,7 @@ void png_decode_worker_stats(unsigned *submitted, unsigned *decoded,
     if (queue_depth) *queue_depth = g_job_count;
     if (decode_us) *decode_us = g_decode_us;
     if (decode_max_us) *decode_max_us = g_decode_max_us;
+    if (g_running) sceKernelUnlockLwMutex(&g_lock, 1);
 }
 
 #else

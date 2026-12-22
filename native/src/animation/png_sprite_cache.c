@@ -580,7 +580,9 @@ unsigned long long png_sprite_cache_purge_idle(void) {
     texture_retire_flush();
     g_request_count = 0;
     request_index_reset();
-    decoded_page_cache_reset();
+    /* UI shell pages were decoded once at boot; they are not scene-owned.
+     * Keep their CPU copies only, still subject to the shared RAM limits. */
+    decoded_page_cache_purge_animation();
     return reclaimed;
 }
 

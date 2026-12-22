@@ -699,7 +699,7 @@ static float projectile_spawn_init_muzzle(BattlePlantsContext *ctx, Bullet *b, c
      *   · 自己也在高台：出膛高度本来就跟着格子走，没有台阶可跳，抬了反而偏高；
      *   · 目标在低处：保持原样，不做任何变化。
      * 寒冰仙人掌三路共用一个炮口，不能按目标行逐颗决定是否长高。
-     * spread_y0/y1 留作判行基线；实际炮口高度随后存进 oy，扩散时叠加。 */
+     * 普通扩散沿用行基线。高姿态寒冰刺从真实炮口向各路目标展开。 */
     if (spec->raised_cactus == ICE_CACTUS_DECK ||
         (!ice_cactus && pb_cactus_air_first(ptype) && !shot.track &&
          !terrain_is_highland_cell(r, c) && row_has_highland_zombie(ctx->world, r))) {
@@ -930,6 +930,22 @@ static void projectile_spawn_init_trajectory(BattlePlantsContext *ctx, Bullet *b
      * 每帧按「新值 - 这个旧值」平移 y 与 target_y，初值取在出膛点才不会第一帧移位。
      * 平地恒 0；普通弹道不再参与地形跟随（v358 撤销 v284 的飞行弹贴地）。 */
     b->terrain_y = S(terrain_dy_x(r, b->x));
+    /* The firing pose belongs to the plant; a route over the deck belongs
+     * to one needle. A low volley can have an empty upper lane over a wall. */
+    if (b->air_first && d->saveName) {
+        const int ice = !strcmp(d->saveName,"PlantIceCactus");
+        const int deck = terrain_is_highland_cell(r,DAVE_HIGHLAND_C0);
+        const int source = spec->src_row >= 0 ? spec->src_row : r;
+        const int arc = ice ? (spec->raised_cactus || terrain_is_highland_cell(source,c) || deck)
+                            : (!strcmp(d->saveName,"PlantCactus") &&
+                               (deck || (ctx->world->is_roof && spec->raised_cactus)));
+        if (arc) {
+            if (deck) b->terrain_lock = 1;
+            b->air_first = AIR_FIRST_TERRAIN_ARC;
+            b->ice_arc_seconds = 0.0f;
+            b->spread_t = 0.0f;
+        }
+    }
     {
         float cells = pb_shot_range(ptype);
         b->travel_limit = (cells > 0.0f) ? S(CELL_W) * cells : 0.0f;
@@ -4309,10 +4325,21 @@ static PlantShotTargets plant_shot_targets(BattlePlantsContext *ctx, int type,
      * A target on any covered high lane raises the whole volley. Air-first
      * collision filtering still runs independently for each needle. */
     const int ice_cactus = shot->lanes == 3 && !strcmp(pdef(type)->saveName, "PlantIceCactus");
-    if (ice_cactus && c < DAVE_HIGHLAND_C0 && terrain_is_dave_highland()) {
+    /* Keep the raised pose along the uphill part of either roof. Raising
+     * alone is not an attack request: front/back still need a real target. */
+    if (ctx->world->is_roof && (ice_cactus || !strcmp(pdef(type)->saveName,"PlantCactus")) &&
+        roof_dy_col(ctx->world,c) > roof_dy_col(ctx->world,c+1))
+        targets.air_only = 1;
+    if (ice_cactus && terrain_is_dave_highland() && r <= DAVE_HIGHLAND_ROWS &&
+        !terrain_is_highland_cell(r,c)) {
+        /* The fourth row fires diagonally up through the south rim even
+         * when the shooter is right of the west rim. Ignore enemies behind. */
+        const PlantAnchor *pa = plant_anchor_of(pdef(type)->saveName);
+        const float muzzle = terrain_cell_cx(r,c) + (pa && pa->has_muzzle ? S(pa->muzzle_x) : 22.f);
         for (int k = 0; k < ZOMBIE_COUNT; ++k) {
             const Zombie *z = &ctx->world->zombies[k];
             if (!z->used || z->row < 0 || z->row >= ctx->world->rows || z->row >= DAVE_HIGHLAND_ROWS ||
+                z->x < muzzle - S(20.f) ||
                 abs(z->row-r) > 1 || !plant_target_eligible(z,shot->air_ok,0) ||
                 !terrain_on_highland_x(z->x / WORLD_SCALE + CAM_X)) continue;
             targets.front = targets.air_only = targets.ice_highland = 1;

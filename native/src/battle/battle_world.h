@@ -22,7 +22,6 @@ void battle_world_spawn_brain_sun(Game *world, float x, float y, int value);
 /* v214：天空阳光（Sun.from_sky=1）。骄阳豌豆射手只认这一种 —— 维护者口径
  * 「必须天上的阳光，产出来的不行」。与其它入口同受 drops_enabled 门禁。 */
 void battle_world_spawn_sky_sun(Game *world, float x, float y, int value);
-int battle_world_drop_guide_sun(Game *world);
 /* v303 全息向日葵的「科技阳光」：同样落进阳光池、同样可点可自动收集，
  * 差别只在收集完成时进的是 Game.tech_discount（卡槽降价池）而不是阳光栏。
  * 贴图换成维护者提供的科技阳光（assets/game/TechSun.png）。 */

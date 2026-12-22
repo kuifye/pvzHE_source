@@ -66,6 +66,15 @@ static void pea(int i,int r,int c) {
                           .x=cell_cx(c),.y=cell_shot_y(r),.dmg=20.0f};
 }
 static int comparisons;
+/* Saturation intentionally differs from the historical implementation:
+ * owed shots now carry an explicit phase and retain their original fan index.
+ * Exercise those retries directly, without treating a lost shot as the oracle. */
+static void pressure_step(float dt) {
+    BattleProjectileSlots active;
+    battle_projectile_change_collect(&g,&active);
+    battle_richwood_update(&g,dt,&active);
+    battle_rebound_scan();
+}
 static void compare(float dt,int late_slot) {
     static Game before, expected;
     memcpy(&before,&g,sizeof g);
@@ -134,10 +143,13 @@ int main(void) {
     plant(0,2,0,"PlantRichwood"); g.plants[0][2][0].chest_n=CHEST_MAX;
     RichwoodPending *q=&g.richwood_pending[0]; q->n=3; q->t=.01f;
     for (int i=0;i<3;i++) q->shot[i].ptype=shot("Pea");
-    compare(.02f,-1); assert(q->n==3 && g.plants[0][2][0].chest_n==CHEST_MAX);
-    g.bullets[4].used=0; compare(.02f,-1); assert(q->n==2);
+    pressure_step(.02f); assert(q->n==3 && q->t>0 && g.plants[0][2][0].chest_n==CHEST_MAX);
+    g.bullets[4].used=0; pressure_step(.02f); assert(q->n==2);
+    assert(g.bullets[4].chest_cd==-1 && g.bullets[4].y==-S(6.f));
     g.bullets[6].used=g.bullets[9].used=g.bullets[11].used=0;
-    compare(.02f,-1); assert(!q->n && g.bullets[11].chest_bullet);
+    pressure_step(.02f); assert(!q->n && g.bullets[11].chest_bullet);
+    assert(g.bullets[6].chest_cd==-1 && g.bullets[6].y==0);
+    assert(g.bullets[9].chest_cd==-1 && g.bullets[9].y==S(6.f));
 
     /* Sparse and crowded maps with all cells changing between steps. */
     for (int j=0;j<72;j++) {

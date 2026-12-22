@@ -16,13 +16,15 @@ _Static_assert(sizeof(PackEntry)==24,"PNG pack index layout");
 static FILE *pack;
 static PackEntry *entries;
 static uint32_t count;
+/* Each prefix belongs to exactly one FILE cursor. The pack index is immutable
+ * until all background readers have been joined and closed. */
+typedef struct {
+ const PackEntry *entry;
+ unsigned char header[26];
+} PackProbe;
+static PackProbe main_probe;
 #if defined(PVZ_VITA_BUILD) || defined(PVZ_PERF_VITA_BUDGET)
 static unsigned long long *gpu_estimates,*resident_models;
-/* Only the main-thread pack reader owns this FILE. A successful probe leaves
- * it exactly after IHDR's colour type; consume that prefix once, or seek as
- * usual if any other read has intervened. Always verify the complete CRC. */
-static const PackEntry *probe_entry;
-static unsigned char probe_header[26];
 #endif
 static int attempted;
 static uint64_t path_hash(const char *p){
@@ -30,11 +32,13 @@ static uint64_t path_hash(const char *p){
  while(*p){h^=(unsigned char)*p++;h*=UINT64_C(1099511628211);}return h;
 }
 void sprite_pack_reset(void){
+ main_probe.entry=NULL;
 #if defined(PVZ_VITA_BUILD) || defined(PVZ_PERF_VITA_BUDGET)
-probe_entry=NULL;
-free(gpu_estimates);gpu_estimates=NULL;free(resident_models);resident_models=NULL;
+ free(gpu_estimates);gpu_estimates=NULL;free(resident_models);resident_models=NULL;
 #endif
-if(pack)fclose(pack);pack=NULL;free(entries);entries=NULL;count=0;attempted=0;}
+ if(pack)fclose(pack);
+ pack=NULL;free(entries);entries=NULL;count=0;attempted=0;
+}
 static int open_pack(void){
  if(attempted)return pack!=NULL;
  attempted=1;FILE *f=fopen(SPRITE_PACK_PATH,"rb");if(!f){if(errno==ENOENT)return 0;attempted=0;return -1;}
@@ -91,14 +95,14 @@ int sprite_pack_probe(const char *relative,unsigned long long *bytes){ int statu
  unsigned i=(unsigned)(e-entries);
  unsigned long long estimate=gpu_estimates?gpu_estimates[i]:0;
  if(!estimate){
-  unsigned char *h=probe_header;
-  probe_entry=NULL;
-  if(fseek(pack,(long)e->offset,SEEK_SET) || fread(h,1,sizeof(probe_header),pack)!=sizeof(probe_header) ||
+  unsigned char *h=main_probe.header;
+  main_probe.entry=NULL;
+  if(fseek(pack,(long)e->offset,SEEK_SET) || fread(h,1,sizeof(main_probe.header),pack)!=sizeof(main_probe.header) ||
      memcmp(h,"\211PNG\r\n\032\n",8) || memcmp(h+12,"IHDR",4))return -1;
   unsigned w=((unsigned)h[16]<<24)|((unsigned)h[17]<<16)|((unsigned)h[18]<<8)|h[19];
   unsigned height=((unsigned)h[20]<<24)|((unsigned)h[21]<<16)|((unsigned)h[22]<<8)|h[23];
   if(w!=e->width || height!=e->height)return -1;
-  probe_entry=e;
+  main_probe.entry=e;
   estimate=sprite_png_gpu_bytes(w,height,h[25]);
   if(gpu_estimates)gpu_estimates[i]=estimate;
   if(resident_models)resident_models[i]=sprite_png_resident_model(w,height,h[25]);
@@ -116,20 +120,15 @@ int sprite_pack_resident_model_cached(const char *relative,unsigned long long *b
  return sprite_pack_probe_cached(relative,bytes);
 #endif
 }
-static void *read_entry(FILE *file,const PackEntry *e,size_t *length){
+static void *read_entry(FILE *file,PackProbe *probe,const PackEntry *e,size_t *length){
  unsigned char *b=malloc(e->length);if(!b)return NULL;
  size_t prefix=0;
- int reseek=0;
-#if defined(PVZ_VITA_BUILD) || defined(PVZ_PERF_VITA_BUDGET)
- if(e==probe_entry){
-  prefix=sizeof(probe_header);memcpy(b,probe_header,prefix);
-  /* Only the main-thread pack cursor sits just after the probe prefix;
-   * a worker owns a separate handle whose cursor is elsewhere. */
-  reseek=(file!=pack);
+ if(e==probe->entry){
+  prefix=sizeof(probe->header);memcpy(b,probe->header,prefix);
  }
- probe_entry=NULL;
-#endif
- if((( !prefix || reseek ) && fseek(file,(long)(e->offset+prefix),SEEK_SET)) ||
+ /* Consume even on short read/CRC error. A retry must seek from the start. */
+ probe->entry=NULL;
+ if((!prefix && fseek(file,(long)e->offset,SEEK_SET)) ||
    fread(b+prefix,1,e->length-prefix,file)!=e->length-prefix ||
    (uint32_t)crc32(0,b,e->length)!=e->crc || memcmp(b,"\211PNG\r\n\032\n",8))goto fail;
  /* Bound all chunk reads before passing the buffer to libpng's memory API. */
@@ -147,20 +146,23 @@ fail:free(b);return NULL;
 }
 void *sprite_pack_read(const char *relative,size_t *length){
  const PackEntry *e=find(relative);if(!e)return NULL;
- return read_entry(pack,e,length);
+ return read_entry(pack,&main_probe,e,length);
 }
-struct SpritePackReader { FILE *file; };
+struct SpritePackReader { FILE *file; PackProbe probe; };
 SpritePackReader *sprite_pack_reader_open(void){
+ /* Explicit, paced render-thread reopen after a late mount. A cached
+  * ENOENT must not defeat every future ensure_reader attempt. */
+ if(!pack)attempted=0;
  if(open_pack()<=0)return NULL;
  FILE *f=fopen(SPRITE_PACK_PATH,"rb");if(!f)return NULL;
  SpritePackReader *r=malloc(sizeof(*r));
  if(!r){fclose(f);return NULL;}
- r->file=f;return r;
+ r->file=f;r->probe.entry=NULL;return r;
 }
 void *sprite_pack_reader_read(SpritePackReader *reader,const char *relative,size_t *length){
  if(!reader||!reader->file)return NULL;
  const PackEntry *e=find_loaded(relative);if(!e)return NULL;
- return read_entry(reader->file,e,length);
+ return read_entry(reader->file,&reader->probe,e,length);
 }
 /* Reads only the 26 header bytes a PNG IHDR needs and returns the colour type
  * byte, so a caller can reject a non-palette page without pulling the whole
@@ -168,9 +170,12 @@ void *sprite_pack_reader_read(SpritePackReader *reader,const char *relative,size
 int sprite_pack_reader_color(SpritePackReader *reader,const char *relative){
  if(!reader||!reader->file)return -1;
  const PackEntry *e=find_loaded(relative);if(!e)return -1;
- unsigned char h[26];
- if(fseek(reader->file,(long)e->offset,SEEK_SET) || fread(h,1,sizeof(h),reader->file)!=sizeof(h))return -1;
+ unsigned char *h=reader->probe.header;
+ reader->probe.entry=NULL;
+ if(fseek(reader->file,(long)e->offset,SEEK_SET) ||
+    fread(h,1,sizeof(reader->probe.header),reader->file)!=sizeof(reader->probe.header))return -1;
  if(memcmp(h,"\211PNG\r\n\032\n",8) || memcmp(h+12,"IHDR",4))return -1;
+ reader->probe.entry=e;
  return h[25];
 }
 void sprite_pack_reader_close(SpritePackReader *reader){

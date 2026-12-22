@@ -77,8 +77,6 @@ static void battle_tech_discount_spend(Seed*s){(void)s;}
 static int gift;
 static Game g;
 static int sounds, effects;
-static void battle_guide_planted(Game*w){(void)w;}
-static void battle_guide_picked_sun(void){}
 static void audio_sfx_play_pick(const char *s,int n){assert(!strcmp(s,"Sun")&&n==4);sounds++;}
 static void shovel_drop(Game*w,int n){(void)w;(void)n;effects++;}
 static void battle_actions_cancel_cannon(void*a){(void)a;}

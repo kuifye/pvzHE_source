@@ -1982,19 +1982,22 @@ typedef struct {
 	 * 僵尸只打气球（等价于原作对空时 catapultHeight=400 的越顶抛射）；
 	 * 气球全部落地/打爆后，飞行中的刺立刻恢复能打地面，不会白白飞出屏。
 	 * 由 fire_bullet_proj() 按发射者类型静态写入，其余弹 memset 为 0。 */
-	int air_first;
+	int air_first;    /* 0: ordinary, 1: air first, 2: terrain-aware cactus needle */
 
 	/* v283：仙人掌族打高台僵尸时的「高弹道」标记。
 	 * 维护者口径（2026-11-14）：「仙人掌攻击高处的单位时，弹道会抬升
 	 * 63 像素（骄阳仙人掌 77），并且不会再因为地形变化导致子弹位置改变」。
 	 * 出膛那一刻已经按这个高度抬好（fire_bullet_proj 里处理），所以飞行中
-	 * 现版用实际出膛高度判台沿；此位保留用于旧状态布局，不是穿墙许可。
+	 * 高台刺用此位越过台沿，普通/寒冰刺再独立按目标行展开。屋顶仍验高度。
 	 * 这样就不会出现「刺先贴地飞、一过高台台阶忽然跳高 39px」的突兀感。 */
 	int terrain_lock;
 
 	/* 仅坚果球贴坡需要的上次地形偏移（屏幕像素），不是平面弹的飞行高度。
 	 * 贴坡按差值平移 y 和 target_y，不走平面弹的撞墙判定。 */
-	float terrain_y;
+	union {
+		float terrain_y;
+		float ice_arc_seconds; /* exclusive with nutpult; keep the checkpoint layout */
+	};
 
 	/* v283：1 = 这一发不带灼烧（火炬坚果 PlantFirenut 点出来的火豌豆）。
 	 * 维护者 2026-11-14：「把火炬坚果的灼伤伤害去掉」——直伤 40 与
@@ -2280,6 +2283,7 @@ typedef struct {
 	int chest_n;
 	ChestStored chest[CHEST_MAX];
 } Bullet;
+enum { AIR_FIRST_TERRAIN_ARC = 2, AIR_FIRST_ICE_ARC = AIR_FIRST_TERRAIN_ARC };
 #define BULLET_CAMP_PLANT  0
 #define BULLET_CAMP_ZOMBIE 1
 

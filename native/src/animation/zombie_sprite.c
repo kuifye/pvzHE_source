@@ -511,6 +511,28 @@ void zombie_sprite_prune_level_pages(const int *types, int count) {
     png_sprite_cache_drop_matching(zombie_page_outside_roster, &roster);
 }
 
+static int zs_dolphisn(int type) {
+    return type>=0 && type<ZS_COUNT && ZSPR[type].folder &&
+           !strcmp(ZSPR[type].folder,"ZombieDolphiSN");
+}
+
+/* These are phases, not random walk variants. In particular, never draw
+ * the submerged head on land, or choose UpToEat for a sustained bite. */
+static const struct ZSClip *dolphisn_clip(const struct ZSpr *z,int st) {
+    const int walk = st==ZS_WALK || st==ZS_WALK_NOARM;
+    if (!walk && st!=ZS_EAT && st!=ZS_EAT_NOARM && st!=ZS_ATTACK) return NULL;
+    const char *suffix=walk ? (g_zs_in_pool && !g_zs_dolphin ? "_SwimWalk.png" :
+                               g_zs_dolphin ? "_DolphinWalk.png" : "_Walk.png")
+                            : (g_zs_in_pool ? "_SwimEat.png" : "_Eat.png");
+    int base=walk ? ZS_WALK : ZS_EAT;
+    for (int i=0;i<z->clip_count[base];++i) {
+        const struct ZSClip *c=&ZSCLIP[z->clip_start[base]+i];
+        const char *tail=c->file ? strrchr(c->file,'_') : NULL;
+        if (tail && !strcmp(tail,suffix)) return c;
+    }
+    return NULL;
+}
+
 static const struct ZSClip *zs_pick(int type, int st, int var) {
     if(st==ZS_SNORKEL_SWIM)return snorkel_swim_clip(type);
     if(type>=0 && type<ZS_COUNT && ZSPR[type].folder && !strcmp(ZSPR[type].folder,"ZombieBobsledTeam")){
@@ -528,6 +550,10 @@ static const struct ZSClip *zs_pick(int type, int st, int var) {
 	if (type < 0 || type >= ZS_COUNT || st < 0 || st >= ZS_NSTATES) return NULL;
 	const struct ZSpr *z = &ZSPR[type];
 	if (!z->folder) return NULL;
+    if (zs_dolphisn(type)) {
+        const struct ZSClip *exact=dolphisn_clip(z,st);
+        if (exact) return exact;
+    }
 	/* v193f：还骑着海豚、且已经在水里时不潜水 —— 水面滑行用 DolphinWalk 条，
 	 * 优先于下面的 SwimWalk 替换（骑乘姿势本身就是「浮在水上」的）。
 	 * 岸上仍用普通 Walk：原作海豚是入水才冒出来的（Walk 条里没有海豚）。 */
@@ -1343,6 +1369,38 @@ float zombie_sprite_dolphin_sec(int type, int st) {
 	return (float)c->frames / fps;
 }
 
+/* 329x272 DolphiSN pages: the common ZSPR anchor (188.5,243) belongs
+ * to neither the swimming head nor the mounted body. Median visible
+ * edges are fixed per loop; keep the authored bob instead of bounding
+ * each frame. Transition end points anticipate the logical 64/104-unit
+ * step that occurs only when the corresponding animation finishes. */
+static float dolphisn_blend(int frame,int first,int last) {
+    float t=fminf(1.f,fmaxf(0.f,(float)(frame-first)/(last-first)));
+    return t*t*(3.f-2.f*t);
+}
+
+static void dolphisn_anchor(int type,int st,int frame,float *ax,float *ay) {
+    const struct ZSpr *z=&ZSPR[type];
+    const float unit=z->ref_h/z->world_h;
+    *ax=z->ref_cx; *ay=195.f;
+    if (st==ZS_DOLPHIN_JUMP_IN) {
+        float t=dolphisn_blend(frame,3,19);
+        *ax+=(136.f+64.f*unit-*ax)*t;
+        *ay+=(242.f-*ay)*t;
+    } else if (st==ZS_DOLPHIN_RUN || st==ZS_DOLPHIN_JUMP) {
+        float t=st==ZS_DOLPHIN_RUN ? 0.f : dolphisn_blend(frame,14,22);
+        *ax=136.f+(23.f+104.f*unit-136.f)*t;
+        *ay=242.f-56.f*t;
+    } else if (st==ZS_DOLPHIN_UP_EAT) {
+        float t=dolphisn_blend(frame,0,11);
+        *ax=195.5f-14.5f*t; *ay=135.f+8.f*t;
+    } else if (g_zs_in_pool && (st==ZS_EAT || st==ZS_EAT_NOARM || st==ZS_ATTACK)) {
+        *ax=181.f; *ay=143.f;
+    } else if (g_zs_in_pool && !g_zs_dolphin && (st==ZS_WALK || st==ZS_WALK_NOARM)) {
+        *ax=195.5f; *ay=135.f;
+    }
+}
+
 static int draw_dolphin_state(int type, float cx, float top, float h,
                               int st, float anim_t, int facing_right) {
 	const ZDolphinClip *c = zs_dolphin_state_clip(type, st);
@@ -1350,14 +1408,16 @@ static int draw_dolphin_state(int type, float cx, float top, float h,
 	float scale = h / zs_ref_h(type);
 	float sx = scale * g_zs_sx;
 	float sy = scale * g_zs_sy;
-	float x = cx + (facing_right ? 1.0f : -1.0f) * ZSPR[type].ref_cx * sx;
-	float y = (top + h) - ZSPR[type].foot_y * sy;
 	AnimClip timing = { c->file, c->frames, c->loop,
 	                    (double)(c->fps > 0.0f ? c->fps : 12.0f), NULL, 0 };
     png_sprite_cache_workset_timing(timing.loop,(float)timing.fps);
 	int frame = anim_clip_frame(&timing, anim_t);
 	if (!c->loop && frame >= c->frames) frame = c->frames - 1;
 	if (frame < 0) frame = 0;
+    float ax=ZSPR[type].ref_cx, ay=ZSPR[type].foot_y;
+    if (zs_dolphisn(type)) dolphisn_anchor(type,st,frame,&ax,&ay);
+    float x=cx+(facing_right?1.f:-1.f)*ax*sx;
+    float y=top+h-ay*sy;
 	ZBClip tmp = { c->file, c->frames, (c->fps > 0.0f ? c->fps : 12.0f), 0 };
 	/* Missing PNG is consumed (never switch to unrelated Walk), but it
      * must not replace the last complete pose snapshot. */
@@ -1569,8 +1629,8 @@ static int draw_swan_state(int type, float cx, float top, float h,
 	return 1;
 }
 
-/* v324c：植物头僵尸的待机 / 开火。整帧条直接画（头已经烘进帧里），
- * 缺页时返回 1 不回落地面 body —— 否则会闪一帧「三个头不见的走路」。 */
+/* v324c：植物头僵尸的待机 / 开火。加载中等待精确页；分片和整条均
+ * 确认不存在后，返回 0，让调用方走这一只僵尸自己的 Walk 分层。 */
 static int draw_pea_state(int type, float cx, float top, float h,
                           int st, float anim_t, int facing_right) {
 	if (type < 0 || type >= ZS_COUNT || !ZSPR[type].folder) return 0;
@@ -1586,7 +1646,11 @@ static int draw_pea_state(int type, float cx, float top, float h,
 	AnimClip timing = { c->file, c->frames, c->loop, (double)c->fps, NULL, 0 };
 	png_sprite_cache_workset_timing(timing.loop, (float)timing.fps);
 	int frame = anim_clip_frame(&timing, anim_t);
-	png_sprite_page_request_ex(c->file, c->frames, frame, 0);
+	/* Page-only requests never request the legacy strip, leaving the state
+	 * PENDING forever on old packs. exact_ex queues the strip only after
+	 * a confirmed missing page; it never decodes or borrows a nearby frame. */
+	int local, count;
+	(void)png_sprite_page_exact_ex(c->file, c->frames, frame, &local, &count, 0);
 	int body_state = png_sprite_page_state(c->file, c->frames, frame);
 	/* 页在数据包里根本没有（旧数据包 / 没重跑 package_data）：退回分层
 	 * Walk/Eat，别让这只僵尸整只消失。ABSENT 是永久状态，不是「加载中」，
@@ -1893,6 +1957,8 @@ static int draw_zombie_legacy(int type, float cx, float top, float h,
 	 * 水平按站立姿态中心对齐 cx，而不是 cell 中心（cell 左右也可能被
 	 * 倒地的尸体撑偏）。 */
 	float foot_y = ZSPR[type].foot_y;
+    float ref_x = ZSPR[type].ref_cx;
+    if (zs_dolphisn(type)) dolphisn_anchor(type,st,0,&ref_x,&foot_y);
 	/* Polevaulter's common canvas includes a long pole and a large empty lower
 	 * margin. In the existing 176px land sheets, grounded Walk/Eat and Run
 	 * feet are around y=119; the generic y=140.9 anchor floats above ground.
@@ -1919,7 +1985,7 @@ static int draw_zombie_legacy(int type, float cx, float top, float h,
 		 !strcmp(ZSPR[type].folder, "ZombieGargantuarZamboniRedEyes")))
 		foot_y += (float)th * (7.0f / 196.0f);   /* v80：同上，按相对比例 */
 	float y = (top + h) - foot_y * scale * g_zs_sy;
-	float x = cx - ZSPR[type].ref_cx * scale * g_zs_sx;
+	float x = cx - ref_x * scale * g_zs_sx;
     /* Wider DuckRider pages restore the previously filtered duck front.
      * Shift only the canvas origin; body size and its old world anchor stay. */
     float source_dx=0.0f;
@@ -1933,7 +1999,7 @@ static int draw_zombie_legacy(int type, float cx, float top, float h,
 	int mirrored = (st == ZS_DISCO_MOONWALK) || facing_right;
     /* T39: exact same screen-space anchor for body, shield and hands.
      * Both reference offset and squash factor must be applied to all. */
-    float mirrored_x = cx + ZSPR[type].ref_cx * scale * g_zs_sx;
+    float mirrored_x = cx + ref_x * scale * g_zs_sx;
     mirrored_x-=source_dx;
     sprite_draw_stats_record(tex,0);
     if (use_atlas) {
@@ -2042,6 +2108,7 @@ static int draw_zombie_layered(int type, float cx, float top, float h,
                                float armor_ratio, int arm_off,
                                int facing_right, int imp_thrown,
                                unsigned int visual) {
+    if (type < 0 || type >= ZS_COUNT || !ZSPR[type].folder) return 0;
     /* 这些状态要走整帧重合成的专用条（__noarm / __noimp / DISCO / DIGGER），
      * 分层底图没有对应版本，交给旧路径，避免拼出错误的身体。 */
     if (arm_off || imp_thrown || st >= ZS_NSTATES) return 0;
@@ -2155,10 +2222,12 @@ static int draw_zombie_layered(int type, float cx, float top, float h,
         return -1;
 
     float scale = h / zs_ref_h(type);
-    float y = (top + h) - ZSPR[type].foot_y * scale * g_zs_sy;
-    float x = cx - ZSPR[type].ref_cx * scale * g_zs_sx;
+    float ax=ZSPR[type].ref_cx, ay=ZSPR[type].foot_y;
+    if (zs_dolphisn(type)) dolphisn_anchor(type,st,0,&ax,&ay);
+    float y = (top + h) - ay * scale * g_zs_sy;
+    float x = cx - ax * scale * g_zs_sx;
     int mirrored = facing_right;
-    float mirrored_x = cx + ZSPR[type].ref_cx * scale * g_zs_sx;
+    float mirrored_x = cx + ax * scale * g_zs_sx;
 
 
     for (int i = 0; i < n; ++i) {
@@ -2448,7 +2517,10 @@ static int draw_zombie_sprite_impl(int type, float cx, float top, float h,
     /* 目标状态的某一层尚未就绪（-1）、或本帧被降级（degraded）、或没有
      * 可用 clip（0）：整只复用上一次「完整且正确」的视觉状态，直到新页
      * 加载完成。绝不逐层借帧、绝不换阶段。 */
-    if (sn->valid && zvs_compatible(sn, g_zs_identity, type)) {
+    /* After a vault the cached generic pose may still be the pre-entry
+     * land walk. Defer to the last complete special pose instead. */
+    if (sn->valid && zvs_compatible(sn, g_zs_identity, type) &&
+        !((sn->in_pool!=g_zs_in_pool || sn->dolphin!=g_zs_dolphin) && zs_dolphisn(type))) {
         g_zvs.replay = 1;png_sprite_cache_workset_replay(1);
         g_zvs.force_frame = sn->frame;
         g_zvs.force_stage = sn->stage;
@@ -2552,7 +2624,11 @@ static int draw_zombie_sprite_profiled(int type,float cx,float top,float h,int s
         int saved_pool = g_zs_in_pool, saved_dolphin = g_zs_dolphin;
         g_zs_in_pool = last->in_pool;
         g_zs_dolphin = last->dolphin;
-        int discontinuity=last->st==ZS_JUMP && st!=ZS_JUMP;
+        /* The terminal dolphin art includes the step. Replaying it at
+         * the already advanced logical x would move the rider twice. */
+        int discontinuity=(last->st==ZS_JUMP && st!=ZS_JUMP) ||
+            (last->st!=st && (last->st==ZS_DOLPHIN_JUMP_IN || last->st==ZS_DOLPHIN_JUMP)
+             && zs_dolphisn(type));
         (void)draw_zombie_sprite_impl(type,discontinuity?last->cx:cx,discontinuity?last->top:top,discontinuity?last->h:h,last->st,last->var,last->time,
             last->armor_alive,last->armor_ratio,last->arm_off,last->facing_right,last->imp_thrown);
         g_zs_in_pool = saved_pool;

@@ -13,6 +13,7 @@
 #include "gameplay/challenge_wave.h"  /* v129：挑战关动态池 / 事件出怪 */
 #include "gameplay/challenge_balance.h" /* v245：挑战关出怪减半 / 压波 / 卡池补底座 */
 #include "gameplay/wave_events.h"       /* v132：8 类波次事件 */
+#include "orig/td_portal_levels.h"
 #include "gameplay/lookstar_rules.h"
 #include "battle_hammer.h"  /* v167：锤僵尸关的僵尸改从墓碑冒出 */
 #include "battle_checkpoint.h"  /* v194：SURV_ST_* 与波次状态快照接口 */
@@ -945,6 +946,28 @@ static int grave_pick_any(const Game *world, int *row, int *col,
 	return 1;
 }
 
+/* Only skip preparation waves with no work. Static groups are only one
+ * spawn source: dynamic groups and events use pre-compression wave IDs. */
+static int wave_has_opening_work(const TowerDefenseLevelConfig *level,
+                                 const TowerDefenseLevelWaveManagerConfig *wm, int idx) {
+    if (battle_wave_is_huge(wm,idx)) return 1;
+    const char *name = level->name;
+    if (!name) return 0;
+    int wave = battle_wave_source_index(idx);
+    if (challenge_wave_has_spawns(name,wave)) return 1;
+    const TDGraveEvent *grave;
+    if (challenge_grave_events(name,wave,&grave,1)) return 1;
+    for (int i=0; i<TD_GRAVE_EVENT_COUNT; ++i)
+        if (TD_GRAVE_EVENTS[i].wave==wave && !strcmp(name,TD_GRAVE_EVENTS[i].level)) return 1;
+    for (int i=0; i<WAVE_EVENT_COUNT; ++i)
+        if (WAVE_EVENTS[i].wave==wave && !strcmp(name,WAVE_EVENTS[i].level)) return 1;
+    for (int i=0; i<TD_PORTAL_SPAWN_COUNT; ++i)
+        if (TD_PORTAL_SPAWNS[i].wave==wave && !strcmp(name,TD_PORTAL_SPAWNS[i].level)) return 1;
+    for (int i=0; i<TD_PORTAL_CHANGE_COUNT; ++i)
+        if (TD_PORTAL_CHANGES[i].wave==wave && !strcmp(name,TD_PORTAL_CHANGES[i].level)) return 1;
+    return 0;
+}
+
 void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
                         float dt, const BattleWaveEffects *effects) {
 		/* v97 大波号角：原作先播 WaveHuge，等 4 秒再播 WaveHugeBegin
@@ -1046,6 +1069,12 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 	if (world->wave_idx == 0) {
 		int first = 0;
 		while (first < wm->waveCount && wm->wave[first].spawnCount == 0) first++;
+		/* All-static-empty maps already start at wave zero. Leave them alone. */
+		if (first < wm->waveCount) {
+			for (int i=0; i<first; ++i) {
+				if (wave_has_opening_work(level,wm,i)) { first=i; break; }
+			}
+		}
 		if (first > 0 && first < wm->waveCount) {
 			world->wave_idx = first;
 			world->wave_timer = 0.0f;
@@ -1078,13 +1107,10 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 			 * 且发波后至少过了 400 帧(4s)，把剩余倒计时压到 200 帧(2s)。
 			 * 旗帜波不提前（原版 canSkipWave 要 !isNextWaveFlag），
 			 * 号角 / 横幅仍由下方 huge_wave 分支照常播放。 */
-			int flag_step = (int)wm->flagWaveInterval;
-			int next_is_flag = (flag_step > 0 &&
-			    (world->wave_idx + 1) % flag_step == 0);
 			int skip_ready = (enemy_alive == 0) || (hp_frac <= WAVE_SKIP_HP_FRAC);
-			if (skip_ready && (!next_is_flag || enemy_alive == 0) &&
-			    world->wave_timer >= WAVE_SKIP_AFTER_SEC &&
-			    world->wave_countdown > WAVE_SKIP_TO_SEC)
+			if (skip_ready && world->wave_timer >= WAVE_SKIP_AFTER_SEC &&
+			    world->wave_countdown > WAVE_SKIP_TO_SEC &&
+			    (enemy_alive == 0 || !battle_wave_is_huge(wm,world->wave_idx)))
 				world->wave_countdown = WAVE_SKIP_TO_SEC;
 			/* 双门限：常规倒计时到点 **且** 清场后过了宽限。
 			 * 即使前一波瞬间清空，也要 4s 保护 + 2s 压缩 = 约 6s
@@ -1113,11 +1139,10 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 			 *
 			 * 现在改成两步：先在真正 spawn 之前把横幅点亮、把出怪压后
 			 * WAVE_BANNER_LEAD_SEC；计时归零后才走下面的原出怪流程。横幅
-			 * 判定用的是与下面完全相同的两条公式（旗帜波取模 / 终波），
+			 * 与出怪和进度条共用显式旗手 / 周期旗判定，末波仍优先播末波字幕，
 			 * 所以不会出现「先亮了字幕这波其实不大」的错位。
 			 * 旗帜阳光豆（wave_force）强推时不等字幕，保持原「立刻发波」语义。 */
-			int hold_huge = (wm->flagWaveInterval > 0 &&
-			                 (world->wave_idx + 1) % (int)wm->flagWaveInterval == 0);
+			int hold_huge = battle_wave_is_huge(wm, world->wave_idx);
 			int hold_final = (world->wave_idx + 1 >= wm->waveCount);
 			if ((hold_huge || hold_final) && !world->wave_force &&
 			    world->wave_banner_t <= 0.0f) {
@@ -1129,7 +1154,8 @@ void battle_wave_update(Game *world, const TowerDefenseLevelConfig *level,
 				audio_sfx_play(hold_huge ? "WaveHuge" : "WaveFinal");
 				huge_delay = WAVE_BANNER_SEC;
 			}
-			if (world->wave_spawn_hold > 0.0f) do_spawn = 0;
+			if (world->wave_force) world->wave_spawn_hold = 0.0f;
+			else if (world->wave_spawn_hold > 0.0f) do_spawn = 0;
 		}
 		if (do_spawn) {
 			/* v245：挑战关压波后，事件 / 动态池 / 墓碑表都按**原表波号**

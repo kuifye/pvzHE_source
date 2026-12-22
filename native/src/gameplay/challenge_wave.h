@@ -7,6 +7,10 @@
 
 #include "orig/td_challenge_levels.h"
 
+/* True when the original (uncompressed) wave has a dynamic spawn group.
+ * Metadata only: never draw RNG or construct a throwaway spawn plan. */
+int challenge_wave_has_spawns(const char *level, int wave);
+
 /* 把 (level, wave) 上的 Dynamic.ZombiePool / BungiSpawnZombie /
  * GridSpawnZombie / GravestoneSpawnZombie 展开成具体出怪列表。
  * out[] 由调用方给栈缓冲；返回条数（0 = 本波没有动态出怪）。 */

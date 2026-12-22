@@ -46,6 +46,7 @@
  *   详见 docs-开发日志/V313_RICHWOOD_NERF_20261115.md。
  * ========================================================================= */
 void battle_richwood_update(Game *g, float dt, const BattleProjectileSlots *active);
+void battle_richwood_retry(Game *g, float dt);
 void battle_richwood_on_hit(Game *g, Bullet *b, Zombie *z);
 
 #endif /* BATTLE_RICHWOOD_H */

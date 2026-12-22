@@ -122,14 +122,6 @@ static Sun *spawn_sun_kind(Game *world, float x, float y, int value,
 	return NULL;
 }
 
-int battle_world_drop_guide_sun(Game *world){
-	/* Visible from its first frame, clear of the seed bank, falls like a sky sun. */
-	Sun *s=spawn_sun_kind(world,480.0f,80.0f,25,0,1,0,0);
-	if (!s)return 0;
-	s->auto_collect_timer=-1.0f;
-	return 1;
-}
-
 void battle_world_spawn_sun(Game *world, float x, float y, int value) {
 	spawn_sun_kind(world, x, y, value, 0, 0, 0, 0);
 }
@@ -1270,13 +1262,10 @@ void battle_world_update_conveyor(Game *world, float dt, unsigned int (*random_u
     battle_world_conveyor_spawn_seed(world,name);
 }
 
-#include "battle_tutorial.h"
 void battle_world_update_sky(Game *world, const TowerDefenseLevelConfig *level, float dt, float *sky_timer, float (*random_float)(float,float)) {
 	/* v133：胜利结算期间连计时器都不推进，避免 sky_timer 攒过一整个周期后
 	 * 在下一关/重开时立刻吐出一颗阳光。battle_tick 里也已限定 was_playing。 */
 	if (!battle_world_drops_enabled(world)) return;
-	if (battle_guide_waiting_first_plant() && world->seed_count>0 &&
-	    world->sun >= world->seeds[1].cost){*sky_timer=0.0f;return;}
 	/* --- 天空阳光 --- */
 	/* v129：VampireMapVampire.tres 的 useSunFall=false，吸血鬼关不掉天空阳光。 */
 	if (level->sunManager.open && battle_map_sun_fall(level)) {

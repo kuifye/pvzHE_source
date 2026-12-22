@@ -10,8 +10,9 @@
  * running, every call here is a cheap no-op and the original synchronous
  * decode runs unchanged. */
 void png_decode_worker_start(void);
-/* Render-thread only: reopens the pack handle if start() could not get one.
- * Cheap when the handle already exists. */
+/* Render-thread only: try a failed start once after a cooldown; independently
+ * retry missing pack handles at a bounded rate. stop() disarms both paths.
+ * No clock or I/O after a successful start with a reader. */
 void png_decode_worker_ensure_reader(void);
 void png_decode_worker_stop(void);
 int  png_decode_worker_running(void);

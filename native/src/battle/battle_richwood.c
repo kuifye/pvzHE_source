@@ -1,6 +1,7 @@
 /* v310 宝藏树桩（PlantRichwood）：吞直射弹 -> 宝箱弹 -> 命中分两批爆弹。
  * 设计依据见 battle_richwood.h 顶部注释。 */
 #include <math.h>
+#include <float.h>
 #include <string.h>
 
 #include "battle_richwood.h"
@@ -30,6 +31,10 @@
 /* v313：6 发拆成两批各 3 发，第二批延迟 0.2 秒从同一个命中点放出。
  * 两批发射点相同但散开偏移按 k=0..5 连续取值，看起来是「两波齐射」。 */
 #define CHEST_BURST_DELAY 0.2f
+/* Positive ready-now sentinel: older builds can still dispatch this batch,
+ * and a zero/negative timer still means a vacant checkpoint slot. */
+#define CHEST_FIRST_RETRY FLT_MIN
+#define CHEST_SECOND_RETRY (2.0f * FLT_MIN)
 
 /* v313 平衡裁定：原作 ChestDefault.tres 的 baseDamage 是 100。
  * 图鉴「每 6 枚换 1 枚宝箱弹」+「命中后爆出收集的子弹」意味着 6 发子弹
@@ -158,7 +163,16 @@ static void richwood_lock_target(Game *g, Bullet *b) {
  * 否则 update_straight 会把所有其它僵尸都过滤掉，宝箱弹只能空飞出屏，
  * 玩家那 6 发子弹就白白没了。解除后回退成普通直线弹碰谁打谁。 */
 static void richwood_target_upkeep(Game *g, Bullet *b) {
-    if (!b->chest_bullet || !b->has_target) return;
+    if (!b->chest_bullet) return;
+    /* A contact held for capacity remains a real chest, never a used=0
+     * pseudo-slot. If its victim leaves, resume flight rather than lock up. */
+    if (b->speed == 0.0f) {
+        Zombie *held = b->has_target ? battle_zombie_resolve(g->zombies,b->target_id) : NULL;
+        if (!held || held->row != b->row || fabsf(held->x-b->x) >= b->hit_radius ||
+            !battle_projectile_target_allowed(held,b,BATTLE_TARGET_ACQUIRE))
+            b->speed = CHEST_SHOT_SPEED;
+    }
+    if (!b->has_target) return;
     Zombie *t = battle_zombie_resolve(g->zombies, b->target_id);
     if (!t || !battle_projectile_target_allowed(t, b, BATTLE_TARGET_ACQUIRE) ||
         t->x < b->x - b->hit_radius) {
@@ -167,29 +181,51 @@ static void richwood_target_upkeep(Game *g, Bullet *b) {
     }
 }
 
-/* v313：第二批爆弹的延迟队列。dt 用战斗主循环的真实帧间隔。 */
-static void richwood_pending_update(Game *g, float dt) {
-    if (!g) return;
-    for (int i = 0; i < RICHWOOD_PENDING_MAX; ++i) {
-        RichwoodPending *q = &g->richwood_pending[i];
-        if (q->t <= 0.0f) continue;
-        q->t -= dt;
-        if (q->t > 0.0f) continue;
+static void richwood_drain(Game *g, RichwoodPending *q) {
+    const int first = q->t == CHEST_FIRST_RETRY;
+    int done = 0;
+    while (done < q->n) {
+        int k = (first ? RICHWOOD_BURST_HALF : CHEST_MAX) - q->n + done;
+        if (!q->shot[done].ptype || q->shot[done].ptype>=TD_PROJECTILE_COUNT) {
+            ++done;
+            continue;
+        }
+        if (!richwood_burst_one(g,q->row,q->x,q->y,k,&q->shot[done])) break;
+        ++done;
+    }
+    if (done < q->n) {
+        for (int k=0;k+done<q->n;++k) q->shot[k]=q->shot[k+done];
+        q->n -= done;
+        if (!first) q->t = CHEST_SECOND_RETRY;
+    } else {
+        q->n = 0;
         q->t = 0.0f;
-        int done = 0;
-        while (done < q->n) {
-            if (!richwood_burst_one(g, q->row, q->x, q->y,
-                                    RICHWOOD_BURST_HALF + done, &q->shot[done])) break;
-            done++;
+    }
+}
+
+/* Retry overflow before competing new shots can take every vacated slot.
+ * No time advances here; the ordinary two-batch path stays in its old phase. */
+void battle_richwood_retry(Game *g, float dt) {
+    if (!g || dt<=0.0f) return;
+    for (int i=0; i<RICHWOOD_PENDING_MAX; ++i) {
+        RichwoodPending *q=&g->richwood_pending[i];
+        if (q->n>0 && q->n<=RICHWOOD_BURST_HALF &&
+            (q->t==CHEST_FIRST_RETRY || q->t==CHEST_SECOND_RETRY))
+            richwood_drain(g,q);
+    }
+}
+
+static void richwood_pending_update(Game *g, float dt) {
+    for (int i=0; i<RICHWOOD_PENDING_MAX; ++i) {
+        RichwoodPending *q=&g->richwood_pending[i];
+        if (q->t<=0.0f) continue;
+        if (q->n<=0 || q->n>RICHWOOD_BURST_HALF){q->n=0;q->t=0;continue;}
+        if (q->t!=CHEST_FIRST_RETRY) {
+            q->t -= dt;
+            if (q->t>0.0f) continue;
+            q->t=0.0f;
         }
-        if (done >= q->n) {
-            q->n = 0;                       /* 全部放出，槽位归还 */
-        } else {
-            /* 弹池满：把没发出去的挪到队首，下一帧继续，绝不丢子弹。 */
-            for (int k = 0; k + done < q->n; ++k) q->shot[k] = q->shot[k + done];
-            q->n -= done;
-            q->t = 1.0f / 60.0f;
-        }
+        richwood_drain(g,q);
     }
 }
 
@@ -198,6 +234,14 @@ static void richwood_pending_update(Game *g, float dt) {
  * 下一帧原样重试，绝不把玩家那 6 发子弹凭空抹掉。 */
 static int richwood_fire(Game *g, Plant *p, int r, int c, float cx, int cp) {
     if (!g || !p || p->chest_n < CHEST_MAX || !cp) return 0;
+    /* A nearly saturated board must keep at least one non-chest slot for
+     * outstanding batches to make progress. Never discard the plant's six. */
+    int room=0;
+    for (int i=0; i<BULLET_COUNT && room<2; ++i) {
+        const Bullet *shot=&g->bullets[i];
+        if (!shot->used || (!shot->chest_bullet && !shot->mote)) ++room;
+    }
+    if (room<2) return 0;
     const float y = terrain_cell_shot_y(g,r,c);
     Bullet *nb = richwood_spawn(g, r, cx, y, cp, CHEST_DMG, 0);
     if (!nb) return 0;
@@ -275,7 +319,33 @@ void battle_richwood_update(Game *g, float dt, const BattleProjectileSlots *acti
 }
 
 void battle_richwood_on_hit(Game *g, Bullet *b, Zombie *z) {
-    if (!g || !b || !b->chest_bullet) return;
+    if (!g || !b || !b->used || !b->chest_bullet) return;
+    const int n = b->chest_n < CHEST_MAX ? b->chest_n : CHEST_MAX;
+    const int first = n < RICHWOOD_BURST_HALF ? n : RICHWOOD_BURST_HALF;
+    RichwoodPending *free_q[2];
+    int count=0;
+    for (int i=0;i<RICHWOOD_PENDING_MAX && count<2;++i) {
+        RichwoodPending *q=&g->richwood_pending[i];
+        if (q->t<=0.0f) free_q[count++]=q;
+    }
+    /* Reserve before applying damage. If only the delayed batch fits the
+     * queue, all first shots must fit in free slots excluding this chest. */
+    const int tails = n>first;
+    int room=0;
+    if (count==tails)
+        for (int i=0;i<BULLET_COUNT && room<first;++i)
+            if (!g->bullets[i].used) ++room;
+    if (count<tails || (count==tails && room<first)) {
+        if (z && !b->has_target) {
+            for (int k=0;k<ZOMBIE_COUNT;++k) if (&g->zombies[k]==z) {
+                b->target_id=battle_zombie_handle(g->zombies,k);
+                b->has_target=1;
+                break;
+            }
+        }
+        b->speed=0.0f;
+        return;
+    }
 
     /* 原作 TowerDefenseCharacterEventHitBack：length=0.15 格、time=0.1 秒。
      * 与三叶草 / 坚果投手同源，复用僵尸的 push_v / push_t 击退通道。 */
@@ -287,27 +357,28 @@ void battle_richwood_on_hit(Game *g, Bullet *b, Zombie *z) {
     /* TowerDefenseCharacterEventExplodeProjectileFromMetaData：把收纳的子弹
      * 从命中点放出来继续向前飞。v313 起拆成两批各 3 发：第一批立刻放，
      * 第二批进 Game 延迟队列，0.2 秒后从同一命中点放出。 */
-    const int n = b->chest_n < CHEST_MAX ? b->chest_n : CHEST_MAX;
-    for (int k = 0; k < RICHWOOD_BURST_HALF && k < n; ++k)
-        richwood_burst_one(g, b->row, b->x, b->y, k, &b->chest[k]);
-
-    if (n > RICHWOOD_BURST_HALF) {
-        int slot = -1;
-        for (int i = 0; i < RICHWOOD_PENDING_MAX; ++i)
-            if (g->richwood_pending[i].t <= 0.0f) { slot = i; break; }
-        if (slot < 0) {
-            /* 队列满（极端连爆）：立刻把第二批也放掉，绝不丢子弹。 */
-            for (int k = RICHWOOD_BURST_HALF; k < n; ++k)
-                richwood_burst_one(g, b->row, b->x, b->y, k, &b->chest[k]);
-        } else {
-            RichwoodPending *q = &g->richwood_pending[slot];
-            q->row = b->row;
-            q->x = b->x;  q->y = b->y;
-            q->n = 0;
-            for (int k = RICHWOOD_BURST_HALF; k < n; ++k)
-                q->shot[q->n++] = b->chest[k];
-            q->t = CHEST_BURST_DELAY;
+    int done=0;
+    for (int k=0;k<first;++k) {
+        if (!b->chest[k].ptype || b->chest[k].ptype>=TD_PROJECTILE_COUNT) {
+            ++done; /* Invalid legacy metadata is not a retryable resource shortage. */
+            continue;
         }
+        Bullet *shot=richwood_burst_one(g, b->row, b->x, b->y, k, &b->chest[k]);
+        if (!shot) break;
+        ++done;
+    }
+    int slot=0;
+    if (done<first) {
+        RichwoodPending *q=free_q[slot++];
+        q->row=b->row;q->x=b->x;q->y=b->y;q->t=CHEST_FIRST_RETRY;
+        q->n=first-done;
+        memcpy(q->shot,b->chest+done,q->n*sizeof(*q->shot));
+    }
+    if (tails) {
+        RichwoodPending *q=free_q[slot];
+        q->row=b->row;q->x=b->x;q->y=b->y;q->t=CHEST_BURST_DELAY;
+        q->n=n-first;
+        memcpy(q->shot,b->chest+first,q->n*sizeof(*q->shot));
     }
     /* 一发只爆一次：穿透弹 / 同帧重复命中都不能再放第二遍。 */
     b->chest_bullet = 0;

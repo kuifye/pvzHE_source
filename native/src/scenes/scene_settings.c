@@ -23,30 +23,28 @@ static int focus,drag=-1;
 static int unmuted[2]={255,180};
 static float failed;
 /* First-run modal; both front touch and controller use the same button geometry. */
-static int setup_page,setup_focus,setup_tier,setup_error;
-void player_setup_reset(void){setup_page=0;setup_focus=1;setup_tier=1;setup_error=0;}
-static int setup_count(void){return setup_page?2:4;}
+static int setup_focus,setup_error;
+void player_setup_reset(void){setup_focus=1;setup_error=0;}
+enum { SETUP_DIFFICULTIES = sizeof(difficulty_names)/sizeof(difficulty_names[0]) };
 static int setup_x(int n,int i){return (960-(n*120+(n-1)*12))/2+i*132;}
 void player_setup_update(void){
- int n=setup_count(),choice=-1;
+ int n=SETUP_DIFFICULTIES,choice=-1;
  int dx=input_repeat(SCE_CTRL_RIGHT)-input_repeat(SCE_CTRL_LEFT);
  if(dx)setup_focus=(setup_focus+n+dx)%n;
  if(inp.pressed&SCE_CTRL_CROSS)choice=setup_focus;
  if(inp.tap)for(int i=0;i<n;i++)
   if(ui_hit_rect(inp.tap_x,inp.tap_y,setup_x(n,i),271,120,48)){choice=i;break;}
  if(choice<0)return;
- if(!setup_page){setup_tier=choice;setup_page=1;setup_focus=0;return;}
- if(!profile_save_setup(setup_tier,choice==0)){setup_error=1;return;}
+ if(!profile_save_setup(choice)){setup_error=1;return;}
  audio_sfx_play("ButtonPress");
  if(app.scene==SCENE_PROFILES)app_goto(SCENE_MENU);
 }
 void player_setup_draw(void){
- const char *const yn[]={"开启教程","不开启"};
- int n=setup_count();
+ int n=SETUP_DIFFICULTIES;
  vita2d_draw_rectangle(0,0,960,544,RGBA8(0,0,0,165));
  ui_panel(171,170,618,200,RGBA8(43,51,35,250),RGBA8(218,201,135,255));
- draw_text_center(480,205,3.4f,RGBA8(255,243,201,255),setup_page?"是否开启新手教程？":"请选择游戏难度");
- for(int i=0;i<n;i++)pvz_nav_button(setup_x(n,i),271,120,48,setup_page?yn[i]:difficulty_names[i],i==setup_focus);
+ draw_text_center(480,205,3.4f,RGBA8(255,243,201,255),"请选择游戏难度");
+ for(int i=0;i<n;i++)pvz_nav_button(setup_x(n,i),271,120,48,difficulty_names[i],i==setup_focus);
  if(setup_error)draw_text_center(480,333,2,RGBA8(255,200,155,255),"设置未保存，请重试");
 }
 /* v285：两条音量栏各自独立上移 —— 音乐 184->165(-19)、声效 264->204(-60)，
@@ -75,7 +73,7 @@ static void set(int c,int v){
 static void choose_difficulty(int tier){
  if(tier<0 || tier>3 || tier==audio_settings_difficulty())return;
  if(profile_setup_tier()>=0){
-  if(!profile_save_setup(tier,profile_guide_enabled()))failed=3;
+  if(!profile_save_setup(tier))failed=3;
   else audio_sfx_play("ButtonPress");
   return;
  }

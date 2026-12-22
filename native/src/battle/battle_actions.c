@@ -281,7 +281,6 @@ static int collect_sun_at(BattleActions *ctx, float cx, float cy, float radius) 
 			s->fly_t = 0.0f;
 			s->fly_x0 = s->x;
 			s->fly_y0 = s->y;
-			battle_guide_picked_sun();
 			audio_sfx_play_pick("Sun", 4);
 			return 1;
 		}
@@ -450,7 +449,6 @@ static void plant_consume_card(BattleActions *ctx, Seed *sd, Packet *selected_pa
 		ctx->world->selected = 0;  /* 上一张是已耗掉的一次性卡，重新拿第一张。 */
 	}
 	battle_actions_clear_focus(ctx->world);
-	battle_guide_planted(ctx->world);
 }
 
 int battle_actions_cursor(BattleActions *ctx) {
@@ -1331,7 +1329,7 @@ void battle_actions_collect_suns(BattleActions *ctx) {
 		s->fly_y0 = s->y;
 		any = 1;
 	}
-	if (any) {audio_sfx_play_pick("Sun", 4);battle_guide_picked_sun();}
+	if (any) audio_sfx_play_pick("Sun", 4);
 }
 
 
@@ -1348,7 +1346,6 @@ int battle_actions_collect_sun_point(BattleActions *ctx, int sx, int sy) {
 			s->fly_t = 0.0f;
 			s->fly_x0 = s->x;
 			s->fly_y0 = s->y;
-			if(!s->insp)battle_guide_picked_sun();
 			audio_sfx_play_pick("Sun", 4);
 			return 1;
 		}

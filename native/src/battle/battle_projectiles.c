@@ -1131,7 +1131,7 @@ static inline float spread_muzzle_lift(const Bullet *b) {
 }
 
 void battle_projectile_advance_spread(Bullet *b, float dt) {
-    if (!b->spread) return;
+    if (!b->spread || b->air_first == AIR_FIRST_TERRAIN_ARC) return;
     const float lift = spread_muzzle_lift(b);
     b->spread_t += dt / BULLET_SPREAD_SEC;
     if (b->spread_t >= 1.0f) {
@@ -1145,8 +1145,108 @@ void battle_projectile_advance_spread(Bullet *b, float dt) {
     b->y = b->spread_y0 + (b->spread_y1 - b->spread_y0) * e - lift;
 }
 
+static void straight_hit(const BattleProjectileWorld *world, Bullet *b, Zombie *hit,
+                         const BattleProjectileEffects *effects);
+
+/* Terrain-aware cactus: follow a single visible path in the assigned lane.
+ * No target is kept across ticks. Source and destination can have different
+ * ground projections, and a balloon may land while the needle is in flight. */
+static void update_cactus_needle(const BattleProjectileWorld *world, Bullet *b, float dt,
+                              const BattleProjectileEffects *effects) {
+    Zombie *aim = NULL;
+    float distance = INFINITY;
+    ProjectileRowCandidateQuery row = projectile_query(world,b->row,b->row,1,1);
+    for (int k=projectile_row_candidate_next(&row); k>=0;
+         k=projectile_row_candidate_next(&row)) {
+        Zombie *z=&world->zombies[k];
+        if ((z->row!=b->row && !z->boss_classic) ||
+            !battle_projectile_target_allowed(z,b,BATTLE_TARGET_ACQUIRE)) continue;
+        if (b->pierce_left>0 && (b->hitmask[k>>6] & (1ull<<(k&63)))) continue;
+        float ahead=(z->x-b->x)*b->dir;
+        if (ahead < -b->hit_radius) continue;
+        if (aim && (z->air != aim->air ? !z->air : ahead>=distance)) continue;
+        aim=z;
+        distance=ahead;
+    }
+    const float px=b->x, py=b->y;
+    /* After a piercing hit or on an empty flank, aim at the terrain
+     * ahead. Do not wait until the projectile is inside the wall to turn.
+     * A live target on this side of the slope still takes priority. */
+    /* Same chest anchor as the two-dimensional spike/volley contact test.
+     * Lateral lane travel never counts as vertical reach. */
+    const float base=cell_bottom(b->row)-S(59.f+(aim && aim->air ? 54.f : 0.f));
+    const float actual=base+S(terrain_surface_dy_x(world->map,b->row,aim?aim->x:b->x));
+    float chest=actual;
+    if (b->dir>0 && terrain_is_highland_cell(b->row,DAVE_HIGHLAND_C0)) {
+        const float far=W2SX(DAVE_HIGHLAND_X0+DAVE_HIGHLAND_COLS*DAVE_HIGHLAND_COL_W);
+        /* A target beyond the far lip must not lower the whole flight.
+         * Turn down near the exit, but collide only at its true height. */
+        if ((!aim && b->x<far) ||
+            (aim && aim->x>=far && b->x<far-S(DAVE_HIGHLAND_SLOPE_W)))
+            chest=base+S(terrain_hl_dy(b->row));
+    } else if (!aim && b->dir>0 && world->map && world->map->is_roof) {
+        chest=base+S(roof_dy_col(world->map,COLS-1));
+    }
+    if (b->ice_arc_seconds<=0.f || fabsf(chest-b->spread_y1)>S(10.f)) {
+        b->spread_y0=py;
+        b->spread_y1=chest;
+        b->spread_t=0.f;
+        /* A body already overlapping the back of the muzzle can leave the
+         * contact circle before the usual short drop. Keep the shot forward,
+         * but finish the turn earlier while horizontal overlap remains. */
+        float near_time=.125f;
+        if (distance<0.f)
+            near_time=fmaxf(.05f,fminf(near_time,(distance+b->hit_radius)/S(28.f)));
+        b->ice_arc_seconds=aim ? fminf(BULLET_SPREAD_SEC,
+            fmaxf(near_time,distance/fmaxf(b->speed,1.f))) : BULLET_SPREAD_SEC;
+    }
+    float left=(1.f-b->spread_t)*b->ice_arc_seconds;
+    float dx=b->speed*dt;
+    /* At bite range shorten the horizontal run, not the collision test.
+     * Leave enough frames to see the needle turn down from the muzzle. */
+    if (aim && left>0.f && (distance<0.f || fabsf(chest-py)>b->hit_radius*.5f)) {
+        float room=fmaxf(0.f,distance+b->hit_radius*.35f);
+        dx=fminf(dx,room*fminf(1.f,dt/left));
+    }
+    b->x+=dx*b->dir;
+    b->spread_t=fminf(1.f,b->spread_t+dt/b->ice_arc_seconds);
+    float t=b->spread_t;
+    /* Hermite easing: horizontal tangent at launch and on arrival. A small
+     * arch near the midpoint softens the fan, without an end bounce. */
+    float bend=t*(1.f-t);
+    float dy=b->spread_y1-b->spread_y0;
+    b->y=b->spread_y0+dy*t*t*(3.f-2.f*t)
+         -fminf(S(5.f),fabsf(dy)*.1f)*16.f*bend*bend;
+    if (t>=1.f) b->spread=0;
+    /* After the fan has opened most of the flight is flat. Do not pay
+     * for atan2f on every frame of that straight section. */
+    if (dt>0.f)
+        b->visual_rotation=b->y==py && b->x>=px ? 0.f : atan2f(b->y-py,b->x-px);
+    if (highland_wall_hit(world,b,px,py)) return;
+    /* ENDPOINT deliberately leaves contact untouched; only ENTRY replaces it. */
+    float contact=1.f;
+    if (aim && battle_segment_circle_contact(px,py,b->x,b->y,aim->x,actual,
+               b->hit_radius*b->hit_radius,&contact)!=BATTLE_CIRCLE_NONE) {
+        b->x=px+(b->x-px)*contact;
+        b->y=py+(b->y-py)*contact;
+        straight_hit(world,b,aim,effects);
+        return;
+    }
+    /* A raised top-row muzzle on a pot can lie above the map. Allow only
+     * the return arc to cross the top margin; side/bottom exits still cull. */
+    BattleProjectileBounds bounds=world->bounds;
+    if (t<1.f && b->spread_y0<bounds.top && b->spread_y1>=bounds.top)
+        bounds.top=b->spread_y0;
+    if (battle_projectile_outside_bounds(b,&bounds) ||
+        battle_projectile_travel_exceeded(b)) b->used=0;
+}
+
 static void update_straight(const BattleProjectileWorld *world, Bullet *b, float dt,
                          const BattleProjectileEffects *effects) {
+    if (b->air_first==AIR_FIRST_TERRAIN_ARC) {
+        update_cactus_needle(world,b,dt,effects);
+        return;
+    }
     float previous_x = b->x, previous_y = b->y;
     b->x += b->speed * (float)b->dir * dt;
     if (highland_wall_hit(world, b, previous_x, previous_y)) return;
@@ -1232,47 +1332,52 @@ static void update_straight(const BattleProjectileWorld *world, Bullet *b, float
             if (!hit || (b->dir > 0 ? z->x < hit->x : z->x > hit->x)) hit = z;
         }
     }
-	if (hit) {
-		int k = (int)(hit - world->zombies);
-		/* v223：必须在 effects->hit() **之前**取快照 —— 气球被打爆时
-		 * battle_damage_land() 会立刻把 z->air 清 0，之后就读不到了。 */
-		int hit_was_air = hit->air;
-        /* 必须先取快照：effects->hit 可破盾/变身/击杀目标。 */
-        int absorbed = battle_projectile_absorbed_by_portal(hit, b);
-		projectile_effect_hit(effects, b, hit);
-        if (absorbed) return; /* 吸收终止弹丸，不得继续范围溅射/穿透 */
-		/* v214：骄阳火球的轻微溅射 —— 命中点上下各 1 行、横向半格内的其它
-		 * 僵尸各吃 10 点**固定**伤害（维护者口径：溅射只有 10 点）。
-		 * 直伤仍由 effects->hit 结算（按有没有手持盾分 40 / 20 + 点燃），
-		 * 这里走 effects->damage 绕开那一套，所以溅射不点燃、不受盾影响。 */
-		if (b->sunfire) {
-			for (int j = 0; j < ZOMBIE_COUNT; ++j) {
-				Zombie *z = &world->zombies[j];
-				if (z == hit) continue;
-				if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
-				if (abs(z->row - hit->row) > 1) continue;
-				if (fabsf(z->x - hit->x) > S(CELL_W) * 0.5f) continue;
-				projectile_effect_damage(effects, z, 10.0f);
-			}
-		}
-		/* v171：仙人掌/双发仙人掌穿透 3 只。
-		 * effects->hit() 会按普通命中把 b->used 清零；还有剩余穿透次数时
-		 * 把它恢复，并记下 hitmask，避免同一只被连续多帧重复扣血。
-		 * v223：刺打到飞行单位（气球）这一发不恢复 —— 直接消耗掉，
-		 * 后面的僵尸吃不到这颗刺（维护者：打气球不再穿透）。
-		 * v321：骄阳尖刺（Bullet.balloon_pass）例外 —— 打的是**气球**时
-		 * 不消耗，刺继续往后飞；打到别的空中单位仍按 balloon_stop 消耗。
-		 * 判据用命中前的 hit_was_air 快照 + 名字，别改成读 hit->air：
-		 * 气球被打爆时 battle_damage_land() 已经把它清 0 了。 */
-		if (b->pierce_left > 0) {
-			b->hitmask[k >> 6] |= 1ull << (k & 63);
-			b->pierce_left--;
-			if (b->balloon_stop && hit_was_air &&
-			    !(b->balloon_pass && !strncmp(zdef(hit)->name, "ZombieBalloon", 13)))
-				b->pierce_left = 0;
-			if (b->pierce_left > 0) b->used = 1;
-		}
-	}
+    if (hit) straight_hit(world,b,hit,effects);
+}
+
+/* Both straight paths must preserve the pre-hit snapshots, portal
+ * absorption, per-victim mask and finite penetration count. */
+static void straight_hit(const BattleProjectileWorld *world, Bullet *b, Zombie *hit,
+                         const BattleProjectileEffects *effects) {
+    int k = (int)(hit - world->zombies);
+    /* v223：必须在 effects->hit() **之前**取快照 —— 气球被打爆时
+     * battle_damage_land() 会立刻把 z->air 清 0，之后就读不到了。 */
+    int hit_was_air = hit->air;
+    /* 必须先取快照：effects->hit 可破盾/变身/击杀目标。 */
+    int absorbed = battle_projectile_absorbed_by_portal(hit, b);
+    projectile_effect_hit(effects, b, hit);
+    if (absorbed) return; /* 吸收终止弹丸，不得继续范围溅射/穿透 */
+    /* v214：骄阳火球的轻微溅射 —— 命中点上下各 1 行、横向半格内的其它
+     * 僵尸各吃 10 点**固定**伤害（维护者口径：溅射只有 10 点）。
+     * 直伤仍由 effects->hit 结算（按有没有手持盾分 40 / 20 + 点燃），
+     * 这里走 effects->damage 绕开那一套，所以溅射不点燃、不受盾影响。 */
+    if (b->sunfire) {
+        for (int j = 0; j < ZOMBIE_COUNT; ++j) {
+            Zombie *z = &world->zombies[j];
+            if (z == hit) continue;
+            if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
+            if (abs(z->row - hit->row) > 1) continue;
+            if (fabsf(z->x - hit->x) > S(CELL_W) * 0.5f) continue;
+            projectile_effect_damage(effects, z, 10.0f);
+        }
+    }
+    /* v171：仙人掌/双发仙人掌穿透 3 只。
+     * effects->hit() 会按普通命中把 b->used 清零；还有剩余穿透次数时
+     * 把它恢复，并记下 hitmask，避免同一只被连续多帧重复扣血。
+     * v223：刺打到飞行单位（气球）这一发不恢复 —— 直接消耗掉，
+     * 后面的僵尸吃不到这颗刺（维护者：打气球不再穿透）。
+     * v321：骄阳尖刺（Bullet.balloon_pass）例外 —— 打的是**气球**时
+     * 不消耗，刺继续往后飞；打到别的空中单位仍按 balloon_stop 消耗。
+     * 判据用命中前的 hit_was_air 快照 + 名字，别改成读 hit->air：
+     * 气球被打爆时 battle_damage_land() 已经把它清 0 了。 */
+    if (b->pierce_left > 0) {
+        b->hitmask[k >> 6] |= 1ull << (k & 63);
+        b->pierce_left--;
+        if (b->balloon_stop && hit_was_air &&
+            !(b->balloon_pass && !strncmp(zdef(hit)->name, "ZombieBalloon", 13)))
+            b->pierce_left = 0;
+        if (b->pierce_left > 0) b->used = 1;
+    }
 }
 
 /* 落雪弹（v93 雪花寒冰菇）：从屏幕上方匀速下落，命中本 x 处最靠上

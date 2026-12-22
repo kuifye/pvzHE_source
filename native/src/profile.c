@@ -33,7 +33,8 @@ static Catalog catalog;
 static int ready;
 /* Separate from the catalog/progress: earlier builds can still read those files. */
 #define SETUP_MAGIC 0x31545547u
-typedef struct { int32_t tier, guide; } Setup;
+/* Preserve both words of setup_v1; the second word was the tutorial switch. */
+typedef struct { int32_t tier, retired_guide; } Setup;
 static Setup setup;
 static int pending_setup;
 static char setup_path[256];
@@ -140,7 +141,7 @@ static void update_paths(void) {
     Setup saved;
     setup=(Setup){-1,0};pending_setup=0;
     if(save_record_read_plain(setup_path,SETUP_MAGIC,&saved,sizeof(saved)) &&
-       saved.tier>=-1 && saved.tier<=3 && (saved.guide==0||saved.guide==1)){
+       saved.tier>=-1 && saved.tier<=3 && (saved.retired_guide==0||saved.retired_guide==1)){
         setup=saved;pending_setup=saved.tier<0;return;
     }
     /* Preserve legacy progress, garden, purchases and recovery-only players.
@@ -151,10 +152,9 @@ static void update_paths(void) {
 }
 int profile_setup_pending(void){return ready && pending_setup;}
 int profile_setup_tier(void){return ready?setup.tier:-1;}
-int profile_guide_enabled(void){return ready && setup.tier>=0 && setup.guide;}
-int profile_save_setup(int tier,int guide){
-    Setup s={tier,guide};
-    if(!ready||tier<0||tier>3||(guide!=0&&guide!=1)||
+int profile_save_setup(int tier){
+    Setup s={tier,0};
+    if(!ready||tier<0||tier>3||
        !save_record_write_plain(setup_path,SETUP_MAGIC,&s,sizeof(s)))return 0;
     setup=s;pending_setup=0;return 1;
 }

@@ -57,6 +57,7 @@ static const TdPlantHeightRow TD_PLANT_HEIGHT[] = {
 	{ "PlantIceStinky",                1 },
 	{ "PlantIceSunMine",               1 },
 	{ "PlantIceTallnut",               3 },
+	{ "PlantJalaPuffShroom",           1 },
 	{ "PlantJalaSunShroom",            1 },
 	{ "PlantLilyPad",                  1 },
 	{ "PlantLilyPadMagic",             1 },
@@ -81,8 +82,6 @@ static const TdPlantHeightRow TD_PLANT_HEIGHT[] = {
 	{ "PlantPotatoStar",               1 },
 	{ "PlantPuffPot",                  1 },
 	{ "PlantPuffShroom",               1 },
-	/* v316：辣椒小喷菇 = 小喷菇的色相变体，高度同母本（矮）。 */
-	{ "PlantJalaPuffShroom",           1 },
 	{ "PlantPuffShroomCluster",        1 },
 	{ "PlantPuffShroomElf",            1 },
 	{ "PlantPumpkinFort",              3 },

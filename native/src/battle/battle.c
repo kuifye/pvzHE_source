@@ -1118,6 +1118,7 @@ static void bullet_hit(Bullet *b, Zombie *z) {
      * 只挂在命中回调，飞出屏 / 落地销毁不会走这里 —— 与原作的
      * hitTargetEventList 语义一致。 */
     battle_richwood_on_hit(&g, b, z);
+    if (b->chest_bullet) return; /* Capacity hold: no impact, damage or slot reuse yet. */
     /* v200：带火焰标记的弹（火炬树桩 / 火焰南瓜头点燃的豌豆）命中即解冻。
      * FirePea / FirePeaS 还会在下面 fire_pea_after_hit() 里再清一次，幂等。 */
     if (b->fire || (z->night_frozen && (projectile_is_fire_pea(b) || b->sunfire || b->pow_blast)))
@@ -2622,6 +2623,7 @@ static void battle_tick(float dt) {
     /* v132：符文风暴/提示/传送门/三人组的持续结算，放在植物更新之前。 */
     if (was_playing) wave_events_tick(&g, g_level, dt, &wave_effects, &plant_effects);
 
+    battle_richwood_retry(&g, dt);
     unsigned long long plants_profile=sprite_profile_begin(SDS_PHASE_UPDATE_PLANTS);
 	battle_plants_update(&g, dt, &plant_effects);
     sprite_profile_end(SDS_PHASE_UPDATE_PLANTS,plants_profile);
