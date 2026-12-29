@@ -7803,6 +7803,26 @@ void battle_plants_heat_cell(Game *w, int r, int c) {
     }
 }
 
+/* v369（2026-12-28，用户要求）：热源 3x3 火焰只是「有下雪/冰冻威胁」时的
+ * 视觉提示，无雪关不该满地冒火。只关 IMPACT_WARM_TILE 这一路视觉特效，
+ * 供暖逻辑（battle_night_warm_cells / warm_cells / night_frost / 僵尸保暖）
+ * 完全不动。判据与 battle_render_night_snow() 同源：寒夜/雪夜关，或场上存在
+ * 会挂 3x3 冰霜光环并画地面霜雪的植物（极寒冰瓜投手 / 6号路灯花 / 冰炬系）。 */
+static int night_warm_visual_active(const Game *w, const TowerDefenseLevelConfig *lv) {
+    if (battle_is_dave_chapter_six(lv) || battle_map_dave_highland(lv) == 3) return 1;
+    if (!w) return 0;
+    for (int r = 0; r < w->rows; ++r) {
+        for (int c = 0; c < w->cols; ++c) {
+            for (int s = 0; s < TD_SLOT_COUNT; ++s) {
+                const Plant *p = &w->plants[r][c][s];
+                if (p->used && p->hp > 0.0f &&
+                    battle_plant_has_cold_aura(pb_save_name(p->type))) return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 static void night_warm_tile_fx(Game *w, int r, int c, float dt) {
     float phase = w->t + 0.29f * r + 0.41f * c;
     if (fmodf(phase, 1.2f) >= dt) return;
@@ -7928,10 +7948,12 @@ void battle_plants_update(Game *world, float dt, const BattlePlantEffects *effec
     /* v360（2026-12-13）：去掉六章门控 —— 极寒投手的寒气光环全章节生效，
      * 火系热源的解冻保护也必须全章节生效（用户报的 bug / 技术债）。 */
     battle_night_warm_cells(world, warm_cells);
+    /* v369：无下雪/冰冻威胁的关卡只保留供暖逻辑，不画 3x3 火焰特效。 */
+    const int warm_fx = night_warm_visual_active(world, g_level);
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             int warmed = warm_cells[r][c];
-            if (warmed) night_warm_tile_fx(world, r, c, dt);
+            if (warmed && warm_fx) night_warm_tile_fx(world, r, c, dt);
             for (int slot = 0; slot < TD_SLOT_COUNT; slot++) {
                 Plant *p = &world->plants[r][c][slot];
                 if (!p->used) continue;

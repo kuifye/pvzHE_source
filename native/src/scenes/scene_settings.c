@@ -13,7 +13,7 @@
 static vita2d_texture *panel,*slot,*knob,*help;
 enum { FOCUS_MUSIC, FOCUS_SFX, FOCUS_DIFFICULTY, FOCUS_BACK, FOCUS_COUNT };
 static const char *const difficulty_labels[] = {"0", "1", "2", "3"};
-static const char *const difficulty_names[] = {"轻松难度", "普通难度", "困难难度", "非常困难"};
+static const char *const difficulty_names[] = {"休闲难度", "简单难度", "普通难度", "困难难度"};
 #define DIFFICULTY_X 400
 #define DIFFICULTY_Y 252
 #define DIFFICULTY_STEP 49
@@ -24,7 +24,8 @@ static int unmuted[2]={255,180};
 static float failed;
 /* First-run modal; both front touch and controller use the same button geometry. */
 static int setup_focus,setup_error;
-void player_setup_reset(void){setup_focus=1;setup_error=0;}
+/* v370：默认落在第 3 项「普通难度」（索引 2）。 */
+void player_setup_reset(void){setup_focus=2;setup_error=0;}
 enum { SETUP_DIFFICULTIES = sizeof(difficulty_names)/sizeof(difficulty_names[0]) };
 static int setup_x(int n,int i){return (960-(n*120+(n-1)*12))/2+i*132;}
 void player_setup_update(void){
