@@ -82,6 +82,11 @@ MANUAL_HEIGHTS = {
     "PlantPuffShroomCluster": H_LOW,
     # 盛水陶盆，与 PlantPot 同高（LOW=1）
     "PlantWaterPot": H_LOW,
+    # 辣椒小喷菇（小喷菇色相变体，矮株）
+    "PlantJalaPuffShroom": H_LOW,
+    # v380 成长咖啡豆（复制升值豆的手工株）：其他豆类（SunBean/HypnoBean/…）
+    # 都没在 json 里声明 height、一律按默认 NORMAL 处理，这里保持一致。
+    "PlantGrowCoffeebean": H_NORMAL,
 }
 
 

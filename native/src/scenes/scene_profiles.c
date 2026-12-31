@@ -200,6 +200,15 @@ static void edit_start(int create){
     if (inp.tap) ime_open(creating?"新建玩家":"重命名玩家",create?NULL:name,(int)sizeof(name));
 }
 static void edit_finish(void){int ok;if(!name[0]){warn("Enter a name");return;}if(creating){if(!app_flush_pending_progress()){warn("存档未提交，暂不能创建玩家");return;}ok=profile_create(name);if(ok)app_reload_profile();}else{ok=profile_rename(focus,name);if(ok&&focus==profile_active())debug_cheat_init();}if(!ok){warn("Name exists or save failed");return;}focus=profile_active();editing=0;}
+/* v378：确认当前焦点对应的玩家（手柄 CROSS / 触摸点行 / 触摸「确定」共用）。
+ * 触摸点名单行时先把 focus 指到该行再调本函数，一次点击即可切换玩家，
+ * 不再需要「第一下只选中、再点确定」两下。 */
+static void confirm_focus(void){
+ int count=profile_count();
+ if(focus==count&&count<PROFILE_MAX){edit_start(1);return;}
+ if(app_flush_pending_progress()&&profile_select(focus)){app_reload_profile();app_goto(SCENE_MENU);}
+ else warn("切换玩家失败");
+}
 static void key_action(int k){size_t n=strlen(name);if(k<36){if(n+1<sizeof(name)){char c=keys[k];if(lowercase && c>='A' && c<='Z')c=(char)(c-'A'+'a');name[n]=c;name[n+1]=0;}}else if(k==36||k==37){if(n+1<sizeof(name)){name[n]=k==36?'_':' ';name[n+1]=0;}}else if(k==38){if(n)name[n-1]=0;}else if(k==39)edit_finish();else if(k==40)editing=0;else if(k==41)lowercase=!lowercase;}
 void profiles_texture_stats(AssetMenuTextureStats *out){
  if(!out)return;
@@ -284,14 +293,7 @@ void profiles_update(float dt){int i;if(message_t>0)message_t-=dt;
         else warn("玩家名额已满");
         return;
     }
-    if (inp.pressed & SCE_CTRL_CROSS) {
-        if (focus == count && count < PROFILE_MAX) { edit_start(1); return; }
-        if (app_flush_pending_progress() && profile_select(focus)) {
-            app_reload_profile();
-            app_goto(SCENE_MENU);
-        } else warn("切换玩家失败");
-        return;
-    }
+    if (inp.pressed & SCE_CTRL_CROSS) { confirm_focus(); return; }
     if(inp.tap){
         if (count < PROFILE_MAX && ui_hit_rect(inp.tap_x,inp.tap_y,319,147+count*20,308,19)) {
             edit_start(1);
@@ -307,15 +309,14 @@ void profiles_update(float dt){int i;if(message_t>0)message_t-=dt;
         }
         for(i=0;i<profile_count();i++){
             float y=147+i*20;
-            if(ui_hit_rect(inp.tap_x,inp.tap_y,319,y,308,19)){focus=i;return;}
+            /* v378：触摸直接选中并确认，与手柄先焦点再 × 区分。 */
+            if(ui_tap_hit(319,y,308,19)){focus=i;confirm_focus();return;}
         }
         if(ui_hit_rect(inp.tap_x,inp.tap_y,BTN_L,BTN_T,BTN_W,BTN_H)){
             if(profile_count()<PROFILE_MAX)edit_start(1);else warn("玩家数量已满");return;
         }
         if(ui_hit_rect(inp.tap_x,inp.tap_y,BTN_R,BTN_T,BTN_W,BTN_H)){edit_start(0);return;}
-        if(ui_hit_rect(inp.tap_x,inp.tap_y,BTN_L,BTN_B,BTN_W,BTN_H)){
-            if(app_flush_pending_progress()&&profile_select(focus)){app_reload_profile();app_goto(SCENE_MENU);}else warn("切换玩家失败");return;
-        }
+        if(ui_tap_hit(BTN_L,BTN_B,BTN_W,BTN_H)){confirm_focus();return;}
         if(ui_hit_rect(inp.tap_x,inp.tap_y,BTN_R,BTN_B,BTN_W,BTN_H)){app_goto(SCENE_MENU);return;}
     }
 }

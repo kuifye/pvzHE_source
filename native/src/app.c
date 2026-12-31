@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <malloc.h>
 
 #include "app.h"
 #include "profile.h"
@@ -57,6 +58,9 @@ typedef struct {const char *level,*method;const char *const *cards;int count;} L
 #include "rain_rules.h"
 #include "conveyor_rules.h"
 #include "plant_sources.h"   /* v317：植物获取途径登记（与种子雨/传送带卡池过滤共用） */
+/* v384：选卡两槽（普通/原版）与存档恢复共用的卡组整理辅助。 */
+static int app_card_add_type(int type);
+static void app_cards_reset(void);
 #include "shop_rules.h"
 #include "zen_garden.h"
 #include "audio/audio.h"
@@ -272,6 +276,7 @@ static int challenge_level_hidden(int index) {
 		"HybridPark_Level1_1",   /* [144] 魅惑花盆（v288） */
 		"HybridPark_Level1_2",   /* [145] 海叶伞（v313） */
 		"HybridPark_Level1_3",   /* [146] 大蒜火炬树桩（v313） */
+		"Challenge_Level_Diamond8_1", /* [102] 生命重塑者 挑战 1（v378 隐藏，原 2 变 1） */
 	};
 	/* 整条系列（前缀匹配）—— v314 一次关掉 10 个系列 51 关。
 	 * 尾下划线是边界，保证 Diamond1_ 不会被 Diamond10_..14_ 误伤。 */
@@ -293,6 +298,42 @@ static int challenge_level_hidden(int index) {
 		if (!strcmp(name, HIDDEN[i])) return 1;
 	for (unsigned i = 0; i < sizeof(HIDDEN_PREFIX) / sizeof(HIDDEN_PREFIX[0]); i++)
 		if (!strncmp(name, HIDDEN_PREFIX[i], strlen(HIDDEN_PREFIX[i]))) return 1;
+	/* ---- v400（用户）：系列奖励前置 —— 17 条系列只保留指定关可见，其余全隐藏。
+	 * 发卡由 CHALLENGE_REWARD_ALIAS 提前：热狗射手/毁灭加农炮/冰瓜香蒲/雷果子/
+	 * 黄金西瓜投手/大王钢齿花/寒冰加农炮/僵尸加农炮/魅惑菇射手/魅惑毁灭菇/
+	 * 财神金盏花/寒冰菇王/鬼影魅惑菇=首关；高冰果=两关(3_1/3_2)；
+	 * 汉堡射手=三关(4_1/4_2/4_3)；黄油忧郁菇/生命重塑者=原第 2 关变第 1 关。
+	 * 进度/奖杯分母经 app_mode_level_key() 返 NULL 自动收缩。D 变体全隐藏。 */
+	static const struct {
+		const char *prefix;
+		const char *const keep[3];
+	} VISIBLE_SERIES[] = {
+		{ "Challenge_Level3_", { "Challenge_Level3_1", "Challenge_Level3_2", 0 } },
+		{ "Challenge_Level4_", { "Challenge_Level4_1", "Challenge_Level4_2", "Challenge_Level4_3" } },
+		{ "Challenge_Level5_", { "Challenge_Level5_1", 0, 0 } },
+		{ "Challenge_Level6_", { "Challenge_Level6_1", 0, 0 } },
+		{ "Challenge_Level8_", { "Challenge_Level8_1", 0, 0 } },
+		{ "Challenge_Level10_", { "Challenge_Level10_2", 0, 0 } },
+		{ "Challenge_Level11_", { "Challenge_Level11_1", 0, 0 } },
+		{ "Challenge_Level14_", { "Challenge_Level14_1", 0, 0 } },
+		{ "Challenge_Level15_", { "Challenge_Level15_1", 0, 0 } },
+		{ "Challenge_Level16_", { "Challenge_Level16_1", 0, 0 } },
+		{ "Challenge_Level18_", { "Challenge_Level18_1", 0, 0 } },
+		{ "Challenge_Level_Diamond1_", { "Challenge_Level_Diamond1_1", 0, 0 } },
+		{ "Challenge_Level_Diamond2_", { "Challenge_Level_Diamond2_1", 0, 0 } },
+		{ "Challenge_Level_Diamond3_", { "Challenge_Level_Diamond3_1", 0, 0 } },
+		{ "Challenge_Level_Diamond8_", { "Challenge_Level_Diamond8_2", 0, 0 } },
+		{ "Challenge_Level_Diamond9_", { "Challenge_Level_Diamond9_1", 0, 0 } },
+		{ "Challenge_Level_Diamond12_", { "Challenge_Level_Diamond12_1", 0, 0 } },
+	};
+	for (unsigned i = 0; i < sizeof(VISIBLE_SERIES) / sizeof(VISIBLE_SERIES[0]); i++) {
+		if (strncmp(name, VISIBLE_SERIES[i].prefix, strlen(VISIBLE_SERIES[i].prefix)))
+			continue;
+		int kept = 0;
+		for (unsigned k = 0; k < 3 && VISIBLE_SERIES[i].keep[k]; ++k)
+			if (!strcmp(name, VISIBLE_SERIES[i].keep[k])) { kept = 1; break; }
+		if (!kept) return 1; /* 系列内未保留的关全部隐藏 */
+	}
 	return 0;
 }
 
@@ -323,6 +364,12 @@ static int minigame_first_in_series(int index) {
         initialized = 1;
     }
     return first[index];
+}
+/* v379：小游戏「僵王博士的复仇」只保留第 1 关（MiniGames_Level17_1，index 54）。
+ * 另外 3 关（夜间前院 / 泳池 / 泳池夜间）隐藏且不可进入，cheat 也不放行。
+ * 与 challenge_level_hidden 同口径：从可用性层直接剔除，卡片不画、解锁链跳过。 */
+static int minigame_level_hidden(int index) {
+    return index == 55 || index == 56 || index == 57;
 }
 int minigame_unlocked(int index){
  if(!app_mode_level_available(0,index))return 0;
@@ -449,7 +496,8 @@ int app_mode_level_available(int tab,int index){
  unsigned char *cached = &mode_tabs[tab].availability[index];
  if (*cached) return *cached == 2;
  int ok=0;
- if(tab==0)ok=index==BGH_MINIGAME_INDEX_SWAP || index==BGH_MINIGAME_INDEX_TWIST || app_deck_playable(&MINIGAME_LEVELS[index]);
+ if(tab==0)ok=!minigame_level_hidden(index) &&
+            (index==BGH_MINIGAME_INDEX_SWAP || index==BGH_MINIGAME_INDEX_TWIST || app_deck_playable(&MINIGAME_LEVELS[index]));
  else if(tab==1)ok=index<VASE_LEVEL_COUNT?!VASE_LEVELS[index].unsupported:1;
  else if(tab==2)ok=SURVIVAL_LEVELS[index].cfg && battle_map_supported(SURVIVAL_LEVELS[index].cfg);
  else ok=!challenge_level_hidden(index) && app_deck_playable(&CHALLENGE_LEVELS[index]);
@@ -461,6 +509,7 @@ int mode_level_locked(int tab, int index) {
 	if (!app_mode_level_available(tab,index)) return 1;
 	/* v288：隐藏关连格子都不画 —— 优先于 cheat，隐藏是维护者意志而不是进度。
 	 * （调试要看到它，把名字从 challenge_level_hidden() 的名单里拿掉即可。） */
+	if (tab == 0 && minigame_level_hidden(index)) return 1;
 	if (tab == 3 && challenge_level_hidden(index)) return 1;
 	if (cheat_all_levels()) return 0;
 	int u;
@@ -613,7 +662,12 @@ int app_resume_survival(int index) {
 		const int *cards = battle_checkpoint_seeds(&app.picked_count);
 		if (app.picked_count > APP_MAX_SEEDS) app.picked_count = APP_MAX_SEEDS;
 		if (app.picked_count < 0) app.picked_count = 0;
-		for (int i = 0; i < app.picked_count; ++i) app.picked[i] = cards[i];
+		/* v384：存档里的卡组按「原版优先进原版卡槽」重新分回两条槽。 */
+		int saved_count = app.picked_count;
+		int saved[APP_MAX_SEEDS];
+		for (int i = 0; i < saved_count; ++i) saved[i] = cards[i];
+		app_cards_reset();
+		for (int i = 0; i < saved_count; ++i) app_card_add_type(saved[i]);
 	}
 	/* 恢复当帧不要再写一次档：这个波/轮已有存档点了。 */
 	battle_checkpoint_mark_saved();
@@ -772,6 +826,47 @@ static int app_plant_legacy_reward_earned(const char *name) {
     return 0;
 }
 
+
+/* ---- v400（用户）：挑战系列「前段通关即发卡」别名映射 ----------------
+ * pck 的 RewardFirst 把植物卡挂在各系列末关（td_challenge_levels.h 是
+ * 生成表不能手改）。这里登记「通关 done 关 ⇄ 视同完成 reward 关」：
+ *   · 发放（app_level_reward_plants）：Packet 只在 done 关结算，
+ *     reward 关自身的直发被抑制——高冰果是反向特例（3_1 -> 3_2）。
+ *   · 解锁/图鉴（app_plant_unlocked / app_plant_obtainable）：
+ *     查 app_challenge_reward_done()，done 关通了即视为奖励关已通。
+ * 未登记的系列行为不变（汉堡射手 4_3 奖励本来就在第 3 关，只隐藏 D 变体）。
+ */
+typedef struct { const char *reward; const char *done; } ChallengeRewardAlias;
+static const ChallengeRewardAlias CHALLENGE_REWARD_ALIAS[] = {
+    { "Challenge_Level3_1",          "Challenge_Level3_2" },          /* 高冰果：两关后发卡 */
+    { "Challenge_Level5_3",          "Challenge_Level5_1" },          /* 热狗射手 */
+    { "Challenge_Level6_3",          "Challenge_Level6_1" },          /* 毁灭加农炮 */
+    { "Challenge_Level8_3",          "Challenge_Level8_1" },          /* 冰瓜香蒲 */
+    { "Challenge_Level10_3",         "Challenge_Level10_2" },         /* 黄油忧郁菇（原 1 隐藏，2 变 1） */
+    { "Challenge_Level11_3",         "Challenge_Level11_1" },         /* 雷果子 */
+    { "Challenge_Level14_3",         "Challenge_Level14_1" },         /* 黄金西瓜投手 */
+    { "Challenge_Level15_3",         "Challenge_Level15_1" },         /* 大王钢齿花 */
+    { "Challenge_Level16_3",         "Challenge_Level16_1" },         /* 寒冰加农炮 */
+    { "Challenge_Level18_3",         "Challenge_Level18_1" },         /* 僵尸加农炮 */
+    { "Challenge_Level_Diamond1_6",  "Challenge_Level_Diamond1_1" },  /* 魅惑菇射手 */
+    { "Challenge_Level_Diamond2_6",  "Challenge_Level_Diamond2_1" },  /* 魅惑毁灭菇 */
+    { "Challenge_Level_Diamond3_6",  "Challenge_Level_Diamond3_1" },  /* 财神金盏花 */
+    { "Challenge_Level_Diamond8_6",  "Challenge_Level_Diamond8_2" },  /* 生命重塑者（原 1 已 v378 隐藏） */
+    { "Challenge_Level_Diamond9_6",  "Challenge_Level_Diamond9_1" },  /* 寒冰菇王 */
+    { "Challenge_Level_Diamond12_6", "Challenge_Level_Diamond12_1" }, /* 鬼影魅惑菇 */
+};
+/* 奖励卡的发放关：有别名则挪到 done 关，否则维持 reward 关本身。 */
+static const char *app_challenge_reward_grant_level(const char *reward_level) {
+    for (unsigned i = 0; i < sizeof(CHALLENGE_REWARD_ALIAS) / sizeof(CHALLENGE_REWARD_ALIAS[0]); ++i)
+        if (!strcmp(reward_level, CHALLENGE_REWARD_ALIAS[i].reward))
+            return CHALLENGE_REWARD_ALIAS[i].done;
+    return reward_level;
+}
+/* 奖励关是否已达成（含别名：done 关通关即算）。 */
+static int app_challenge_reward_done(const char *reward_level) {
+    return app_level_completed(app_challenge_reward_grant_level(reward_level));
+}
+
 /* v286：一关的全部奖励。奖励表同一关可以登记多条（2-3 小喷菇丛 + 小喷菇、
  * 3-8 忧郁菇投手 + 大喷菇、3-10 豌豆睡莲 + 骄阳睡莲都是这一档），
  * 奖励页与场上掉落卡都按这个顺序展示。
@@ -808,9 +903,9 @@ int app_level_reward_plants(const char *level, const char **out, int max) {
     if (!strcmp(level, "Level2_15")) AWARD_PUSH("@CARKEY");
     for (int i = 0; i < dave_count; ++i)
         if (!strcmp(level, dave[i].level)) AWARD_PUSH(dave[i].plant);
-    /* 挑战关首次通关：RewardType=Packet 才发植物卡（Coin 关没有） */
-    for (int i = 0; i < CHALLENGE_REWARD_COUNT; ++i)
-        if (!strcmp(level, CHALLENGE_REWARDS[i].level) && CHALLENGE_REWARDS[i].plant[0])
+    /* 挑战关首次通关：RewardType=Packet 才发植物卡（Coin 关没有） */    for (int i = 0; i < CHALLENGE_REWARD_COUNT; ++i)
+        if (CHALLENGE_REWARDS[i].plant[0] &&
+            !strcmp(level, app_challenge_reward_grant_level(CHALLENGE_REWARDS[i].level)))
             AWARD_PUSH(CHALLENGE_REWARDS[i].plant);
     for (unsigned i = 0; i < sizeof(PLANT_UNLOCK_REWARDS)/sizeof(PLANT_UNLOCK_REWARDS[0]); ++i)
         if (!strcmp(level, PLANT_UNLOCK_REWARDS[i].level) &&
@@ -975,7 +1070,7 @@ static int app_plant_obtainable_uncached(const char *name){
  if(plant_is_shop_only(name) || packet>=0)return (packet>=0 && shop_packet_cost_at(packet)>=0) || shop>=0 || reward;
  if(shop>=0 || reward)return 1;
  for(unsigned i=0;i<sizeof(PLANT_UNLOCK_INITIAL)/sizeof(PLANT_UNLOCK_INITIAL[0]);i++)if(!strcmp(name,PLANT_UNLOCK_INITIAL[i]))return 1;
- for(int i=0;i<CHALLENGE_REWARD_COUNT;i++)if(!strcmp(name,CHALLENGE_REWARDS[i].plant) && app_normal_reward_level(CHALLENGE_REWARDS[i].level))return 1;
+ for(int i=0;i<CHALLENGE_REWARD_COUNT;i++)if(!strcmp(name,CHALLENGE_REWARDS[i].plant) && app_normal_reward_level(app_challenge_reward_grant_level(CHALLENGE_REWARDS[i].level)))return 1;
  return 0;
 }
 int app_plant_obtainable(const char *name){
@@ -989,6 +1084,9 @@ int app_plant_obtainable(const char *name){
 
 int app_plant_unlocked(const char *name) {
     if (!name) return 0;
+    /* v380（用户）：已下线植物隐藏 —— 先于 cheat_all_plants()，
+     * 图鉴（scene_almanac）与选卡都跟着这个口子过滤。 */
+    if (plant_is_hidden(name)) return 0;
     if (cheat_all_plants()) return 1;
     if (plant_is_shop_only(name))
         return app_plant_shop_owned(name) || app_plant_packet_owned(name);
@@ -1013,7 +1111,7 @@ int app_plant_unlocked(const char *name) {
     for (int i=0;i<CHALLENGE_REWARD_COUNT;++i)
         if (CHALLENGE_REWARDS[i].plant[0] &&
             !strcmp(name,CHALLENGE_REWARDS[i].plant) &&
-            app_level_completed(CHALLENGE_REWARDS[i].level)) return 1;
+            app_challenge_reward_done(CHALLENGE_REWARDS[i].level)) return 1;
     for (unsigned i=0;i<sizeof(PLANT_UNLOCK_INITIAL)/sizeof(PLANT_UNLOCK_INITIAL[0]);++i)
         if (!strcmp(name,PLANT_UNLOCK_INITIAL[i])) return 1;
     for (unsigned i=0;i<sizeof(PLANT_UNLOCK_REWARDS)/sizeof(PLANT_UNLOCK_REWARDS[0]);++i)
@@ -1102,6 +1200,47 @@ int app_seed_capacity(void) {
     if(level && (!strcmp(level,"Dave3_01") || !strcmp(level,"Dave3_02"))){++cap;if(cap>APP_PLAYABLE_MAX_SEEDS)cap=APP_PLAYABLE_MAX_SEEDS;}
     return cap;
 }
+/* v384（用户）：原版卡槽。商店最多卖两份，买一份开一格（0/1/2）。 */
+int app_orig_slot_capacity(void) {
+    int idx = shop_orig_key_index("OrigSlot");
+    if (idx < 0) return 0;
+    int n = app.shop_orig_owned[idx];
+    if (n < 0) n = 0;
+    if (n > APP_ORIG_SEEDS_MAX) n = APP_ORIG_SEEDS_MAX;
+    return n;
+}
+/* v389（用户）：底座卡槽。3000 金币买断一份，开 1 格（0/1）。 */
+int app_base_slot_capacity(void) {
+    int idx = shop_orig_key_index("BaseSlot");
+    if (idx < 0) return 0;
+    int n = app.shop_orig_owned[idx];
+    if (n < 0) n = 0;
+    if (n > APP_BASE_SEEDS_MAX) n = APP_BASE_SEEDS_MAX;
+    return n;
+}
+int app_pick_all(int *out) {
+    int n = 0;
+    for (int i = 0; i < app.picked_count && n < APP_MAX_SEEDS; ++i) {
+        int t = app.picked[i];
+        if (t < 1 || t > TD_PLANT_COUNT) continue;
+        if (out) out[n] = t;
+        ++n;
+    }
+    for (int i = 0; i < app.orig_picked_count && n < APP_MAX_SEEDS; ++i) {
+        int t = app.orig_picked[i];
+        if (t < 1 || t > TD_PLANT_COUNT) continue;
+        if (out) out[n] = t;
+        ++n;
+    }
+    /* v389：底座卡槽继续拼在最后。 */
+    for (int i = 0; i < app.base_picked_count && n < APP_MAX_SEEDS; ++i) {
+        int t = app.base_picked[i];
+        if (t < 1 || t > TD_PLANT_COUNT) continue;
+        if (out) out[n] = t;
+        ++n;
+    }
+    return n;
+}
 
 /* v238：章节边界改为扫 TD_MAIN_ORDER 的 chapter 字段自动推导。
  * 删关 / 插关后不用再手改 TD_CHAPTER_INDEX[] 的 10 行 first/count ——
@@ -1160,6 +1299,15 @@ int app_save_progress(void){
  if(battle_perf_active())return 1;
  ProgressRecord s;app_progress_snapshot(&s);
  int ok=save_record_write(profile_path(0),PROGRESS_MAGIC,&s,sizeof(s));
+ if(!ok){
+  /* v395：存档失败必须留痕——记录尺寸 + newlib 堆余量。
+   * 本单根因就是战斗末期堆耗尽（arena 仅剩 14.9KB < 记录校验缓冲 17.8KB），
+   * 导致胜利流程被楔死成永久白屏；这条日志让同类问题一眼可见。 */
+  extern void pvz_log_flow(const char *fmt,...);
+  struct mallinfo mi=mallinfo();
+  pvz_log_flow("save_progress FAILED size=%zu arena_free=%d",
+               sizeof(ProgressRecord),mi.fordblks);
+ }
  s_progress_save_pending=!ok;
  s_progress_retry_clock=ok?0.0f:2.0f;
  return ok;
@@ -1254,6 +1402,10 @@ int app_shop_orig_sold_out(int page,int slot) {
     }
     /* 卡槽升级跟着杂交版那条 500/1000/2000 阶梯走，售罄 = 阶梯到头。 */
     if(shop_orig_is_slot(page,slot))return shop_next_slot_stage(app.seed_slot_capacity)==0;
+    /* v384（用户）：原版卡槽最多两份（1 格 / 2 格）。
+     * v389：底座卡槽 3000 金币一份（表里 max=1），同一条售罄口径。 */
+    if(shop_orig_is_origslot(page,slot)||shop_orig_is_baseslot(page,slot))
+        return app_shop_orig_owned(page,slot)>=shop_orig_max_owned(page,slot);
     return app_plant_packet_owned(shop_orig_plant(page,slot)) ||
            app_shop_orig_owned(page,slot)>=shop_orig_max_owned(page,slot);
 }
@@ -1262,12 +1414,31 @@ int app_shop_orig_cost_now(int page,int slot) {
         const ShopStage *s=shop_next_slot_stage(app.seed_slot_capacity);
         return s?s->cost:0;
     }
+    /* v384：原版卡槽阶梯 1000 -> 2000（最多两份）。 */
+    if(shop_orig_is_origslot(page,slot)) {
+        int n=app_shop_orig_owned(page,slot);
+        return n<=0?1000:2000;
+    }
     return shop_orig_cost(page,slot);
 }
 int app_purchase_shop_orig(int page,int slot) {
     if(shop_orig_is_slot(page,slot))return app_purchase_next_slot();
     int index=shop_orig_index(page,slot);
     if(index<0 || index>=APP_SHOP_ORIG_MAX)return 0;
+    if(shop_orig_is_origslot(page,slot)||shop_orig_is_baseslot(page,slot)) {
+        /* v384 / v389（用户）：原版卡槽 / 底座卡槽，每份扩一格，买完立即存档。
+         * 底座卡槽售价直接用表值 3000（不走原版卡槽的阶梯）。 */
+        int cost=app_shop_orig_cost_now(page,slot);
+        int owned=app.shop_orig_owned[index];
+        if(owned>=shop_orig_max_owned(page,slot) || cost<0 || app.coins<cost)return 0;
+        int64_t old_coins=app.coins;
+        app.coins-=cost;
+        app.shop_orig_owned[index]=owned+1;
+        if(app_save_progress())return 1;
+        app.coins=old_coins;
+        app.shop_orig_owned[index]=owned;
+        return 0;
+    }
     const char *key=shop_orig_key(page,slot);
     if(key && !strcmp(key,"Rake")) {
         int cost=shop_orig_cost(page,slot);
@@ -1378,9 +1549,12 @@ int app_shop_orig_grant(const char *key,int count) {
 }
 
 static int progress_record_valid(ProgressRecord *s){
+ /* v393：货架重排迁移要按「迁移入口版本」判定旧布局，链开始前先存一份。
+  * 链内的 4->5->...->11->12 只处理关卡表，会逐级覆盖 order_version。 */
+ int shop_layout_src = s->order_version;
  if (s->order_version == 4) {
     int frontier = s->max_unlocked;
-    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT +
+    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT + TD_ORDER_V11_REMOVED_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT +
                                       TD_ORDER_V4_REMOVED_COUNT)
         return 0;
     for (int i = 0; i < TD_ORDER_V4_REMOVED_COUNT; ++i)
@@ -1389,14 +1563,14 @@ static int progress_record_valid(ProgressRecord *s){
  }
  if (s->order_version == 5) {
     int frontier = s->max_unlocked;
-    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT)
+    if (frontier < 0 || frontier >= TD_MAIN_ORDER_COUNT + TD_ORDER_V11_REMOVED_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT + TD_ORDER_V5_REMOVED_COUNT)
         return 0;
     for (int i = 0; i < TD_ORDER_V5_REMOVED_COUNT; ++i)
         if (TD_ORDER_V5_REMOVED[i] < frontier) --s->max_unlocked;
     s->order_version = 6;
  }
  if (s->order_version == 6) {
-    int old_count = TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT;
+    int old_count = TD_MAIN_ORDER_COUNT + TD_ORDER_V11_REMOVED_COUNT + TD_ORDER_V10_REMOVED_COUNT - TD_ORDER_V7_APPENDED_COUNT + TD_ORDER_V9_REMOVED_COUNT;
     if (s->max_unlocked < 0 || s->max_unlocked >= old_count ||
         s->completed_count < 0 || s->completed_count > APP_MAX_COMPLETED_LEVELS) return 0;
     if (s->max_unlocked == old_count - 1) {
@@ -1438,7 +1612,7 @@ static int progress_record_valid(ProgressRecord *s){
   * 恰好停在 9-20 的（== 139）不减 —— 迁移后同一位置就是原 9-21。
   * completed_levels 存的是关卡名（稳定 ID），无需改动。 */
  if (s->order_version == 9) {
-    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT + TD_ORDER_V9_REMOVED_COUNT) return 0;
+    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V11_REMOVED_COUNT + TD_ORDER_V10_REMOVED_COUNT + TD_ORDER_V9_REMOVED_COUNT) return 0;
     for (int i = 0; i < TD_ORDER_V9_REMOVED_COUNT; ++i)
         if (TD_ORDER_V9_REMOVED[i] < s->max_unlocked) --s->max_unlocked;
     s->order_version = 10;
@@ -1450,7 +1624,7 @@ static int progress_record_valid(ProgressRecord *s){
   * 玩家会落到同一位置的下一关，不会卡死。
   * completed_levels 存关卡名（稳定 ID），被删关的通关记录保留但不再展示。 */
  if (s->order_version == 10) {
-    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V10_REMOVED_COUNT) return 0;
+    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V11_REMOVED_COUNT + TD_ORDER_V10_REMOVED_COUNT) return 0;
     /* 必须拿原始 frontier 做比较：本层一次删 6 个，若边减边比，
      * 基准会随 --s->max_unlocked 一起漂移，后面的删除点会被漏算（off-by-one）。
      * v4/v5 两层历史上也是这种写法，但都已固化，不再改动。 */
@@ -1458,6 +1632,40 @@ static int progress_record_valid(ProgressRecord *s){
     for (int i = 0; i < TD_ORDER_V10_REMOVED_COUNT; ++i)
         if (TD_ORDER_V10_REMOVED[i] < frontier) --s->max_unlocked;
     s->order_version = 11;
+ }
+ /* v12（2026-12-31，用户要求）：显示 7-25（Level6_10）下线，
+  * 其后关卡整体前移一位。max_unlocked 是 v11 表（137 关）的下标；
+  * 落在该关之后、或恰好停在其上的都要前移，用 `<` 避免卡死。
+  * completed_levels 按稳定 ID 保存，被删关记录保留但不再展示。 */
+ if (s->order_version == 11) {
+    if (s->max_unlocked < 0 || s->max_unlocked >= TD_MAIN_ORDER_COUNT + TD_ORDER_V11_REMOVED_COUNT) return 0;
+    int frontier = s->max_unlocked;
+    for (int i = 0; i < TD_ORDER_V11_REMOVED_COUNT; ++i)
+        if (TD_ORDER_V11_REMOVED[i] < frontier) --s->max_unlocked;
+    s->order_version = 12;
+ }
+ /* v13（2026-12-31，用户报「原版卡槽没买就送了一个」）：货架表 v384 插入
+  * OrigSlot、v389 又插入 BaseSlot，但 shop_orig_owned[] 一直按行号位置
+  * 存取，迁移链从没重排过它 —— 老档里禅境页物品（盆栽金盏花等）的持有
+  * 数整体错位，恰好顶到两个卡槽头上：金盏花数 -> 原版卡槽「默认有一个」。
+  * 这里按迁移入口版本判定旧布局，从 OrigSlot 那行起右移补零：
+  *   入口 <=10：v383 及更早的表，两行都要补（+2）；
+  *   入口 ==11：v384 专用版（12-12 bump 后、12-31 v385 前），表里已有
+  *              OrigSlot，只补 BaseSlot（+1）；
+  *   入口 ==12：v385..v392 各版都写 12，版本号区分不了布局；本项目的
+  *              长线存档在 v384 之后从未重排过（用户确认没买过卡槽、
+  *              卡槽也从未进过迁移链），按最老口径补 2。
+  * 数组 APP_SHOP_ORIG_MAX=40 > SHOP_ORIG_COUNT+2，右移不丢任何在售条目。 */
+ if (s->order_version == 12) {
+    int oi = shop_orig_key_index("OrigSlot");
+    if (oi >= 0) {
+        int shift = (shop_layout_src <= 10 || shop_layout_src >= 12) ? 2 : 1;
+        for (int i = APP_SHOP_ORIG_MAX - 1; i >= oi + shift; --i)
+            s->shop_orig_owned[i] = s->shop_orig_owned[i - shift];
+        for (int i = 0; i < shift; ++i)
+            s->shop_orig_owned[oi + i] = 0;
+    }
+    s->order_version = 13;
  }
  if (s->adventure_clear_count < 0) return 0;
 
@@ -1482,11 +1690,45 @@ void app_load_progress(void){
 }
 #undef PROGRESS_FIELDS
 
+/* v384（用户）：卡组放入规则 —— 狭义原版植物优先进原版卡槽（有空格时），
+ * v389：底座类植物（花盆/莲叶/盛水陶盆家族）优先进底座卡槽（有空格时），
+ * 其余一律进普通卡槽；三个卡槽都不重复收同一株。 */
+static int app_card_add_type(int type) {
+    if (type < 1 || type > TD_PLANT_COUNT) return 0;
+    for (int i=0;i<app.picked_count;++i) if (app.picked[i]==type) return 0;
+    for (int i=0;i<app.orig_picked_count;++i) if (app.orig_picked[i]==type) return 0;
+    for (int i=0;i<app.base_picked_count;++i) if (app.base_picked[i]==type) return 0;
+    const char *name = TD_PLANTS[type-1].saveName;
+    if (plant_is_narrow_original(name) && app.orig_picked_count < app_orig_slot_capacity()) {
+        app.orig_picked[app.orig_picked_count++] = type;
+        return 1;
+    }
+    if (plant_is_base(name) && app.base_picked_count < app_base_slot_capacity()) {
+        app.base_picked[app.base_picked_count++] = type;
+        return 1;
+    }
+    if (app.picked_count < app_seed_capacity()) {
+        app.picked[app.picked_count++] = type;
+        return 1;
+    }
+    return 0;
+}
+static void app_cards_reset(void) {
+    app.picked_count = 0;
+    app.orig_picked_count = 0;
+    app.base_picked_count = 0;
+    memset(app.picked, 0, sizeof(app.picked));
+    memset(app.orig_picked, 0, sizeof(app.orig_picked));
+    memset(app.base_picked, 0, sizeof(app.base_picked));
+}
+
 void app_remember_cards(void) {
     memset(app.previous_cards, 0, sizeof(app.previous_cards));
     app.previous_count = 0;
-    for (int i=0; i<app.picked_count && i<APP_MAX_SEEDS; ++i) {
-        int type=app.picked[i];
+    int all[APP_MAX_SEEDS];
+    int n = app_pick_all(all);
+    for (int i=0; i<n && app.previous_count<APP_MAX_SEEDS; ++i) {
+        int type=all[i];
         if (type < 1 || type > TD_PLANT_COUNT) continue;
         snprintf(app.previous_cards[app.previous_count++], 64, "%s", TD_PLANTS[type-1].saveName);
     }
@@ -1494,15 +1736,13 @@ void app_remember_cards(void) {
 }
 
 void app_restore_cards(void) {
-    app.picked_count=0;
+    app_cards_reset();
     /* Load the complete saved list; the picker filters the level's bank and
      * mandatory cards before applying the current slot limit. */
-    for (int i=0; i<app.previous_count && app.picked_count<APP_MAX_SEEDS; ++i) {
+    for (int i=0; i<app.previous_count; ++i) {
         for (int j=0; j<TD_PLANT_COUNT; ++j) {
             if (strcmp(app.previous_cards[i], TD_PLANTS[j].saveName)) continue;
-            int duplicate=0;
-            for (int k=0; k<app.picked_count; ++k) if(app.picked[k]==j+1) duplicate=1;
-            if (!duplicate) app.picked[app.picked_count++]=j+1;
+            app_card_add_type(j+1);
             break;
         }
     }
@@ -1524,8 +1764,10 @@ void app_save_card_group(int group) {
     if(group<0 || group>=3) return;
     memset(app.card_groups[group],0,sizeof(app.card_groups[group]));
     app.card_group_count[group]=0;
-    for(int i=0;i<app.picked_count && i<APP_MAX_SEEDS;++i) {
-        int type=app.picked[i];
+    int all[APP_MAX_SEEDS];
+    int n = app_pick_all(all);
+    for(int i=0;i<n && app.card_group_count[group]<APP_MAX_SEEDS;++i) {
+        int type=all[i];
         if(type<1 || type>TD_PLANT_COUNT) continue;
         snprintf(app.card_groups[group][app.card_group_count[group]++],64,"%s",TD_PLANTS[type-1].saveName);
     }
@@ -1535,13 +1777,11 @@ void app_save_card_group(int group) {
 }
 void app_load_card_group(int group) {
     if(group<0 || group>=3) return;
-    app.picked_count=0;
-    for(int i=0;i<app.card_group_count[group] && app.picked_count<APP_MAX_SEEDS;++i) {
+    app_cards_reset();
+    for(int i=0;i<app.card_group_count[group];++i) {
         for(int j=0;j<TD_PLANT_COUNT;++j) {
             if(strcmp(app.card_groups[group][i],TD_PLANTS[j].saveName)) continue;
-            int duplicate=0;
-            for(int k=0;k<app.picked_count;++k) if(app.picked[k]==j+1) duplicate=1;
-            if(!duplicate) app.picked[app.picked_count++]=j+1;
+            app_card_add_type(j+1);
             break;
         }
     }
@@ -1554,8 +1794,10 @@ void app_reload_profile(void) {
     s_progress_retry_clock = 0.0f;
     app_checkpoint_reset_pending();
     debug_cheat_init();
-    app.level_index=0; app.picked_count=0; app.last_result=0;
+    app.level_index=0; app.picked_count=0; app.orig_picked_count=0; app.base_picked_count=0; app.last_result=0;
     memset(app.picked,0,sizeof(app.picked));
+    memset(app.orig_picked,0,sizeof(app.orig_picked));
+    memset(app.base_picked,0,sizeof(app.base_picked));
     memset(app.card_groups,0,sizeof(app.card_groups));
     memset(app.card_group_count,0,sizeof(app.card_group_count));
     app_load_progress(); app_read_card_groups();

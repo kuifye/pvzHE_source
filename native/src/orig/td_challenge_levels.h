@@ -399,7 +399,7 @@ static const TowerDefenseLevelWaveConfig CH_L005_WAVES[] = {
 	{ CH_L005_W59, 14, 0 },
 	{ CH_L005_W60, 14, 0 },
 };
-static const char *const CH_L005_CARDS[] = { "PlantPeaShooter", "PlantPeaPot", "PlantPumpkin", "PlantSunBomb", "PlantCactusBlover", "PlantJalaCherryBomb" };
+static const char *const CH_L005_CARDS[] = { "PlantPeaShooter", "PlantPeaPot", "PlantPumpkin", "PlantSunBomb", "PlantCactusBlover", "PlantJalaCherryBomb", "PlantSunShroom" };
 
 /* ---- [6] 高冰果 挑战 1 | Challenge_Level3_1 | Preset | FrontlawnNight | 30 波 ---- */
 static const TowerDefenseLevelSpawnConfig CH_L006_W3[] = { { "ZombieDigger", -1, 1 }, { "ZombieNormalCone", -1, 1 }, { "ZombieShadow", -1, 1 } };
@@ -7530,7 +7530,7 @@ static const ChallengeDeck CHALLENGE_DECKS[] = {
 	{ "Challenge_Level1_3", "Choose", CH_L002_CARDS, 2 },
 	{ "Challenge_Level2_1", "Preset", CH_L003_CARDS, 9 },
 	{ "Challenge_Level2_2", "Choose", CH_L004_CARDS, 1 },
-	{ "Challenge_Level2_3", "Preset", CH_L005_CARDS, 6 },
+	{ "Challenge_Level2_3", "Preset", CH_L005_CARDS, 7 },
 	{ "Challenge_Level3_1", "Preset", CH_L006_CARDS, 11 },
 	{ "Challenge_Level3_1D", "Preset", CH_L006_CARDS, 11 },
 	{ "Challenge_Level3_2", "Choose", CH_L008_CARDS, 1 },
@@ -7685,12 +7685,12 @@ static const ChallengeReward CHALLENGE_REWARDS[] = {
 	{ "Challenge_Level2_1", "Coin", 2000, "" },
 	{ "Challenge_Level2_2", "Coin", 2000, "" },
 	{ "Challenge_Level2_3", "Packet", 0, "PlantWildPea" },
-	{ "Challenge_Level3_1", "Coin", 2000, "" },
-	{ "Challenge_Level3_1D", "Coin", 2000, "" },
+	{ "Challenge_Level3_1", "Packet", 0, "PlantIceTallnut" },
+	{ "Challenge_Level3_1D", "Packet", 0, "PlantIceTallnut" },
 	{ "Challenge_Level3_2", "Coin", 2000, "" },
 	{ "Challenge_Level3_2D", "Coin", 2000, "" },
-	{ "Challenge_Level3_3", "Packet", 0, "PlantIceTallnut" },
-	{ "Challenge_Level3_3D", "Packet", 0, "PlantIceTallnut" },
+	{ "Challenge_Level3_3", "Coin", 2000, "" },
+	{ "Challenge_Level3_3D", "Coin", 2000, "" },
 	{ "Challenge_Level4_1", "Coin", 2000, "" },
 	{ "Challenge_Level4_1D", "Coin", 2000, "" },
 	{ "Challenge_Level4_2", "Coin", 2000, "" },
@@ -7933,12 +7933,12 @@ static const char *const CHALLENGE_LABELS[] = {
 	"全息卡牌投影 挑战 4",
 	"全息卡牌投影 挑战 5",
 	"全息卡牌投影 挑战 6",
-	"生命重塑者 挑战 1",
-	"生命重塑者 挑战 2",
-	"生命重塑者 挑战 3",
-	"生命重塑者 挑战 4",
-	"生命重塑者 挑战 5",
-	"生命重塑者 挑战 6",
+	"生命重塑者 挑战 1",  /* [102] 隐藏 */
+	"生命重塑者 挑战 1",  /* [103] 原挑战 2 */
+	"生命重塑者 挑战 2",  /* [104] 原挑战 3 */
+	"生命重塑者 挑战 3",  /* [105] 原挑战 4 */
+	"生命重塑者 挑战 4",  /* [106] 原挑战 5 */
+	"生命重塑者 挑战 5",  /* [107] 原挑战 6 */
 	"寒冰菇王 挑战 1",
 	"寒冰菇王 挑战 2",
 	"寒冰菇王 挑战 3",
@@ -10207,11 +10207,11 @@ static const ChallengeZombieCard CHALLENGE_ZOMBIE_CARDS[] = {
 	{ "ZombieNormalGatlingPea", "ZombieNormalGatlingPea", 60, 6.00f },
 	{ "ZombieNormalIceTallnut", "ZombieNormalIceTallnut", 225, 22.50f },
 	{ "ZombieNormalJalapeno", "ZombieNormalJalapeno", 66, 6.67f },
-	{ "ZombieNormalPeaShooterSingle", "ZombieNormalPeaShooterSingle", 60, 6.00f },
+	{ "ZombieNormalPeaShooterSingle", "ZombieNormalPeaShooterSingle", 150, 15.00f },
 	{ "ZombieNormalScreendoor", "ZombieNormalScreendoor", 60, 6.00f },
 	{ "ZombieNormalSnowPea", "ZombieNormalSnowPea", 60, 6.00f },
 	{ "ZombieNormalSquash", "ZombieNormalSquash", 60, 6.00f },
-	{ "ZombieNormalSunflower", "ZombieNormalSunflower", 60, 6.00f },
+	{ "ZombieNormalSunflower", "ZombieNormalSunflower", 100, 10.00f },
 	{ "ZombieNormalThreePeater", "ZombieNormalThreePeater", 60, 6.00f },
 	{ "ZombieNormalWallnut", "ZombieNormalWallnut", 115, 11.50f },
 	{ "ZombiePolevaulter", "ZombiePolevaulter", 66, 6.67f },

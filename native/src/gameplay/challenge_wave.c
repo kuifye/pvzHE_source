@@ -129,6 +129,44 @@ int challenge_wave_plan(const char *level, int wave,
     return wave_groups(level, wave, out, max, random);
 }
 
+/* v394：预览专用枚举。与 wave_groups 同一张表、同一条小游戏桥接，
+ * 只是不抽随机 —— 池里每个成员出一次（种类全集），不还原只数/落点。 */
+static int plan_possible_one(const ChallengeDynamicWave *d, ChallengeWaveSpawn *out,
+                             int max, int n) {
+    if (!group_enabled(d)) return n;
+    for (int k = 0; k < d->pool_count && n < max; k++) {
+        out[n].zombie = d->pool[k];
+        out[n].line = -1;
+        out[n].col = 0;
+        out[n].hypno = d->hypno;
+        out[n].mode = d->mode;
+        n++;
+    }
+    return n;
+}
+
+int challenge_wave_plan_possible(const char *level, int wave,
+                                 ChallengeWaveSpawn *out, int max) {
+    if (!level || !out || max < 1) return 0;
+    int n = 0;
+    for (int i = 0; i < CHALLENGE_DYNAMIC_COUNT; i++) {
+        const ChallengeDynamicWave *d = &CHALLENGE_DYNAMIC[i];
+        if (d->wave != wave || strcmp(d->level, level)) continue;
+        n = plan_possible_one(d, out, max, n);
+    }
+    for (int i = 0; i < MINIGAME_DYNAMIC_COUNT; i++) {
+        const MinigameDynamicWave *m = &MINIGAME_DYNAMIC[i];
+        if (m->wave != wave || strcmp(m->level, level)) continue;
+        ChallengeDynamicWave d;
+        d.level = m->level; d.wave = m->wave; d.mode = m->mode;
+        d.budget = m->budget; d.col0 = m->col0; d.row0 = m->row0;
+        d.col1 = m->col1; d.row1 = m->row1; d.hypno = m->hypno;
+        d.pool = m->pool; d.pool_count = m->pool_count; d.costs = m->costs;
+        n = plan_possible_one(&d, out, max, n);
+    }
+    return n;
+}
+
 int challenge_grave_events(const char *level, int wave,
                            const TDGraveEvent **out, int max) {
     if (!level || !out || max < 1) return 0;

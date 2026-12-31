@@ -790,6 +790,11 @@ if(PVZ_EMBED_GAME_ASSETS)
 else()
     set(PVZ_INSTALL_FILES ${PVZ_SHELL_FILES})
 endif()
+# v395：ATTRIBUTE2=12 = 扩展内存属性，MAIN 池 256MiB → 365MiB。
+# 配合 main.c 的 _newlib_heap_size_user（newlib 堆 128→192MiB）——
+# 128MiB 固定堆在战斗末期被打满（decoded 页缓存 + 战斗本体），
+# 曾导致贴图加载失败（植物隐形）与存档 malloc 失败（胜利白屏楔死）。
+set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")
 vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} eboot.bin
     VERSION ${VITA_VERSION}
     NAME "${VITA_APP_NAME}"

@@ -36,6 +36,10 @@ int ui_hit_rect(int tx, int ty, float x, float y, float w, float h) {
 	return (tx >= x && tx < x + w && ty >= y && ty < y + h);
 }
 
+int ui_tap_hit(float x, float y, float w, float h) {
+	return inp.tap && ui_hit_rect(inp.tap_x, inp.tap_y, x, y, w, h);
+}
+
 int ui_button(float x, float y, float w, float h, const char *label,
 		float px, int focused, int disabled) {
 	unsigned int fill = disabled ? COL_DISABLED : (focused ? COL_FOCUS_FILL : COL_PANEL);

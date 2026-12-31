@@ -151,8 +151,6 @@
 #define SHOP_CARD_COST_DY 45.0f
 #define SHOP_CARD_TAG_DY  31.0f
 #define SHOP_CARD_FRAME_PATH "app0:assets/game/pick/PacketNormal.png"
-static const float ITEM_X[8]={270,345,420,495,230,305,380,455};
-static const float ITEM_Y[8]={120,120,120,120,233,233,233,233};
 static vita2d_texture *background,*car,*sign,*tag,*exit_button,*next_button,*prev_button,*atlas,*packet_art,*items[9],*orig_icons;
 /* Created on shop_enter, never in the purchase dialog draw callback. */
 static vita2d_texture *confirm_panel;
@@ -177,8 +175,6 @@ static void release_packet_art(void) {
 static void tex(vita2d_texture *t,float x,float y,float w,float h) {
     if(t)vita2d_draw_texture_scale(t,x,y,w/(float)vita2d_texture_get_width(t),h/(float)vita2d_texture_get_height(t));
 }
-static float ix(int i){return CAR_X+ITEM_X[i]*SC;}
-static float iy(int i){return CAR_Y+ITEM_Y[i]*SC;}
 /* ---- v260：商品绘制的灰化 / 高光两条通道 --------------------------------
  * sprite_desaturate_texture() 只能整张纹理降饱和，而 shop_icons / 卡面图集
  * 是一张图给所有货位共用 —— 整张灰掉会让没售罄的商品一起变灰。所以这里按
@@ -322,8 +318,8 @@ static int orig_page(void){return page;}
 static int hpage(void){return page-SHOP_ORIG_PAGE_COUNT;}
 static int page_items(int p){
     if(p<SHOP_ORIG_PAGE_COUNT) {
-        /* 原版第 2 页末格 FirstAid 与杂交版坚果包扎重复；保留数据索引以兼容存档。 */
-        if(p==1)return 5;
+        /* 原版第 2 页 slot5 的 FirstAid 与杂交版坚果包扎重复，保留数据索引以兼容
+         * 存档；商品本身由 item_hidden() 藏掉，页内可见商品由 visible_slots() 压紧。 */
         return shop_orig_page_items(p);
     }
     return shop_page_items(p-SHOP_ORIG_PAGE_COUNT);
@@ -492,31 +488,51 @@ static int hybrid_page_hidden(int p){return shop_hybrid_page_hidden(p);}
 /* 通关状态在商店里不会变（要去打关卡必然先离开本场景），进店时算一次就够，
  * 免得每帧为每个货位都遍历一遍通关记录。 */
 static int s_adventure_done;
+/* v384：原版第 2 页 FirstAid 与杂交版坚果包扎重复，数据保留但不上架；
+ * 商品在页内按可见顺序压紧排列（见 item_pos / visible_slots）。 */
 static int item_hidden(int p,int i){
- return p<SHOP_ORIG_PAGE_COUNT?0:shop_hybrid_item_hidden(p-SHOP_ORIG_PAGE_COUNT,i,s_adventure_done);
+ if(p<SHOP_ORIG_PAGE_COUNT) return p==1 && i==5;
+ return shop_hybrid_item_hidden(p-SHOP_ORIG_PAGE_COUNT,i,s_adventure_done);
+}
+/* v384（用户）：货架按可见商品顺序紧凑排成 4 列网格，每行居中，不留空位。 */
+static int visible_slots(int p,int out[8]){
+    int count=page_items(p);if(count>8)count=8;
+    int n=0;
+    for(int i=0;i<count;++i)if(!item_hidden(p,i))out[n++]=i;
+    return n;
+}
+static void item_pos(int vis_idx,int vis_n,float *ox,float *oy){
+    const float cx=382.5f, pitch=75.0f;
+    int row, col, row_n;
+    if(vis_n<=4){ row=0; col=vis_idx; row_n=vis_n; }
+    else {
+        row=vis_idx/4; col=vis_idx%4;
+        row_n=(row==(vis_n+3)/4-1)?(vis_n-row*4):4;
+    }
+    float x=cx+((float)col-(float)(row_n-1)*0.5f)*pitch;
+    float y=row==0?120.0f:233.0f;
+    if(ox)*ox=CAR_X+x*SC;
+    if(oy)*oy=CAR_Y+y*SC;
 }
 static int first_visible(int p){
-    int count=page_items(p);if(count>8)count=8;
-    for(int i=0;i<count;++i)if(!item_hidden(p,i))return i;
-    return 0;
+    int vis[8],n=visible_slots(p,vis);
+    return n>0?vis[0]:0;
 }
 /* 左右：环形找下一个未隐藏货位；绕一圈都没有就留在原地。 */
 static int step_focus(int p,int cur,int delta){
-    int count=page_items(p);if(count>8)count=8;
-    if(count<1)return cur;
-    for(int k=0;k<count;++k){
-        cur=(cur+delta+count)%count;
-        if(!item_hidden(p,cur))return cur;
-    }
-    return cur;
+    int vis[8],n=visible_slots(p,vis);
+    if(n<1)return cur;
+    int pos=0;
+    for(int k=0;k<n;++k)if(vis[k]==cur){pos=k;break;}
+    return vis[(pos+delta+n)%n];
 }
-/* 上下：跨行（±4 格），目标格隐藏就沿同方向找该行最近的可见格。 */
+/* 上下：在可见商品里按 4 列跨行（±4 位）。 */
 static int step_row(int p,int cur,int delta){
-    int count=page_items(p);if(count>8)count=8;
-    int step=delta>0?1:-1;
-    for(int t=cur+delta;t>=0 && t<count;t+=step)
-        if(!item_hidden(p,t))return t;
-    return cur;
+    int vis[8],n=visible_slots(p,vis);
+    int pos=0;
+    for(int k=0;k<n;++k)if(vis[k]==cur){pos=k;break;}
+    int next=pos+delta;
+    return next>=0&&next<n?vis[next]:cur;
 }
 static const PlantCardArt *plant_card(const char *name) {
     if(!name || !name[0])return NULL;
@@ -671,6 +687,8 @@ static void activate_orig(void) {
     if(app_shop_orig_sold_out(p,focus)){
         /* 售罄提示按原因分开说：卡槽到头 / 金盏花（今天买过 或 温室满）/ 其它买断货。 */
         if(shop_orig_is_slot(p,focus))notice="卡槽已达上限";
+        else if(shop_orig_is_origslot(p,focus))notice="原版卡槽已买满";
+        else if(shop_orig_is_baseslot(p,focus))notice="底座卡槽已买满";
         else if(shop_orig_is_potted_marigold(p,focus))
             notice=app_zen_garden_full()?"温室已满":"今天已经买过";
         else notice="已经购买";
@@ -750,9 +768,13 @@ void shop_update(float dt) {
         if(ui_hit_rect(inp.tap_x,inp.tap_y,NEXT_BTN_X,NEXT_BTN_Y,NEXT_BTN_W,NEXT_BTN_H)){turn_page(1);return;}
         /* v222：热区从 52x52 改成 52x62，盖住变高的整张种子卡。
          * v275：隐藏货位连热区一起撤掉，商品与价格牌都不画。 */
-        for(int i=0;i<count;++i){
-            if(item_hidden(page,i))continue;
-            if(ui_hit_rect(inp.tap_x,inp.tap_y,ix(i)-26,iy(i)-31,52,62)){focus=i;shop_dave_say();activate();return;}
+        { int vis[8],vn=visible_slots(page,vis);
+          for(int vi=0;vi<vn;++vi){
+            float vx,vy;item_pos(vi,vn,&vx,&vy);
+            if(ui_hit_rect(inp.tap_x,inp.tap_y,vx-26,vy-31,52,62)){
+                focus=vis[vi];shop_dave_say();activate();return;
+            }
+          }
         }
     }
 }
@@ -865,7 +887,7 @@ static void shop_draw_confirm(void) {
 }
 void shop_draw(void) {
     if(background)tex(background,0,OY,960,540);
-    /* 车按整屏 1:1 绘制：后备箱两层货架与 ITEM_X/ITEM_Y 天然对齐。 */
+    /* 车按整屏 1:1 绘制：后备箱两层货架；商品位置由 item_pos() 紧凑居中排。 */
     tex(car,0,OY,960,540);
     tex(sign,(960-508*SC)/2,OY,508*SC,124*SC);
     /* v276：车牌仍是原热区 (448,438,126,73)，文字由「主菜单」改「返回」。
@@ -876,10 +898,10 @@ void shop_draw(void) {
      * draw_fzjz_center_outline 的 (cx,cy) 是中心点，不是 baseline。 */
     tex(exit_button,448,438,126,73);
     draw_fzjz_center_outline(506.0f,475.0f,SHOP_BACK_FONT_SIZE,SHOP_BACK_COLOR,"返回");
-    int count=page_items(page);
-    for(int i=0;i<count && i<8;++i){
-        if(item_hidden(page,i))continue;   /* v275：商品 / 价格牌 / 焦点线整格不画 */
-        float x=ix(i),y=iy(i);
+    int vis[8],vn=visible_slots(page,vis);
+    for(int vi=0;vi<vn;++vi){
+        int i=vis[vi];   /* v384：按可见顺序压紧排布，不再留空洞 */
+        float x,y;item_pos(vi,vn,&x,&y);
         int sold=item_sold_out(i);
         /* v260：售罄整格走灰化孪生体（只灰这一格，同图集里的普通商品不受影响）。 */
         s_item_grey=sold;s_item_tint=0;

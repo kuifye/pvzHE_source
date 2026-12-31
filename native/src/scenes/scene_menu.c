@@ -639,8 +639,6 @@ void menu_update(float dt) {
         else if (inp.tap_released && medal_hold_time >= 0.0f) menu_activate(ITEM_ACHIEVEMENTS);
         return;
     }
-    if(mx||my) { menu_nav_move(mx,my); return; }
-
     /* 无焦点时 × 不触发任何按钮（用户要求「不要一开始就锁定目标」） */
     if(inp.pressed&SCE_CTRL_CROSS) { if(s_focus>=0) { menu_activate(s_focus); return; } }
     if(inp.tap) {
@@ -679,6 +677,9 @@ void menu_update(float dt) {
         else if(ui_hit_rect(inp.tap_x,inp.tap_y,QUIT_X,QUIT_Y,QUIT_W,QUIT_H)) hit=ITEM_QUIT;
         if(hit>=0) { s_focus=hit; menu_activate(hit); }
     }
+    /* v376：方向导航挪到触摸之后 —— 摇杆漂移 / 方向键变化的那一帧不再
+     * 抢先 return 把同帧 tap 吞掉。手柄逻辑不变：仍要选中 -> × 确认。 */
+    if(mx||my) { menu_nav_move(mx,my); return; }
 }
 /* 使用参考动画轨道的原坐标及原始图片尺寸。 */
 static void draw_original(vita2d_texture *tex,float x,float y) {

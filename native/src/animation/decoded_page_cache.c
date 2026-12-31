@@ -69,20 +69,20 @@ void decoded_page_cache_unprotect(void){protected_page=-1;}
 /* The kernel count excludes reusable heap blocks. Do not drain the tier if
  * freeing a victim cannot improve the measured headroom. */
 static int reserve_available(size_t extra) {
-    SceKernelFreeMemorySizeInfo memory = {0};
-    memory.size = sizeof(memory);
-    if (sceKernelGetFreeMemorySize(&memory) < 0) return 1;
+    /* v395：只统计 heap.fordblks（malloc 可用部分）。newlib malloc 住在
+     * 固定 128MiB arena，kernel user 空闲（perf 日志里那 111MB）对 malloc
+     * 不可见——旧逻辑把 size_user 加进来，111MB >> 48MB 预留，保护永远
+     * 不触发，decoded 缓存把 arena 堆到只剩 14.9KB（植物隐形 + 白屏楔死）。 */
     struct mallinfo heap = mallinfo();
-    unsigned long long available = (unsigned long long)memory.size_user +
+    unsigned long long available =
         (heap.fordblks > 0 ? (unsigned long long)heap.fordblks : 0);
     while (available < CPU_PAGE_FREE_RESERVE + extra) {
         int victim = oldest();
         if (victim < 0) return 0;
         unsigned long long before = available;
         discard(victim);
-        if (sceKernelGetFreeMemorySize(&memory) < 0) return 0;
         heap = mallinfo();
-        available = (unsigned long long)memory.size_user +
+        available =
             (heap.fordblks > 0 ? (unsigned long long)heap.fordblks : 0);
         if (available <= before) return 0;
     }

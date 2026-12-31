@@ -20,6 +20,21 @@ static const PlantActionProfile profiles[] = {
      * 资源必须与 Idle 同画布（128x128），否则 canvas_h 归一化会在切换瞬间
      * 让整株缩放跳变 —— 详见 bake_coffeebean_crumble.py 的说明。 */
     {"PlantSunGodBean", "plants_anim/SunGodBean/Crumble.png", PLANT_VISUAL_CRUMBLE, 25, 0, 24.0f},
+    /* v375 魅惑咖啡豆化灰。pck 原作 clips['Crumble'] = 帧 9..23（15 帧 @12fps，
+     * 1.25s），ExplodeDefinition.res 实测 explodeAnimeClips="Crumble"、
+     * explodeAnimeTimeScale=2.0 → 0.625s（battle_plants.c 的
+     * PB_HYPNO_CRUMBLE_TIME）。fps 填 24（=12×2），视觉时长 15/24=0.625s
+     * 精确对齐崩解时间；与 Idle 同画布 45x128，切换零缩放跳变。
+     * Explode() 在化灰播完后触发（逆向 TowerDefensePlantHypnoBean.cs），
+     * 移植版对应 PB_DEATH_HYPNO_CELL，在化灰结束销毁那一帧结算。 */
+    {"PlantHypnoBean", "plants_anim/HypnoBean/Crumble.png", PLANT_VISUAL_CRUMBLE, 15, 0, 24.0f},
+    /* v382 禁忌咖啡豆化灰。pck TabooBean.res clips['Crumble'] = 帧 14..28
+     * （15 帧 @12fps，1.25s），explodeAnimeTimeScale = 2.0 → 0.625s
+     * （battle_plants.c 的 PB_TABOO_CRUMBLE_TIME）。fps 填 24（=12×2），
+     * 15/24 = 0.625s 精确对齐崩解时间；画布与 Idle 同为 74x131（截断口径），
+     * 切换零缩放跳变。化灰播完那一帧由 PB_DEATH_TABOO_CELL 结算同格唤醒
+     * + BuffTabooBean（见 battle_plants.c 的 battle_plants_death_wake_early）。 */
+    {"PlantTabooBean", "plants_anim/TabooBean/Crumble.png", PLANT_VISUAL_CRUMBLE, 15, 0, 24.0f},
     {"PlantPeaShooterSingle", "plants_anim/PeaShooterSingle/Fire.png", PLANT_VISUAL_FIRE, 25, 12, 36.0f},
     {"PlantGloompult", "plants_anim/Gloompult/Fire.png", PLANT_VISUAL_FIRE, 31, 13, 48.0f},
     {"PlantGloompult", "plants_anim/Gloompult/Attack.png", PLANT_VISUAL_ATTACK, 31, 10, 9.0f},
@@ -65,16 +80,28 @@ const PlantActionProfile *plant_visual_profile(const char *name, int kind) {
 void plant_visual_advance(PlantVisualAction *s, const char *name, float dt, float *idle_time) {
     if (!s || !s->kind || dt<=0) return;
     const PlantActionProfile *p=plant_visual_profile(name,s->kind);
-    if (!p) { s->kind=0; s->elapsed=0; if (idle_time) *idle_time=0.0f; return; }
+    if (!p) { s->kind=0; s->elapsed=0; return; }
     /* elapsed 仍是「源动画时间」：玩法事件时刻 event/fps 不受倍率影响。
      * 只有视觉时长按倍率缩短，画面帧号在 plant_sprite.c 同步乘倍率。 */
     s->elapsed+=dt;
-    if (s->elapsed >= p->frames/(p->fps*plant_anim_action_scale(name))) {
-        /* FireSnowPea's last Fire pose is closest to Idle frame 8. */
-        float resume = s->kind == PLANT_VISUAL_FIRE && !strcmp(name, "PlantFireSnowPea")
-                     ? 8.0f / (12.0f * plant_anim_idle_scale(name)) : 0.0f;
+    /* v376 豌豆向日葵：Fire 是与 Idle 逐帧同相位的 25 帧循环（下半身每帧
+     * 都等于 Idle 同帧，F0≈F24 闭环），只有射手头做「蓄力→发射→回正」。
+     * 整段 25 帧 @24fps 播完后停在前摇姿态 F24，切回 Idle 首帧会有一瞬
+     * 跳变；且 1.5s 攻速下两发之间只剩 0.458s 待机，待机若每次归零到首帧
+     * 重播，循环永远对不上。改为在第 18 帧（索引 17）收尾：该帧与 Idle 第
+     * 17 帧逐像素差 0.76（普通帧步进约 11），并把待机相位对到 Idle 第 17
+     * 帧，待机从那里继续播到下一发 —— 攻击结束不再闪回首帧。
+     * 时长仍按倍率换算：18 帧 @24fps = 0.75s，发射事件帧 12 不变。 */
+    int sfp_fire = s->kind == PLANT_VISUAL_FIRE && !strcmp(name, "PlantSunflowerPea");
+    float frames = sfp_fire ? 18.0f : (float)p->frames;
+    if (s->elapsed >= frames/(p->fps*plant_anim_action_scale(name))) {
+        /* 动作结束保留待机时钟原相位（不归零），只在有明确衔接帧的动作上
+         * 显式指定回到哪一帧：FireSnowPea 末帧最接近 Idle 第 8 帧。 */
+        if (sfp_fire && idle_time)
+            *idle_time = 17.0f / (12.0f * plant_anim_idle_scale(name));
+        else if (s->kind == PLANT_VISUAL_FIRE && !strcmp(name, "PlantFireSnowPea") && idle_time)
+            *idle_time = 8.0f / (12.0f * plant_anim_idle_scale(name));
         s->kind=0; s->elapsed=0;
-        if (idle_time) *idle_time=resume;
     }
 }
 void plant_visual_prepare(PlantVisualAction *s, const char *name, int kind, float remaining) {

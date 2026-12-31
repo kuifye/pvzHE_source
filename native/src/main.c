@@ -45,12 +45,36 @@
 #include "animation/sprite_draw_stats.h"
 #include "battle/battle_render.h"
 #include "battle/battle_projectiles.h"
+
+/* v395：newlib 堆默认固定 128MiB（在 MAIN 池内），系统剩余内存对 malloc
+ * 不可见（perf 日志 scope=newlib_heap_not_kernel_free）。战斗末期堆见底：
+ * decoded 页缓存堆内常驻 ~106MB + 战斗本体 ~27MB ≈ 128MiB，贴图页加载
+ * 失败（植物隐形）、存档校验 malloc 失败（胜利流程白屏楔死）。
+ * 扩到 192MiB；MAIN 池同步经 param.sfo ATTRIBUTE2=12 扩到 365MiB
+ * （见 native/CMakeLists.txt 的 VITA_MKSFOEX_FLAGS）。 */
+unsigned int _newlib_heap_size_user = 192 * 1024 * 1024;
 #include "audio/audio.h"
 #include "audio/audio_sfx.h"   /* vXXX：UI 点击反馈音 ButtonPress */
 
 #include "asset_diagnostics.h"
 static FILE *g_log = NULL;
 static int g_perf_log_batch;
+
+/* v392 日志总开关 -----------------------------------------------------------
+ * 发布给玩家的构建把 PVZ_LOG_ENABLE 置 0（build.sh 加 -DPVZ_LOG_ENABLE=0）：
+ * boot.log 不再打开，lg()/pvz_log_flow()/ws_lg() 因 !g_log 全部落到空操作，
+ * 启动 I/O 归零。逃生门：无论编译期默认值如何，ux0:data/PVZH/debug_log.txt
+ * 存在即强制开日志 —— 发布包也能现场取证，不用重刷 vpk。
+ * 注意 scene_gallery/audio 的旁路诊断文件由 PVZ_NO_DIAGNOSTIC_FILES 单独
+ * 管住（与既有约定一致），发布构建可一并传该宏。 */
+#ifndef PVZ_LOG_ENABLE
+#define PVZ_LOG_ENABLE 1 /* 调试期默认开；发布构建传 -DPVZ_LOG_ENABLE=0 */
+#endif
+#if !PVZ_LOG_ENABLE
+static int g_log_enabled = 0;
+#else
+static int g_log_enabled = 1;
+#endif
 
 /* The Vita2D default per-frame vertex/command pool is only 1 MiB. A crowded
  * lawn draws hundreds of layered sprites and particles BEFORE the HUD, so
@@ -135,6 +159,23 @@ static void lg(const char *fmt, ...) {
 	vfprintf(g_log, fmt, ap);
 	va_end(ap);
 	if(!g_perf_log_batch)fflush(g_log);
+}
+
+/* v391：胜利 -> 奖励页链路的逐步打点（排查「通关后白屏」）。
+ * 白屏只有两种来源：战斗 ST_WIN 收尾的满白白幕、奖励页进场 1.8s 白闪；
+ * 两条淡出都被 app_update/award_update 的 elapsed 驱动，一旦链路中途
+ * 挂死（存档 I/O、场景切换资源加载），最后呈现帧就是满白。这条日志
+ * 每次调用都强制 flush —— 白屏（挂死）状态下 ux0:data/PVZH/boot.log
+ * 的最后一行 WIN_FLOW 就能钉死卡在哪一步。 */
+void pvz_log_flow(const char *fmt, ...) {
+	if (!g_log) return;
+	fputs("WIN_FLOW ", g_log);
+	va_list ap;
+	va_start(ap, fmt);
+	vfprintf(g_log, fmt, ap);
+	va_end(ap);
+	fputc('\n', g_log);
+	fflush(g_log);
 }
 
 /* v362 启动预加载阶段机 ------------------------------------------------
@@ -388,18 +429,27 @@ void pvz_log_scene_transition(int scene, int completed) {
  static int first_menu=1;
  if(scene==SCENE_MENU&&first_menu) {
   first_menu=0;
-  render_texture_report(g_log,20);
-  asset_menu_texture_report(g_log,20);
-  fflush(g_log);
+  if(g_log){ /* v392：总开关关闭时 g_log 为 NULL，报告与 flush 都跳过 */
+   render_texture_report(g_log,20);
+   asset_menu_texture_report(g_log,20);
+   fflush(g_log);
+  }
  }
 }
 
 int main(void) {
 	sceIoMkdir("ux0:data", 0777);
 	sceIoMkdir("ux0:data/PVZH", 0777);
+	/* v392 逃生门：玩家版默认关日志，放一个 debug_log.txt 即恢复全量 */
+	if (!g_log_enabled) {
+		SceUID dbg = sceIoOpen("ux0:data/PVZH/debug_log.txt", SCE_O_RDONLY, 0);
+		if (dbg >= 0) { sceIoClose(dbg); g_log_enabled = 1; }
+	}
 #ifndef PVZ_NO_DIAGNOSTIC_FILES
-	g_log = fopen("ux0:data/PVZH/boot.log", "w");
-    if(g_log)setvbuf(g_log,NULL,_IOFBF,8192);
+	if (g_log_enabled) {
+		g_log = fopen("ux0:data/PVZH/boot.log", "w");
+		if(g_log)setvbuf(g_log,NULL,_IOFBF,8192);
+	}
 #endif
     asset_diag_init();
 	lg("[0] boot\n");
@@ -430,11 +480,11 @@ int main(void) {
     boot_font = asset_load_font("app0:assets/comicbd.ttf");
     input_init();
     boot_init();
-    /* High-density ceilings: 198 MiB GPU-mapped animation pages (CDRAM +
+    /* High-density ceilings: 268 MiB GPU-mapped animation pages (CDRAM +
      * GPU-visible USER RAM) and 164 MiB decoded CPU backing. Neither is
      * preallocated; the CPU tier keeps its 48 MiB free-RAM reserve.
-     * cache_gpu_mb.txt still allows 96/104 MiB GPU A/B without a rebuild;
-     * 198 MiB is the new default and is accepted explicitly as well.
+     * cache_gpu_mb.txt still allows 96/104/178/198/218/238/268 MiB GPU A/B
+     * without a rebuild; 268 MiB is the new default (v376 +20、v388 再 +20、v390 再 +30).
      *
      * v362：这一段从 render_init 之后提到了 LOGO 之前。依赖关系没变 ——
      * png_sprite_cache_set_budget() 只写 g_budget_bytes，png_sprite_cache_init()
@@ -448,7 +498,9 @@ int main(void) {
         if(fgets(line,sizeof(line),cfg)){
           unsigned configured=0;char trailing=0;
           if(sscanf(line,"%u %c",&configured,&trailing)==1 &&
-             (configured==96u || configured==104u || configured==178u || configured==198u))
+             (configured==96u || configured==104u || configured==178u ||
+              configured==198u || configured==218u || configured==238u ||
+              configured==268u))
             gpu_animation_budget_mib=configured;
         }
         fclose(cfg);

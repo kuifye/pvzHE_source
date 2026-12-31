@@ -263,6 +263,8 @@ int plant_damage_targets_cell(Game *w, int row, int col, Plant **out) {
 float plant_apply_damage(Game *w, Plant *p, float dmg, PlantHurtKind kind,
                          const BattlePlantEffects *fx) {
     if (!w || !p || !p->used || dmg <= 0.0f) return 0.0f;
+    /* v378：生命重塑者不会死、不会被僵尸吃 / 砸 / 碾 / 子弹打掉。 */
+    if (pb_is_relife(p->type)) return 0.0f;
     p = plant_damage_target(w, p);
     if ((kind == PLANT_HURT_BITE || kind == PLANT_HURT_SMASH || kind == PLANT_HURT_CRUSH) &&
         battle_plant_is_magnet_mine(p->type)) {
@@ -452,6 +454,29 @@ float plant_apply_damage(Game *w, Plant *p, float dmg, PlantHurtKind kind,
     return dmg;
 }
 
+int plant_accepts_ladder(const Plant *p) {
+    if (!p || !p->used || p->type < 1 || p->type > TD_PLANT_COUNT) return 0;
+    const char *nm = pdef(p->type)->saveName;
+    return pb_plant_height(p->type) >= 3 || p->slot == TD_SLOT_SURROUND ||
+           p->shield || (nm && (strstr(nm, "nut") || strstr(nm, "Nut")));
+}
+
+void plant_ladder_revalidate(Game *w, int row, int col) {
+    if (!w || row < 0 || row >= w->rows || col < 0 || col >= COLS) return;
+    int supported = 0, has_ladder = 0;
+    for (int sl = 0; sl < TD_SLOT_COUNT; ++sl) {
+        Plant *p = &w->plants[row][col][sl];
+        if (!p->used) continue;
+        if (p->ladder) has_ladder = 1;
+        if (plant_accepts_ladder(p)) supported = 1;
+    }
+    if (!has_ladder || supported) return;
+    for (int sl = 0; sl < TD_SLOT_COUNT; ++sl) {
+        Plant *p = &w->plants[row][col][sl];
+        if (p->used) p->ladder = 0;
+    }
+}
+
 void plant_destroy(Game *w, Plant *p, PlantDeathCause cause,
                    const BattlePlantEffects *fx) {
     plant_sprite_forget_instance(p);
@@ -460,6 +485,10 @@ void plant_destroy(Game *w, Plant *p, PlantDeathCause cause,
     /* 位置与类型在摘除前取好：遗言效果都要按本体格定位，等 used 归零后
      * 再读就成了空槽。 */
     int type = p->type;
+    /* v378：僵尸侧死法一律不生效；玩家铲除、自身爆炸动画结束等仍正常移除。 */
+    if (pb_is_relife(type) &&
+        (cause == PLANT_DIE_EATEN || cause == PLANT_DIE_SMASH ||
+         cause == PLANT_DIE_CRUSH || cause == PLANT_DIE_BULLET)) return;
     /* v134：遗言一律按槽位在 plants[][] 里的真实位置结算，不再信任
      * p->row/col。火爆坚果的整行火、砸扁残影、同格壳解绑都走这一处。 */
     int row, col;
@@ -504,10 +533,14 @@ void plant_destroy(Game *w, Plant *p, PlantDeathCause cause,
         PbExplode dx;
         if (pb_death_explode(type, &dx)) {
             const char *dn = pb_save_name(type);
-            audio_sfx_play(audio_sfx_explode_for(dn, pb_explode_is_fire(dx.method)));
-            /* 视觉特效必须和 explode_settle 那条路一致：火爆坚果烧行火焰、
-             * 高冰果/雷果子的爆炸云都在这里生成。漏掉这行就是「有声无画」。 */
-            battle_plants_explode_visual(w, &dx, row, col, dn);
+            /* v373：PB_EXP_COLD（高冰果）走 CreateColdEffect，音效由
+             * cold_effect_all 内的 Frozen 提供，不播爆炸音、不画爆炸云。 */
+            if (dx.method != PB_EXP_COLD) {
+                audio_sfx_play(audio_sfx_explode_for(dn, pb_explode_is_fire(dx.method)));
+                /* 视觉特效必须和 explode_settle 那条路一致：火爆坚果烧行火焰、
+                 * 雷果子的爆炸云都在这里生成。漏掉这行就是「有声无画」。 */
+                battle_plants_explode_visual(w, &dx, row, col, dn);
+            }
             battle_plants_explode(w, fx, &dx, row, col, pb_can_hit_air(type));
         }
         /* 死亡生成（原作 DestroySet 一族）：
@@ -570,4 +603,6 @@ void plant_destroy(Game *w, Plant *p, PlantDeathCause cause,
     battle_plant_mote_release_claim(w, p);
     p->exploding = 0;   /* 自爆演出中途被拆掉时别把 exploding 留在槽位里 */
     p->used = 0;
+    /* v377：铲掉/失去支撑植物后，本格若已不满足搭梯条件，梯子随之消失。 */
+    plant_ladder_revalidate(w, row, col);
 }

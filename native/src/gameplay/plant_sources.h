@@ -12,8 +12,26 @@
  */
 typedef struct { const char *level, *plant; } PlantRewardPair;
 
+/* v380（用户）：已下线、不再向玩家开放的植物（当前仅 VIPNutBowling）。
+ * 图鉴 / 选卡 / 解锁判定一律当不存在。 */
+int plant_is_hidden(const char *name);
+
+/* v384（用户）：狭义原版植物（原版植物 49 株 + 坚果保龄球），
+ * 供选卡「原版」页 / 模仿者灰层 / 原版卡槽共用同一判定。 */
+int plant_is_narrow_original(const char *name);
+
+/* v389（用户）：底座类植物（花盆 / 莲叶 / 盛水陶盆家族），
+ * 供「底座卡槽」的入选 / 过滤判定。 */
+int plant_is_base(const char *name);
+
 /* 1 = 这株植物在初始 / 冒险 / 挑战 / 戴夫 / 商店任一渠道有登记。 */
 int plant_has_source(const char *name);
+
+/* v386（用户 2026-12-31）：「只会随机出冒险模式和挑战模式里能获得的卡」。
+ * 1 = 这株植物在**冒险侧**（初始 / 冒险关卡奖励 / 戴夫关卡奖励 / 戴夫原版
+ * 整批）或**挑战侧**（挑战关 Packet 奖励）任一渠道有登记 —— 商店货架 /
+ * Packet 货架植物卡**不算**。坚果模仿者的变身池用这一口径过滤。 */
+int plant_has_advchallenge_source(const char *name);
 
 /* 1 = 底座类（花盆 / 莲叶 / 陶盆 …：占的是莲叶或花盆槽位）。
  * 它们是种植载体，不是玩家的收藏卡 —— 池子可以直接发，不要求拥有。 */

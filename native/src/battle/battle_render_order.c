@@ -29,7 +29,8 @@ const int BAT_PLANT_DRAW_LAYER[TD_SLOT_COUNT] = {
 	TD_SLOT_WATER,     /* 2 水生植物 */
 	TD_SLOT_GROUND,    /* 3 普通植物 */
 	TD_SLOT_SURROUND,  /* 4 南瓜壳等保护类 */
-	TD_SLOT_AIR,       /* 5 最顶：悬浮 / 漂浮类 */
+	TD_SLOT_AIR,       /* 5 悬浮 / 漂浮类 */
+	TD_SLOT_RELIFE,    /* 6 最顶：生命重塑者（叠在任何植物之上） */
 };
 
 int battle_zombie_draw_order(const Zombie zombies[ZOMBIE_COUNT], int row_count, int out[ZOMBIE_COUNT]) {

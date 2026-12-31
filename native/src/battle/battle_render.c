@@ -866,6 +866,7 @@ static float plant_visual_extra_dy(const char *save_name) {
         { "QueenSunFlower", 14.0f },   /* 向日葵女王 */
         { "PlantSquidGloomShroom", 10.0f }, /* v297：章鱼忧郁菇下移 10 屏幕像素 */
         { "PlantMedicPot", 10.0f },   /* v349b：治愈花盆下移 10 屏幕像素（原贴图偏上、看着浮空） */
+        { "PlantIceTallnut", 4.0f },  /* v371：高冰果下移 4 屏幕像素（影子同步） */
     };
     for (unsigned i = 0; i < sizeof(TABLE)/sizeof(TABLE[0]); ++i)
         if (strstr(save_name, TABLE[i].key)) return TABLE[i].dy;
@@ -1462,6 +1463,16 @@ static void draw_plant_visual(const Game *world, const Plant *p, int r, int c,
                            ? tint_mul(puzzle, cold_mult_tint(cold_mix))
                            : puzzle;
     float px, fy, ph, vh;
+    /* v382 禁忌咖啡豆 BuffTabooBean：整帧乘深灰 TABOO_BEAN_COLOR
+     * (0.359,0.359,0.359)，最后 5 秒闪烁（原作 shader 参数 blink）。
+     * 闪烁做成可见性开关（约 3Hz）：隐去帧整株不画，露出帧照常带灰。 */
+    if (p->taboo_t > 0.0f) {
+        if (p->taboo_t <= PLANT_TABOO_BLINK_SEC &&
+            fmodf(p->taboo_t * 6.0f, 1.0f) < 0.5f)
+            return;
+        int tv = (int)(PLANT_TABOO_TINT_R * 255.0f + 0.5f);
+        body_tint = tint_mul(body_tint, RGBA8(tv, tv, tv, 255));
+    }
     plant_visual_pose(world, p, r, c, split_pass, &px, &fy, &ph, &vh);
     fy -= S(5.0f);
     /* v163：朝向由 Plant 的一位决定，默认 0 = 朝右，与本改动前逐像素相同。 */
@@ -6367,10 +6378,19 @@ void battle_render_entry(const Game *world, const TowerDefenseLevelConfig *level
             if (scale > 2.4f) scale = 2.4f;
             if (scale < 0.15f) scale = 0.15f;
             zombie_sprite_set_preview(i, ZVS_TAG_BATTLE_PREVIEW);
+            /* v394（用户）：预览里的气球僵尸用漂浮形态 —— 复用战斗同款
+             * Fly 整套条（ZS_BALLOON_FLY）+ 54px 离地，不再播地面 Walk。
+             * 离地量与 little_zombie_scale 同比例，影子仍留在地面。 */
+            int st = ZS_WALK;
+            float bodyfoot = foot;
+            if (zombie_sprite_has_balloon_flight(type)) {
+                st = ZS_BALLOON_FLY;
+                bodyfoot = foot - S(54.0f) * little_zombie_scale(level);
+            }
             /* v173：立体剪影关闭，预览只保留椭圆 —— 与战斗内同一套偏移。 */
 #if CHAR_SHADOW_SIL
-            draw_zombie_silhouette(type, x + height * CHAR_SHADOW_SIL_DX, foot,
-                                   height, ZS_WALK, 0, preview_time, 1, 1.0f,
+            draw_zombie_silhouette(type, x + height * CHAR_SHADOW_SIL_DX, bodyfoot,
+                                   height, st, 0, preview_time, 1, 1.0f,
                                    0, 0, 0);
             zombie_sprite_set_entity(NULL, -1, 0);
 #endif
@@ -6400,17 +6420,25 @@ void battle_render_entry(const Game *world, const TowerDefenseLevelConfig *level
              * WALK is a fallback until packetAnimeClip is imported per type. */
             zombie_sprite_set_preview(i, ZVS_TAG_BATTLE_PREVIEW);
             int classic = layout_classic_boss_entry_preview(type, &x, &foot, &height);
+            /* v394：与上面剪影同一套口径 —— 气球类换 Fly 条并抬升 54px，
+             * 命中框跟随抬升后的身体。classic boss 路径不含气球，不冲突。 */
+            int st = ZS_WALK;
+            float bodyfoot = foot;
+            if (zombie_sprite_has_balloon_flight(type)) {
+                st = ZS_BALLOON_FLY;
+                bodyfoot = foot - S(54.0f) * little_zombie_scale(level);
+            }
             float bw = height * 0.65f, dx = 0.0f;
             (void)zombie_sprite_body_box(type, height, &bw, &dx);
             int box = entry_hit_count++;
             entry_hit_boxes[box].type = type;
             entry_hit_boxes[box].x = x + dx - bw * 0.5f;
-            entry_hit_boxes[box].y = foot - height;
+            entry_hit_boxes[box].y = bodyfoot - height;
             entry_hit_boxes[box].w = bw;
             entry_hit_boxes[box].h = height;
             if (!(classic && draw_classic_boss_entry_preview(type, x, foot, height, preview_time)) &&
-                !draw_zombie_sprite(type,x,foot-height,height,ZS_WALK,0,preview_time,1,1,0,0,0))
-                draw_sprite_center(spr(S_ZOMBIE),x,foot-height,height,0);
+                !draw_zombie_sprite(type,x,bodyfoot-height,height,st,0,preview_time,1,1,0,0,0))
+                draw_sprite_center(spr(S_ZOMBIE),x,bodyfoot-height,height,0);
             zombie_sprite_set_entity(NULL, -1, 0);
         }
     }

@@ -47,6 +47,7 @@ static const TdPlantHeightRow TD_PLANT_HEIGHT[] = {
 	{ "PlantGarlicBird",               1 },
 	{ "PlantGarlicTallnut",            3 },
 	{ "PlantGatlingPot",               1 },
+	{ "PlantGrowCoffeebean",           2 },
 	{ "PlantHamburger",                3 },
 	{ "PlantHotDog",                   1 },
 	{ "PlantHurtTallnut",              3 },

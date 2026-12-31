@@ -20,7 +20,8 @@ int shop_page_items(int page) {
  return count;
 }
 const ShopStage *shop_next_slot_stage(int capacity) {
- if(capacity<7 || capacity>=10)return 0;
+ /* v384（用户）：扩展上限从 10 提到 11 格（多出 PacketSlot11 这一档）。 */
+ if(capacity<7 || capacity>=11)return 0;
  const ShopStage *s=shop_stage(0,0,capacity-7);
  return s && !strcmp(s->currency,"Coin") ? s : 0;
 }
@@ -65,6 +66,9 @@ int shop_orig_cost(int page,int slot){const ShopOrigItem *it=orig_at(page,slot);
 int shop_orig_max_owned(int page,int slot){const ShopOrigItem *it=orig_at(page,slot);return it?it->max_owned:0;}
 int shop_orig_per_buy(int page,int slot){const ShopOrigItem *it=orig_at(page,slot);return it?it->per_buy:0;}
 int shop_orig_is_slot(int page,int slot){const ShopOrigItem *it=orig_at(page,slot);return it && it->kind==SHOP_ORIG_SLOT;}
+int shop_orig_is_origslot(int page,int slot){const ShopOrigItem *it=orig_at(page,slot);return it && it->kind==SHOP_ORIG_ORIGSLOT;}
+/* v389（用户）：底座卡槽（只收花盆/莲叶/盛水陶盆家族，3000 金币一份）。 */
+int shop_orig_is_baseslot(int page,int slot){const ShopOrigItem *it=orig_at(page,slot);return it && it->kind==SHOP_ORIG_BASESLOT;}
 int shop_orig_page_items(int page) {
  int count=0;
  for(int i=0;i<SHOP_ORIG_COUNT;++i)

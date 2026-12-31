@@ -80,6 +80,8 @@ static inline void zombie_apply_burn_vals(Zombie *z, float dps, float sec) {
     if (z->burn_t < sec) z->burn_t = sec;
     /* 同类燃烧重叠时取较高 dps，持续时间取 max（Refresh 语义，不叠层）。 */
     if (dps > z->burn_dps) z->burn_dps = dps;
+    /* v382：非叠层火源把层数重置回 1（清掉之前女王叠出来的层数）。 */
+    z->burn_layers = 1;
     z->burn_splat_t = BURN_SPLAT_INTERVAL;
     /* v242：连续模式清掉离散跳伤状态，避免上一次离散燃烧残留 */
     z->burn_tick_dmg = 0.0f;
@@ -92,6 +94,32 @@ static inline void zombie_apply_burn_vals(Zombie *z, float dps, float sec) {
 /* 默认燃烧：点燃豌豆 FirePeaS 的 40dps x 3s。 */
 static inline void zombie_apply_burn(Zombie *z) {
     zombie_apply_burn_vals(z, BURN_DPS, BURN_TIME_SEC);
+}
+
+/* v382（用户「向日葵女王的范围 AOE 灼烧可以叠加」）：叠层燃烧。
+ * 每次命中在原有层数上 +1（不设硬上限），持续时间仍按 max 刷新；
+ * 每层贡献 dps，最终每帧伤害 = dps * 层数（见 zombie_burn_step）。 */
+static inline void zombie_apply_burn_stack(Zombie *z, float dps, float sec) {
+    if (!z || !z->used || z->dying) return;
+    if (sec <= 0.0f) sec = BURN_TIME_SEC;
+    if (dps <= 0.0f) dps = BURN_DPS;
+    if (z->burn_t < sec) z->burn_t = sec;
+    if (z->burn_layers < 1) {
+        /* 之前没有层数（新挂 / 刚被别的火源刷新过）：建第一层。 */
+        if (dps > z->burn_dps) z->burn_dps = dps;
+        z->burn_layers = 1;
+    } else {
+        /* 已有层数：底 dps 取较高者，再叠一层。 */
+        if (dps > z->burn_dps) z->burn_dps = dps;
+        z->burn_layers += 1;
+    }
+    z->burn_splat_t = BURN_SPLAT_INTERVAL;
+    /* 叠层只走连续模式：清掉离散跳伤状态，避免两套结算混在一起。 */
+    z->burn_tick_dmg = 0.0f;
+    z->burn_tick_int = 0.0f;
+    z->burn_ticks_total = 0;
+    z->burn_ticks_fired = 0;
+    z->burn_tick_acc = 0.0f;
 }
 
 /* v242：离散跳伤（火炬版 FirePeaS）。每 interval 秒结算一次 dmg，共 ticks 次，
@@ -108,6 +136,7 @@ static inline void zombie_apply_burn_ticks(Zombie *z, float dmg, int ticks, floa
     z->burn_ticks_fired  = 0;
     z->burn_tick_acc     = 0.0f;
     z->burn_dps          = 0.0f;   /* 离散模式不走连续 dps */
+    z->burn_layers       = 0;      /* v382：离散模式不参与叠层 */
     z->burn_splat_t      = BURN_SPLAT_INTERVAL;
 }
 
@@ -139,7 +168,9 @@ static inline float zombie_burn_step(Zombie *z, float dt) {
         }
     } else {
         float dps = (z->burn_dps > 0.0f) ? z->burn_dps : BURN_DPS;
-        dmg = dps * used;
+        /* v382：多层的燃烧按层数线性累加伤害（未叠层时 burn_layers<=1）。 */
+        int layers = z->burn_layers > 1 ? z->burn_layers : 1;
+        dmg = dps * (float)layers * used;
     }
     if (z->burn_t < 1e-4f) {
         /* 离散模式补齐剩余次数，确保总跳数达标（不漏最后一跳） */
@@ -152,6 +183,7 @@ static inline float zombie_burn_step(Zombie *z, float dt) {
         }
         z->burn_t = 0.0f;
         z->burn_dps = 0.0f;
+        z->burn_layers = 0;
         z->burn_tick_dmg = 0.0f;
         z->burn_tick_int = 0.0f;
         z->burn_ticks_total = 0;

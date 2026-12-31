@@ -157,6 +157,19 @@ static Plant * zombie_find_plant_in_col(Game *world, Zombie *z,
 static Plant *zombie_find_span_body(Game *world, Zombie *z,
                                     int col, int *out_col) {
     if (col <= 0) return NULL;
+    /* v384：巨型南瓜壳罩住两格宿主时，右半格同样先啃外壳（与同格的
+     * 保护壳优先逻辑一致），否则僵尸会绕过罩子直接啃炮身。 */
+    Plant *cover = &world->plants[z->row][col - 1][TD_SLOT_SURROUND];
+    if (cover->used && cover->hp > 0.0f && !cover->floating && !cover->ladder &&
+        battle_zombie_melee_plant_target_for(z, cover->type)) {
+        for (int k = 0; k < TD_SLOT_COUNT; ++k) {
+            Plant *h = &world->plants[z->row][col - 1][k];
+            if (h == cover || !h->used) continue;
+            if (h->floating || k == TD_SLOT_AIR) continue;
+            if (out_col) *out_col = col - 1;
+            return cover;
+        }
+    }
     for (int sl = 0; sl < TD_SLOT_COUNT; ++sl) {
         Plant *q = &world->plants[z->row][col - 1][sl];
         if (!q->used || pb_plant_col_span(q->type) <= 1) continue;

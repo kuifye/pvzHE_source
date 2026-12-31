@@ -205,6 +205,8 @@ static inline float plant_shadow_extra_dy(const char *save_name) {
         { "PlantSquidGloomShroom", 10.0f },
         /* v349b：治愈花盆本体下移 10，影子同值保持相对脚的高度不变。 */
         { "PlantMedicPot", 10.0f },
+        /* v371：高冰果本体下移 4，影子同步 +4。 */
+        { "PlantIceTallnut", 4.0f },
     };
     for (unsigned i = 0; i < sizeof(TABLE)/sizeof(TABLE[0]); ++i)
         if (strstr(save_name, TABLE[i].key)) return TABLE[i].dy;

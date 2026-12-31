@@ -1,0 +1,1527 @@
+{
+ "character": "ZombieNormal",
+ "source_path": ".godot/exported/adobe_animate/Asset/Anime/Character/Zombie/Chapter1/Normal/ZombieNormal.res",
+ "draw_sort": [
+  "layer_id",
+  "draw_order"
+ ],
+ "draw_sort_note": "升序 = 从后往前；texture atlas page 不是层级；sliceFlags 不是可见性",
+ "canvas": {
+  "origin": [
+   -83,
+   -31
+  ],
+  "size": [
+   199,
+   178
+  ]
+ },
+ "layers": {
+  "AnimeClips": 31,
+  "AnimeEvents": 32,
+  "Zombie_body": 14,
+  "Zombie_duckytube": 15,
+  "Zombie_flaghand": 4,
+  "Zombie_innerarm_screendoor": 5,
+  "Zombie_innerarm_screendoor_hand": 25,
+  "Zombie_innerleg_foot": 10,
+  "Zombie_innerleg_lower": 9,
+  "Zombie_innerleg_upper": 8,
+  "Zombie_mustache": 23,
+  "Zombie_neck": 6,
+  "Zombie_outerarm_hand": 27,
+  "Zombie_outerarm_lower": 30,
+  "Zombie_outerarm_screendoor": 26,
+  "Zombie_outerarm_upper": 28,
+  "Zombie_outerleg_foot": 12,
+  "Zombie_outerleg_lower": 13,
+  "Zombie_outerleg_upper": 11,
+  "Zombie_tie": 17,
+  "Zombie_whitewater": 16,
+  "Zombie_whitewater2": 29,
+  "_ground": 0,
+  "anim_bucket": 22,
+  "anim_cone": 21,
+  "anim_hair": 20,
+  "anim_head1": 7,
+  "anim_head2": 18,
+  "anim_innerarm1": 3,
+  "anim_innerarm2": 2,
+  "anim_innerarm3": 1,
+  "anim_screendoor": 24,
+  "anim_tongue": 19
+ },
+ "layers_by_id": {
+  "31": {
+   "name": "AnimeClips",
+   "groups": []
+  },
+  "32": {
+   "name": "AnimeEvents",
+   "groups": []
+  },
+  "14": {
+   "name": "Zombie_body",
+   "groups": []
+  },
+  "15": {
+   "name": "Zombie_duckytube",
+   "groups": [
+    "water"
+   ]
+  },
+  "4": {
+   "name": "Zombie_flaghand",
+   "groups": [
+    "flag_hand"
+   ]
+  },
+  "5": {
+   "name": "Zombie_innerarm_screendoor",
+   "groups": [
+    "arm_raised",
+    "hand_left_door"
+   ]
+  },
+  "25": {
+   "name": "Zombie_innerarm_screendoor_hand",
+   "groups": [
+    "arm_raised",
+    "hand_left_door"
+   ]
+  },
+  "10": {
+   "name": "Zombie_innerleg_foot",
+   "groups": []
+  },
+  "9": {
+   "name": "Zombie_innerleg_lower",
+   "groups": []
+  },
+  "8": {
+   "name": "Zombie_innerleg_upper",
+   "groups": []
+  },
+  "23": {
+   "name": "Zombie_mustache",
+   "groups": [
+    "mustache"
+   ]
+  },
+  "6": {
+   "name": "Zombie_neck",
+   "groups": []
+  },
+  "27": {
+   "name": "Zombie_outerarm_hand",
+   "groups": [
+    "arm_lowered",
+    "arm_outer_front"
+   ]
+  },
+  "30": {
+   "name": "Zombie_outerarm_lower",
+   "groups": [
+    "arm_lowered",
+    "arm_outer_front"
+   ]
+  },
+  "26": {
+   "name": "Zombie_outerarm_screendoor",
+   "groups": [
+    "arm_raised",
+    "hand_right_door"
+   ]
+  },
+  "28": {
+   "name": "Zombie_outerarm_upper",
+   "groups": [
+    "arm_lowered",
+    "arm_outer_front"
+   ]
+  },
+  "12": {
+   "name": "Zombie_outerleg_foot",
+   "groups": []
+  },
+  "13": {
+   "name": "Zombie_outerleg_lower",
+   "groups": []
+  },
+  "11": {
+   "name": "Zombie_outerleg_upper",
+   "groups": []
+  },
+  "17": {
+   "name": "Zombie_tie",
+   "groups": []
+  },
+  "16": {
+   "name": "Zombie_whitewater",
+   "groups": [
+    "water"
+   ]
+  },
+  "29": {
+   "name": "Zombie_whitewater2",
+   "groups": [
+    "water"
+   ]
+  },
+  "0": {
+   "name": "_ground",
+   "groups": []
+  },
+  "22": {
+   "name": "anim_bucket",
+   "groups": [
+    "armor"
+   ]
+  },
+  "21": {
+   "name": "anim_cone",
+   "groups": [
+    "armor"
+   ]
+  },
+  "20": {
+   "name": "anim_hair",
+   "groups": [
+    "head"
+   ]
+  },
+  "7": {
+   "name": "anim_head1",
+   "groups": [
+    "head"
+   ]
+  },
+  "18": {
+   "name": "anim_head2",
+   "groups": [
+    "head"
+   ]
+  },
+  "3": {
+   "name": "anim_innerarm1",
+   "groups": [
+    "arm_lowered"
+   ]
+  },
+  "2": {
+   "name": "anim_innerarm2",
+   "groups": [
+    "arm_lowered"
+   ]
+  },
+  "1": {
+   "name": "anim_innerarm3",
+   "groups": [
+    "arm_lowered"
+   ]
+  },
+  "24": {
+   "name": "anim_screendoor",
+   "groups": [
+    "door"
+   ]
+  },
+  "19": {
+   "name": "anim_tongue",
+   "groups": [
+    "head"
+   ]
+  }
+ },
+ "layer_stats": {
+  "1": {
+   "min": 1,
+   "max": 1,
+   "frames": 474
+  },
+  "2": {
+   "min": 2,
+   "max": 2,
+   "frames": 474
+  },
+  "3": {
+   "min": 3,
+   "max": 3,
+   "frames": 496
+  },
+  "4": {
+   "min": 4,
+   "max": 4,
+   "frames": 220
+  },
+  "5": {
+   "min": 5,
+   "max": 5,
+   "frames": 220
+  },
+  "6": {
+   "min": 6,
+   "max": 6,
+   "frames": 501
+  },
+  "7": {
+   "min": 7,
+   "max": 7,
+   "frames": 270
+  },
+  "8": {
+   "min": 8,
+   "max": 8,
+   "frames": 437
+  },
+  "9": {
+   "min": 9,
+   "max": 9,
+   "frames": 437
+  },
+  "10": {
+   "min": 10,
+   "max": 10,
+   "frames": 437
+  },
+  "11": {
+   "min": 11,
+   "max": 11,
+   "frames": 437
+  },
+  "12": {
+   "min": 12,
+   "max": 12,
+   "frames": 437
+  },
+  "13": {
+   "min": 13,
+   "max": 13,
+   "frames": 437
+  },
+  "14": {
+   "min": 14,
+   "max": 14,
+   "frames": 501
+  },
+  "15": {
+   "min": 15,
+   "max": 15,
+   "frames": 292
+  },
+  "17": {
+   "min": 17,
+   "max": 17,
+   "frames": 501
+  },
+  "18": {
+   "min": 18,
+   "max": 18,
+   "frames": 270
+  },
+  "19": {
+   "min": 19,
+   "max": 19,
+   "frames": 230
+  },
+  "20": {
+   "min": 20,
+   "max": 20,
+   "frames": 270
+  },
+  "21": {
+   "min": 21,
+   "max": 21,
+   "frames": 270
+  },
+  "22": {
+   "min": 22,
+   "max": 22,
+   "frames": 270
+  },
+  "23": {
+   "min": 23,
+   "max": 23,
+   "frames": 270
+  },
+  "24": {
+   "min": 24,
+   "max": 24,
+   "frames": 220
+  },
+  "25": {
+   "min": 25,
+   "max": 25,
+   "frames": 180
+  },
+  "26": {
+   "min": 26,
+   "max": 26,
+   "frames": 180
+  },
+  "27": {
+   "min": 27,
+   "max": 27,
+   "frames": 342
+  },
+  "28": {
+   "min": 28,
+   "max": 28,
+   "frames": 501
+  },
+  "30": {
+   "min": 30,
+   "max": 30,
+   "frames": 342
+  },
+  "16": {
+   "min": 16,
+   "max": 16,
+   "frames": 42
+  },
+  "29": {
+   "min": 29,
+   "max": 29,
+   "frames": 25
+  }
+ },
+ "component_groups": {
+  "arm_lowered": {
+   "desc": "垂下/前伸的普通手臂组（原作 LoweredArms 同名集合）",
+   "layers": [
+    "anim_innerarm1",
+    "anim_innerarm2",
+    "anim_innerarm3",
+    "Zombie_outerarm_upper",
+    "Zombie_outerarm_hand",
+    "Zombie_outerarm_lower"
+   ],
+   "source": "TowerDefenseZombieDivineMage.cs LoweredArms(前4项) + 同组外侧手/下臂"
+  },
+  "arm_raised": {
+   "desc": "抬起来握持物件的手臂组（原作 RaisedArms 同名集合，铁门/摇旗共用）",
+   "layers": [
+    "Zombie_innerarm_screendoor",
+    "Zombie_innerarm_screendoor_hand",
+    "Zombie_outerarm_screendoor"
+   ],
+   "source": "TowerDefenseZombieDivineMage.cs RaisedArms"
+  },
+  "flag_hand": {
+   "desc": "摇旗专用握旗杆的手（掉头时被 SetFliters(open:false) 关掉）",
+   "layers": [
+    "Zombie_flaghand"
+   ],
+   "source": "TowerDefenseZombieFlag.cs DamagePointReach(\"Head\")"
+  },
+  "arm_outer_front": {
+   "desc": "v139 前景外侧右手：编号都大于泳圈 15/16，必须画在 water 之后",
+   "layers": [
+    "Zombie_outerarm_hand",
+    "Zombie_outerarm_upper",
+    "Zombie_outerarm_lower"
+   ],
+   "source": "drawOrder 恒等于 layer id；bake_zombie_layers.py LAYER_GROUPS[arm_front]"
+  },
+  "hand_left_door": {
+   "desc": "v140 拿铁门的左臂：棕色袖子(5) + 小绿手(25)，位于门板左上；摇旗 + 铁门时必须整组关闭，只关手会残留一截袖子",
+   "layers": [
+    "Zombie_innerarm_screendoor",
+    "Zombie_innerarm_screendoor_hand"
+   ],
+   "source": "组件图鉴逐层栅格化 + Walk1 frame2 alpha bbox：5=(57,53)-(85,72)，25=(53,53)-(64,69)"
+  },
+  "hand_right_door": {
+   "desc": "v140 拿铁门的右手(26)：横在门板右缘；必须在门板之后画，摇旗 + 铁门只保留这一只",
+   "layers": [
+    "Zombie_outerarm_screendoor"
+   ],
+   "source": "Walk1 frame2 alpha bbox = (77,50)-(106,82)"
+  },
+  "door": {
+   "desc": "铁门本体，必须画在拿门的手之前（手在最前面）",
+   "layers": [
+    "anim_screendoor"
+   ],
+   "source": "CharacterArmorData fliterAllDictionary Screendoor"
+  },
+  "water": {
+   "desc": "水面泳圈/水花，必须画在铁门本体之后被门挡住",
+   "layers": [
+    "Zombie_duckytube",
+    "Zombie_whitewater",
+    "Zombie_whitewater2"
+   ],
+   "source": "TowerDefenseZombieFlag.cs ConfigureWaterLineVisualLayers"
+  },
+  "head": {
+   "desc": "头部（掉头/换绿脸版本都替换这一组）",
+   "layers": [
+    "anim_head1",
+    "anim_head2",
+    "anim_tongue",
+    "anim_hair"
+   ],
+   "source": "DamagePoint 配置 Head"
+  },
+  "mustache": {
+   "desc": "胡子彩蛋，编号 23（不是 25；25 是铁门内侧手）",
+   "layers": [
+    "Zombie_mustache"
+   ],
+   "source": "docs/僵尸外观与图层.md"
+  },
+  "armor": {
+   "desc": "护甲外观层，按护甲列表打开",
+   "layers": [
+    "anim_cone",
+    "anim_bucket"
+   ],
+   "source": "CharacterArmorData fliterAllDictionary"
+  }
+ },
+ "compose_order": [
+  "ZombieFlagpole overlay（旗面/旗杆：背景子节点，最先画；低于脑袋与护具）",
+  "nohead / __shield（底图；铁门变体用 __shield 这条身体替换条）",
+  "head / head_grossout（头部版本）",
+  "mustache（胡子彩蛋，编号 23）",
+  "water / Zombie_duckytube（泳圈 + 水花，编号 15/16/29）",
+  "arm_front（外侧右手 27/28/30，必须在 water 之后 = 手压在鸭子泳圈上）",
+  "__armor_cone / __armor_bucket / __armor_screendoor（护甲与铁门本体，编号 21/22/24；含 stage0/1/2 破损）",
+  "__shield_front（拿门的手：普通铁门 25/26，摇旗铁门仅 26；必须在铁门之后 = 画面最前）"
+ ],
+ "variants": {
+  "ZombieNormal": {
+   "hidden": [
+    4,
+    5,
+    23,
+    25,
+    26
+   ],
+   "hidden_names": [
+    "Zombie_flaghand",
+    "Zombie_innerarm_screendoor",
+    "Zombie_mustache",
+    "Zombie_innerarm_screendoor_hand",
+    "Zombie_outerarm_screendoor"
+   ]
+  },
+  "ZombieFlag": {
+   "hidden": [
+    1,
+    2,
+    3,
+    23,
+    27,
+    28,
+    30
+   ],
+   "hidden_names": [
+    "anim_innerarm3",
+    "anim_innerarm2",
+    "anim_innerarm1",
+    "Zombie_mustache",
+    "Zombie_outerarm_hand",
+    "Zombie_outerarm_upper",
+    "Zombie_outerarm_lower"
+   ]
+  },
+  "ZombieNormalScreendoor": {
+   "hidden": [
+    1,
+    2,
+    3,
+    4,
+    23,
+    27,
+    28,
+    30
+   ],
+   "hidden_names": [
+    "anim_innerarm3",
+    "anim_innerarm2",
+    "anim_innerarm1",
+    "Zombie_flaghand",
+    "Zombie_mustache",
+    "Zombie_outerarm_hand",
+    "Zombie_outerarm_upper",
+    "Zombie_outerarm_lower"
+   ]
+  },
+  "ZombieFlagScreendoor": {
+   "hidden": [
+    1,
+    2,
+    3,
+    5,
+    23,
+    25,
+    26,
+    27,
+    28,
+    30
+   ],
+   "hidden_names": [
+    "anim_innerarm3",
+    "anim_innerarm2",
+    "anim_innerarm1",
+    "Zombie_innerarm_screendoor",
+    "Zombie_mustache",
+    "Zombie_innerarm_screendoor_hand",
+    "Zombie_outerarm_screendoor",
+    "Zombie_outerarm_hand",
+    "Zombie_outerarm_upper",
+    "Zombie_outerarm_lower"
+   ]
+  }
+ },
+ "composite_variants": {
+  "ZombieFlagScreendoor": {
+   "exists_in_game": false,
+   "reason": "原作与工程 ZSPR 均无此类型；用户要求渲染规则完整、日后可加",
+   "recipe": "ZombieNormal.res + ZombieFlagpole(Idle) overlay",
+   "recipe_source": "tools/extract_overlay_variants.py RECIPES",
+   "hidden_layers": [
+    1,
+    2,
+    3,
+    5,
+    23,
+    25,
+    26,
+    27,
+    28,
+    30
+   ],
+   "hidden_names": [
+    "anim_innerarm3",
+    "anim_innerarm2",
+    "anim_innerarm1",
+    "Zombie_innerarm_screendoor",
+    "Zombie_mustache",
+    "Zombie_innerarm_screendoor_hand",
+    "Zombie_outerarm_screendoor",
+    "Zombie_outerarm_hand",
+    "Zombie_outerarm_upper",
+    "Zombie_outerarm_lower"
+   ],
+   "front_layers": [
+    26
+   ],
+   "front_layer_names": [
+    "Zombie_outerarm_screendoor"
+   ],
+   "front_strip": "__shield_front",
+   "body_replacement_strip": null,
+   "compose_order": [
+    "ZombieFlagpole overlay",
+    "body",
+    "mustache",
+    "water",
+    "arm_front",
+    "__armor_screendoor (24)",
+    "__shield_front (26)"
+   ],
+   "runtime": "shield_variant 按 ZSPR[type].armor == \"screendoor\" 命中；draw_zombie_legacy() 通用分支在门后画 __shield_front；flag_door_composite 跳过共享 body 的 __shield 替换条",
+   "activation_checklist": [
+    "zombie_sprites_data.h 增加 ZSCLIP / ZSPR 行（folder=ZombieFlagScreendoor, armor=screendoor）",
+    "td_zombie.h 增加类型定义与血量/护甲数据",
+    "extract_overlay_variants.py --only ZombieFlagScreendoor 烘焙",
+    "rebake_normal_variants.py 用 ZombieNormal body 作几何基准缩放到正式 cell",
+    "package_data.py 目录清单加入新 folder 的 body clip"
+   ]
+  }
+ },
+ "armor_stages": {
+  "rule_source": "native/src/animation/zombie_armor_visual.h",
+  "thresholds": [
+   {
+    "stage": 0,
+    "ratio": "ratio > 0.666",
+    "suffix": "_stage0"
+   },
+   {
+    "stage": 1,
+    "ratio": "0.333 < ratio <= 0.666",
+    "suffix": "_stage1"
+   },
+   {
+    "stage": 2,
+    "ratio": "ratio <= 0.333",
+    "suffix": "_stage2"
+   }
+  ],
+  "intact_fallback": "无后缀 __armor_<kind>.png 只在 stage == -1（screendoor）或 stage 条带缺失时回退使用，不是满血显示的那一帧",
+  "file_pattern": "<folder>_<clip>__armor_<kind>[_stage<N>].png",
+  "clips_with_stages": [
+   "Eat",
+   "Walk1",
+   "Walk2"
+  ],
+  "sample_frame": 2,
+  "folders": {
+   "ZombieNormal": {
+    "cone": [
+     {
+      "stage": 0,
+      "file": "ZombieNormal_Walk1__armor_cone_stage0.png",
+      "exists": true,
+      "diff_px_vs_intact": 561,
+      "diff_bbox": [
+       66,
+       8,
+       98,
+       41
+      ]
+     },
+     {
+      "stage": 1,
+      "file": "ZombieNormal_Walk1__armor_cone_stage1.png",
+      "exists": true,
+      "diff_px_vs_intact": 699,
+      "diff_bbox": [
+       66,
+       8,
+       104,
+       41
+      ]
+     },
+     {
+      "stage": 2,
+      "file": "ZombieNormal_Walk1__armor_cone_stage2.png",
+      "exists": true,
+      "diff_px_vs_intact": 688,
+      "diff_bbox": [
+       66,
+       8,
+       103,
+       41
+      ]
+     }
+    ],
+    "bucket": [
+     {
+      "stage": 0,
+      "file": "ZombieNormal_Walk1__armor_bucket_stage0.png",
+      "exists": true,
+      "diff_px_vs_intact": 955,
+      "diff_bbox": [
+       59,
+       12,
+       98,
+       53
+      ]
+     },
+     {
+      "stage": 1,
+      "file": "ZombieNormal_Walk1__armor_bucket_stage1.png",
+      "exists": true,
+      "diff_px_vs_intact": 1043,
+      "diff_bbox": [
+       58,
+       12,
+       98,
+       53
+      ]
+     },
+     {
+      "stage": 2,
+      "file": "ZombieNormal_Walk1__armor_bucket_stage2.png",
+      "exists": true,
+      "diff_px_vs_intact": 1134,
+      "diff_bbox": [
+       58,
+       12,
+       98,
+       53
+      ]
+     }
+    ]
+   },
+   "ZombieFlag": {
+    "cone": [
+     {
+      "stage": 0,
+      "file": "ZombieFlag_Walk1__armor_cone_stage0.png",
+      "exists": true,
+      "diff_px_vs_intact": 561,
+      "diff_bbox": [
+       66,
+       8,
+       98,
+       41
+      ]
+     },
+     {
+      "stage": 1,
+      "file": "ZombieFlag_Walk1__armor_cone_stage1.png",
+      "exists": true,
+      "diff_px_vs_intact": 699,
+      "diff_bbox": [
+       66,
+       8,
+       104,
+       41
+      ]
+     },
+     {
+      "stage": 2,
+      "file": "ZombieFlag_Walk1__armor_cone_stage2.png",
+      "exists": true,
+      "diff_px_vs_intact": 688,
+      "diff_bbox": [
+       66,
+       8,
+       103,
+       41
+      ]
+     }
+    ],
+    "bucket": [
+     {
+      "stage": 0,
+      "file": "ZombieFlag_Walk1__armor_bucket_stage0.png",
+      "exists": true,
+      "diff_px_vs_intact": 955,
+      "diff_bbox": [
+       59,
+       12,
+       98,
+       53
+      ]
+     },
+     {
+      "stage": 1,
+      "file": "ZombieFlag_Walk1__armor_bucket_stage1.png",
+      "exists": true,
+      "diff_px_vs_intact": 1043,
+      "diff_bbox": [
+       58,
+       12,
+       98,
+       53
+      ]
+     },
+     {
+      "stage": 2,
+      "file": "ZombieFlag_Walk1__armor_bucket_stage2.png",
+      "exists": true,
+      "diff_px_vs_intact": 1134,
+      "diff_bbox": [
+       58,
+       12,
+       98,
+       53
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "representative_frames": {
+  "Walk1": {
+   "frame": 46,
+   "sequence": [
+    {
+     "layer_id": 1,
+     "layer": "anim_innerarm3",
+     "draw_order": 1,
+     "media_id": 9,
+     "media": "Zombie_innerarm_hand.png"
+    },
+    {
+     "layer_id": 2,
+     "layer": "anim_innerarm2",
+     "draw_order": 2,
+     "media_id": 10,
+     "media": "Zombie_innerarm_lower.png"
+    },
+    {
+     "layer_id": 3,
+     "layer": "anim_innerarm1",
+     "draw_order": 3,
+     "media_id": 13,
+     "media": "Zombie_innerarm_upper.png"
+    },
+    {
+     "layer_id": 4,
+     "layer": "Zombie_flaghand",
+     "draw_order": 4,
+     "media_id": 6,
+     "media": "Zombie_flaghand.png"
+    },
+    {
+     "layer_id": 5,
+     "layer": "Zombie_innerarm_screendoor",
+     "draw_order": 5,
+     "media_id": 11,
+     "media": "Zombie_innerarm_screendoor.png"
+    },
+    {
+     "layer_id": 6,
+     "layer": "Zombie_neck",
+     "draw_order": 6,
+     "media_id": 19,
+     "media": "Zombie_neck.png"
+    },
+    {
+     "layer_id": 7,
+     "layer": "anim_head1",
+     "draw_order": 7,
+     "media_id": 8,
+     "media": "Zombie_head.png"
+    },
+    {
+     "layer_id": 8,
+     "layer": "Zombie_innerleg_upper",
+     "draw_order": 8,
+     "media_id": 16,
+     "media": "Zombie_innerleg_upper.png"
+    },
+    {
+     "layer_id": 9,
+     "layer": "Zombie_innerleg_lower",
+     "draw_order": 9,
+     "media_id": 15,
+     "media": "Zombie_innerleg_lower.png"
+    },
+    {
+     "layer_id": 10,
+     "layer": "Zombie_innerleg_foot",
+     "draw_order": 10,
+     "media_id": 14,
+     "media": "Zombie_innerleg_foot.png"
+    },
+    {
+     "layer_id": 11,
+     "layer": "Zombie_outerleg_upper",
+     "draw_order": 11,
+     "media_id": 28,
+     "media": "Zombie_outerleg_upper.png"
+    },
+    {
+     "layer_id": 12,
+     "layer": "Zombie_outerleg_foot",
+     "draw_order": 12,
+     "media_id": 26,
+     "media": "Zombie_outerleg_foot.png"
+    },
+    {
+     "layer_id": 13,
+     "layer": "Zombie_outerleg_lower",
+     "draw_order": 13,
+     "media_id": 27,
+     "media": "Zombie_outerleg_lower.png"
+    },
+    {
+     "layer_id": 14,
+     "layer": "Zombie_body",
+     "draw_order": 14,
+     "media_id": 1,
+     "media": "Zombie_body.png"
+    },
+    {
+     "layer_id": 15,
+     "layer": "Zombie_duckytube",
+     "draw_order": 15,
+     "media_id": 4,
+     "media": "Zombie_duckytube.png"
+    },
+    {
+     "layer_id": 17,
+     "layer": "Zombie_tie",
+     "draw_order": 17,
+     "media_id": 33,
+     "media": "Zombie_tie.png"
+    },
+    {
+     "layer_id": 18,
+     "layer": "anim_head2",
+     "draw_order": 18,
+     "media_id": 17,
+     "media": "Zombie_jaw.png"
+    },
+    {
+     "layer_id": 19,
+     "layer": "anim_tongue",
+     "draw_order": 19,
+     "media_id": 34,
+     "media": "Zombie_tongue.png"
+    },
+    {
+     "layer_id": 20,
+     "layer": "anim_hair",
+     "draw_order": 20,
+     "media_id": 7,
+     "media": "Zombie_hair.png"
+    },
+    {
+     "layer_id": 21,
+     "layer": "anim_cone",
+     "draw_order": 21,
+     "media_id": 3,
+     "media": "Zombie_cone1.png"
+    },
+    {
+     "layer_id": 22,
+     "layer": "anim_bucket",
+     "draw_order": 22,
+     "media_id": 2,
+     "media": "Zombie_bucket1.png"
+    },
+    {
+     "layer_id": 23,
+     "layer": "Zombie_mustache",
+     "draw_order": 23,
+     "media_id": 18,
+     "media": "Zombie_mustache1.png"
+    },
+    {
+     "layer_id": 24,
+     "layer": "anim_screendoor",
+     "draw_order": 24,
+     "media_id": 29,
+     "media": "Zombie_screendoor1.png"
+    },
+    {
+     "layer_id": 25,
+     "layer": "Zombie_innerarm_screendoor_hand",
+     "draw_order": 25,
+     "media_id": 12,
+     "media": "Zombie_innerarm_screendoor_hand.png"
+    },
+    {
+     "layer_id": 26,
+     "layer": "Zombie_outerarm_screendoor",
+     "draw_order": 26,
+     "media_id": 23,
+     "media": "Zombie_outerarm_screendoor.png"
+    },
+    {
+     "layer_id": 27,
+     "layer": "Zombie_outerarm_hand",
+     "draw_order": 27,
+     "media_id": 20,
+     "media": "Zombie_outerarm_hand.png"
+    },
+    {
+     "layer_id": 28,
+     "layer": "Zombie_outerarm_upper",
+     "draw_order": 28,
+     "media_id": 24,
+     "media": "Zombie_outerarm_upper.png"
+    },
+    {
+     "layer_id": 30,
+     "layer": "Zombie_outerarm_lower",
+     "draw_order": 30,
+     "media_id": 22,
+     "media": "Zombie_outerarm_lower.png"
+    }
+   ]
+  },
+  "Eat": {
+   "frame": 140,
+   "sequence": [
+    {
+     "layer_id": 1,
+     "layer": "anim_innerarm3",
+     "draw_order": 1,
+     "media_id": 9,
+     "media": "Zombie_innerarm_hand.png"
+    },
+    {
+     "layer_id": 2,
+     "layer": "anim_innerarm2",
+     "draw_order": 2,
+     "media_id": 10,
+     "media": "Zombie_innerarm_lower.png"
+    },
+    {
+     "layer_id": 3,
+     "layer": "anim_innerarm1",
+     "draw_order": 3,
+     "media_id": 13,
+     "media": "Zombie_innerarm_upper.png"
+    },
+    {
+     "layer_id": 4,
+     "layer": "Zombie_flaghand",
+     "draw_order": 4,
+     "media_id": 6,
+     "media": "Zombie_flaghand.png"
+    },
+    {
+     "layer_id": 5,
+     "layer": "Zombie_innerarm_screendoor",
+     "draw_order": 5,
+     "media_id": 11,
+     "media": "Zombie_innerarm_screendoor.png"
+    },
+    {
+     "layer_id": 6,
+     "layer": "Zombie_neck",
+     "draw_order": 6,
+     "media_id": 19,
+     "media": "Zombie_neck.png"
+    },
+    {
+     "layer_id": 7,
+     "layer": "anim_head1",
+     "draw_order": 7,
+     "media_id": 8,
+     "media": "Zombie_head.png"
+    },
+    {
+     "layer_id": 8,
+     "layer": "Zombie_innerleg_upper",
+     "draw_order": 8,
+     "media_id": 16,
+     "media": "Zombie_innerleg_upper.png"
+    },
+    {
+     "layer_id": 9,
+     "layer": "Zombie_innerleg_lower",
+     "draw_order": 9,
+     "media_id": 15,
+     "media": "Zombie_innerleg_lower.png"
+    },
+    {
+     "layer_id": 10,
+     "layer": "Zombie_innerleg_foot",
+     "draw_order": 10,
+     "media_id": 14,
+     "media": "Zombie_innerleg_foot.png"
+    },
+    {
+     "layer_id": 11,
+     "layer": "Zombie_outerleg_upper",
+     "draw_order": 11,
+     "media_id": 28,
+     "media": "Zombie_outerleg_upper.png"
+    },
+    {
+     "layer_id": 12,
+     "layer": "Zombie_outerleg_foot",
+     "draw_order": 12,
+     "media_id": 26,
+     "media": "Zombie_outerleg_foot.png"
+    },
+    {
+     "layer_id": 13,
+     "layer": "Zombie_outerleg_lower",
+     "draw_order": 13,
+     "media_id": 27,
+     "media": "Zombie_outerleg_lower.png"
+    },
+    {
+     "layer_id": 14,
+     "layer": "Zombie_body",
+     "draw_order": 14,
+     "media_id": 1,
+     "media": "Zombie_body.png"
+    },
+    {
+     "layer_id": 15,
+     "layer": "Zombie_duckytube",
+     "draw_order": 15,
+     "media_id": 4,
+     "media": "Zombie_duckytube.png"
+    },
+    {
+     "layer_id": 17,
+     "layer": "Zombie_tie",
+     "draw_order": 17,
+     "media_id": 33,
+     "media": "Zombie_tie.png"
+    },
+    {
+     "layer_id": 18,
+     "layer": "anim_head2",
+     "draw_order": 18,
+     "media_id": 17,
+     "media": "Zombie_jaw.png"
+    },
+    {
+     "layer_id": 20,
+     "layer": "anim_hair",
+     "draw_order": 20,
+     "media_id": 7,
+     "media": "Zombie_hair.png"
+    },
+    {
+     "layer_id": 21,
+     "layer": "anim_cone",
+     "draw_order": 21,
+     "media_id": 3,
+     "media": "Zombie_cone1.png"
+    },
+    {
+     "layer_id": 22,
+     "layer": "anim_bucket",
+     "draw_order": 22,
+     "media_id": 2,
+     "media": "Zombie_bucket1.png"
+    },
+    {
+     "layer_id": 23,
+     "layer": "Zombie_mustache",
+     "draw_order": 23,
+     "media_id": 18,
+     "media": "Zombie_mustache1.png"
+    },
+    {
+     "layer_id": 24,
+     "layer": "anim_screendoor",
+     "draw_order": 24,
+     "media_id": 29,
+     "media": "Zombie_screendoor1.png"
+    },
+    {
+     "layer_id": 27,
+     "layer": "Zombie_outerarm_hand",
+     "draw_order": 27,
+     "media_id": 21,
+     "media": "Zombie_outerarm_hand2.png"
+    },
+    {
+     "layer_id": 28,
+     "layer": "Zombie_outerarm_upper",
+     "draw_order": 28,
+     "media_id": 24,
+     "media": "Zombie_outerarm_upper.png"
+    },
+    {
+     "layer_id": 30,
+     "layer": "Zombie_outerarm_lower",
+     "draw_order": 30,
+     "media_id": 22,
+     "media": "Zombie_outerarm_lower.png"
+    }
+   ]
+  },
+  "Death1": {
+   "frame": 180,
+   "sequence": [
+    {
+     "layer_id": 1,
+     "layer": "anim_innerarm3",
+     "draw_order": 1,
+     "media_id": 9,
+     "media": "Zombie_innerarm_hand.png"
+    },
+    {
+     "layer_id": 2,
+     "layer": "anim_innerarm2",
+     "draw_order": 2,
+     "media_id": 10,
+     "media": "Zombie_innerarm_lower.png"
+    },
+    {
+     "layer_id": 3,
+     "layer": "anim_innerarm1",
+     "draw_order": 3,
+     "media_id": 13,
+     "media": "Zombie_innerarm_upper.png"
+    },
+    {
+     "layer_id": 6,
+     "layer": "Zombie_neck",
+     "draw_order": 6,
+     "media_id": 19,
+     "media": "Zombie_neck.png"
+    },
+    {
+     "layer_id": 8,
+     "layer": "Zombie_innerleg_upper",
+     "draw_order": 8,
+     "media_id": 16,
+     "media": "Zombie_innerleg_upper.png"
+    },
+    {
+     "layer_id": 9,
+     "layer": "Zombie_innerleg_lower",
+     "draw_order": 9,
+     "media_id": 15,
+     "media": "Zombie_innerleg_lower.png"
+    },
+    {
+     "layer_id": 10,
+     "layer": "Zombie_innerleg_foot",
+     "draw_order": 10,
+     "media_id": 14,
+     "media": "Zombie_innerleg_foot.png"
+    },
+    {
+     "layer_id": 11,
+     "layer": "Zombie_outerleg_upper",
+     "draw_order": 11,
+     "media_id": 28,
+     "media": "Zombie_outerleg_upper.png"
+    },
+    {
+     "layer_id": 12,
+     "layer": "Zombie_outerleg_foot",
+     "draw_order": 12,
+     "media_id": 26,
+     "media": "Zombie_outerleg_foot.png"
+    },
+    {
+     "layer_id": 13,
+     "layer": "Zombie_outerleg_lower",
+     "draw_order": 13,
+     "media_id": 27,
+     "media": "Zombie_outerleg_lower.png"
+    },
+    {
+     "layer_id": 14,
+     "layer": "Zombie_body",
+     "draw_order": 14,
+     "media_id": 1,
+     "media": "Zombie_body.png"
+    },
+    {
+     "layer_id": 17,
+     "layer": "Zombie_tie",
+     "draw_order": 17,
+     "media_id": 33,
+     "media": "Zombie_tie.png"
+    },
+    {
+     "layer_id": 27,
+     "layer": "Zombie_outerarm_hand",
+     "draw_order": 27,
+     "media_id": 20,
+     "media": "Zombie_outerarm_hand.png"
+    },
+    {
+     "layer_id": 28,
+     "layer": "Zombie_outerarm_upper",
+     "draw_order": 28,
+     "media_id": 24,
+     "media": "Zombie_outerarm_upper.png"
+    },
+    {
+     "layer_id": 30,
+     "layer": "Zombie_outerarm_lower",
+     "draw_order": 30,
+     "media_id": 22,
+     "media": "Zombie_outerarm_lower.png"
+    }
+   ]
+  },
+  "Swim": {
+   "frame": 252,
+   "sequence": [
+    {
+     "layer_id": 1,
+     "layer": "anim_innerarm3",
+     "draw_order": 1,
+     "media_id": 9,
+     "media": "Zombie_innerarm_hand.png"
+    },
+    {
+     "layer_id": 2,
+     "layer": "anim_innerarm2",
+     "draw_order": 2,
+     "media_id": 10,
+     "media": "Zombie_innerarm_lower.png"
+    },
+    {
+     "layer_id": 3,
+     "layer": "anim_innerarm1",
+     "draw_order": 3,
+     "media_id": 13,
+     "media": "Zombie_innerarm_upper.png"
+    },
+    {
+     "layer_id": 4,
+     "layer": "Zombie_flaghand",
+     "draw_order": 4,
+     "media_id": 6,
+     "media": "Zombie_flaghand.png"
+    },
+    {
+     "layer_id": 5,
+     "layer": "Zombie_innerarm_screendoor",
+     "draw_order": 5,
+     "media_id": 11,
+     "media": "Zombie_innerarm_screendoor.png"
+    },
+    {
+     "layer_id": 6,
+     "layer": "Zombie_neck",
+     "draw_order": 6,
+     "media_id": 19,
+     "media": "Zombie_neck.png"
+    },
+    {
+     "layer_id": 7,
+     "layer": "anim_head1",
+     "draw_order": 7,
+     "media_id": 8,
+     "media": "Zombie_head.png"
+    },
+    {
+     "layer_id": 14,
+     "layer": "Zombie_body",
+     "draw_order": 14,
+     "media_id": 1,
+     "media": "Zombie_body.png"
+    },
+    {
+     "layer_id": 15,
+     "layer": "Zombie_duckytube",
+     "draw_order": 15,
+     "media_id": 5,
+     "media": "Zombie_duckytube_inwater.png"
+    },
+    {
+     "layer_id": 16,
+     "layer": "Zombie_whitewater",
+     "draw_order": 16,
+     "media_id": 37,
+     "media": "Zombie_whitewater3.png"
+    },
+    {
+     "layer_id": 17,
+     "layer": "Zombie_tie",
+     "draw_order": 17,
+     "media_id": 33,
+     "media": "Zombie_tie.png"
+    },
+    {
+     "layer_id": 18,
+     "layer": "anim_head2",
+     "draw_order": 18,
+     "media_id": 17,
+     "media": "Zombie_jaw.png"
+    },
+    {
+     "layer_id": 19,
+     "layer": "anim_tongue",
+     "draw_order": 19,
+     "media_id": 34,
+     "media": "Zombie_tongue.png"
+    },
+    {
+     "layer_id": 20,
+     "layer": "anim_hair",
+     "draw_order": 20,
+     "media_id": 7,
+     "media": "Zombie_hair.png"
+    },
+    {
+     "layer_id": 21,
+     "layer": "anim_cone",
+     "draw_order": 21,
+     "media_id": 3,
+     "media": "Zombie_cone1.png"
+    },
+    {
+     "layer_id": 22,
+     "layer": "anim_bucket",
+     "draw_order": 22,
+     "media_id": 2,
+     "media": "Zombie_bucket1.png"
+    },
+    {
+     "layer_id": 23,
+     "layer": "Zombie_mustache",
+     "draw_order": 23,
+     "media_id": 18,
+     "media": "Zombie_mustache1.png"
+    },
+    {
+     "layer_id": 24,
+     "layer": "anim_screendoor",
+     "draw_order": 24,
+     "media_id": 29,
+     "media": "Zombie_screendoor1.png"
+    },
+    {
+     "layer_id": 25,
+     "layer": "Zombie_innerarm_screendoor_hand",
+     "draw_order": 25,
+     "media_id": 12,
+     "media": "Zombie_innerarm_screendoor_hand.png"
+    },
+    {
+     "layer_id": 26,
+     "layer": "Zombie_outerarm_screendoor",
+     "draw_order": 26,
+     "media_id": 23,
+     "media": "Zombie_outerarm_screendoor.png"
+    },
+    {
+     "layer_id": 27,
+     "layer": "Zombie_outerarm_hand",
+     "draw_order": 27,
+     "media_id": 20,
+     "media": "Zombie_outerarm_hand.png"
+    },
+    {
+     "layer_id": 28,
+     "layer": "Zombie_outerarm_upper",
+     "draw_order": 28,
+     "media_id": 24,
+     "media": "Zombie_outerarm_upper.png"
+    },
+    {
+     "layer_id": 30,
+     "layer": "Zombie_outerarm_lower",
+     "draw_order": 30,
+     "media_id": 22,
+     "media": "Zombie_outerarm_lower.png"
+    }
+   ]
+  }
+ },
+ "clips": {
+  "Dance": [
+   454,
+   503
+  ],
+  "Death1": [
+   178,
+   216
+  ],
+  "Death2": [
+   217,
+   249
+  ],
+  "Eat": [
+   138,
+   177
+  ],
+  "Idle1": [
+   0,
+   28
+  ],
+  "Idle2": [
+   29,
+   43
+  ],
+  "Superlongdeath": [
+   292,
+   428
+  ],
+  "Swim": [
+   250,
+   291
+  ],
+  "Walk1": [
+   44,
+   90
+  ],
+  "Walk2": [
+   91,
+   137
+  ],
+  "Waterdeath": [
+   429,
+   453
+  ]
+ }
+}

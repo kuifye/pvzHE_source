@@ -23,6 +23,14 @@ static int   s_repeat_btn = 0;
 static float s_repeat_t = 0;
 static float s_last_cycle = -1.0f;
 static int   s_touch_was_down = 0;
+static int   s_face_swap;
+void input_set_face_swap(int enabled) { s_face_swap = enabled ? 1 : 0; }
+static unsigned int face_swap_mask(unsigned int m) {
+    unsigned int f = m & (SCE_CTRL_CROSS | SCE_CTRL_CIRCLE);
+    return (m & ~(SCE_CTRL_CROSS | SCE_CTRL_CIRCLE)) |
+           ((f & SCE_CTRL_CROSS) ? SCE_CTRL_CIRCLE : 0u) |
+           ((f & SCE_CTRL_CIRCLE) ? SCE_CTRL_CROSS : 0u);
+}
 static int   g_lx = 128, g_ly = 128;
 static SDL_GameController *s_pad = NULL;
 
@@ -114,6 +122,7 @@ void input_update(float dt) {
 
     const Uint8 *k = SDL_GetKeyboardState(NULL);
     unsigned int mask = kb_mask(k) | pad_mask();
+    if (s_face_swap) mask = face_swap_mask(mask);
 
     if (s_pad) {
         Sint16 ax = SDL_GameControllerGetAxis(s_pad, SDL_CONTROLLER_AXIS_LEFTX);

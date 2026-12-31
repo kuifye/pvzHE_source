@@ -44,6 +44,9 @@ extern InputState inp;
 
 void input_init(void);
 void input_update(float dt);
+/* v376：交换 A、B 键 —— 在输入层把 SCE_CTRL_CROSS / SCE_CTRL_CIRCLE
+ * 的 pressed/released/held 位整体对调，各场景的确认/取消判定无需改动。 */
+void input_set_face_swap(int enabled);
 
 /* ---- v229：PSV 原生系统键盘（SceImeDialog）------------------------------
  * 维护者要的是「弹 Vita 系统自带键盘」，不是「不弹任何键盘」。Vita 侧

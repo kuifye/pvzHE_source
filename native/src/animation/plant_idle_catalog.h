@@ -311,6 +311,7 @@ static const PlantIdleProfile PLANT_IDLE_PROFILES[] = {
     {"PlantTorchwoodStar", "plants_anim/TorchwoodStar/Idle.png", 21, 12.000000f},
     {"PlantTorchwoodZ", "plants_anim/TorchwoodZ/Idle.png", 21, 12.000000f},
     {"PlantUpgradebean", "plants_anim/Upgradebean/Idle.png", 18, 12.000000f},
+    {"PlantGrowCoffeebean", "plants_anim/Upgradebean/Idle.png", 18, 12.000000f},
     {"PlantWallnutHole", "plants_anim/WallnutHole/Idle.png", 17, 12.000000f},
     {"PlantWallnutQX", "plants_anim/WallnutQX/Idle.png", 27, 12.000000f},
     {"PlantWallnutSale", "plants_anim/WallnutSale/Idle.png", 17, 12.000000f},

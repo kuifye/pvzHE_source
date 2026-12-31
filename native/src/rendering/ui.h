@@ -22,4 +22,9 @@ void ui_info_box(float x, float y, float w, float h, float right,
 
 int ui_hit_rect(int tx, int ty, float x, float y, float w, float h);
 
+/* v378：触摸点中即确认 —— 列表 / 卡片 / 按钮的触摸路径统一用它。
+ * 手柄仍是先移动焦点、再按 CROSS；触摸不经过「先选中、再确认」，
+ * 命中矩形的同一下直接执行动作，避免用户必须点第二次。 */
+int ui_tap_hit(float x, float y, float w, float h);
+
 #endif

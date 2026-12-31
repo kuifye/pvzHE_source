@@ -88,8 +88,12 @@ static void app_scene_enter(int scene) {
          * v193：我是僵尸关的卡是 izm_init_level() 装的预设僵尸卡，同样不能被
          * 玩家选卡结果覆盖 —— 覆盖后 seed_count 会变成 app.picked_count(=0)，
          * 整局一张僵尸卡都放不出来。 */
-        if (!app_level_is_vase() && !app_level_is_izm())
-            battle_set_seeds(app.picked, app.picked_count);
+        if (!app_level_is_vase() && !app_level_is_izm()) {
+            /* v384：普通卡槽 + 原版卡槽合并成一副卡组，战斗里两边 UI 完全一样。 */
+            int all[APP_MAX_SEEDS];
+            int n = app_pick_all(all);
+            battle_set_seeds(all, n);
+        }
         if (s_survival_resume) {
             /* v189：新卡组已装好，解除波次层的「等选卡」暂停，下一帧开门。
              * 这里不消耗耙子 —— 它是开局消耗品，一轮续战不该再扣一次。 */

@@ -269,7 +269,7 @@ $PY tools/render_explode_probe.py --out work/explosion-v179 --anim
 从 pck 重新提取这 13 张（换版本时用）：
 
 ```sh
-PCK="//<nas-host>/NAS/.../植物大战僵尸杂交版发布版0.30.0.Csharp.pck"
+PCK="//192.168.3.10/NAS/.../植物大战僵尸杂交版发布版0.30.0.Csharp.pck"
 $PY tools/ctex_dump.py --pck "$PCK" --outdir <dir> --filter CobCannonPopcorn
 ```
 详见手册 §19。

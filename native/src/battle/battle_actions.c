@@ -520,6 +520,7 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
     int seed = ctx->preview_seed ? ctx->preview_seed : ctx->world->selected + 1;
     if (!selected_packet && (seed < 1 || seed > ctx->world->seed_count)) return 0;
     Seed *sd=selected_packet ? &packet_seed : &ctx->world->seeds[seed];
+    const int relife = pb_is_relife(sd->plant_type);
     if (sd->plant_type<1 || sd->plant_type>TD_PLANT_COUNT || sd->cd>0) return 0;
     /* Preview and touch/controller placement use this same gate, before any
      * ball spawn, seed consumption or sun debit. Keep the card on rejection. */
@@ -611,7 +612,11 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * 套壳同样会被拒。普通植物与壳的叠加不受影响（原作南瓜壳的本职）。 */
 	if (slot == TD_SLOT_SURROUND) {
 		Plant *host = &ctx->world->plants[r][c][TD_SLOT_GROUND];
-		if (host->used && pb_is_cannon(host->type)) return 0;
+		if (host->used && pb_is_cannon(host->type)) {
+			/* v384（用户）：巨型南瓜壳自身是 extendGrid=[[1,0]] 的两格罩子，
+			 * 可以套在两格加农炮这类两格植物上；一格南瓜壳与炮仍双向互斥。 */
+			if (pb_plant_col_span(sd->plant_type) <= 1) return 0;
+		}
 	} else if (slot == TD_SLOT_GROUND && pb_is_cannon(sd->plant_type)) {
 		if (ctx->world->plants[r][c][TD_SLOT_SURROUND].used) return 0;
 	}
@@ -646,11 +651,19 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 *      不能对它调 plant_destroy）。 */
 	int dual_n = 0;
 	const char *const *dual_bases = pb_dual_bases(sd->plant_type, &dual_n);
+	/* v380（用户）：让豌豆大炮也能把「豌豆花盆」当底座。旧判据只看目标
+	 * 槽位 p（GROUND）那一株，而花盆在 POT 槽，于是永远判「缺底座」。
+	 * 改成逐槽扫描，与下面 has_base 的口径一致（PB_BASE_ANY_PEA 本就认
+	 * PlantPeaPot）。 */
 	int dual_here = 0;
-	if (dual_bases && p->used) {
-		const char *bn = pb_save_name(p->type);
-		for (int i = 0; i < dual_n; ++i)
-			if (pb_base_match(dual_bases[i], bn)) { dual_here = 1; break; }
+	if (dual_bases) {
+		for (int s = 0; s < TD_SLOT_COUNT && !dual_here; ++s) {
+			Plant *b = &ctx->world->plants[r][c][s];
+			if (!b->used) continue;
+			const char *bn = pb_save_name(b->type);
+			for (int i = 0; i < dual_n; ++i)
+				if (pb_base_match(dual_bases[i], bn)) { dual_here = 1; break; }
+		}
 	}
 	/* v206：升级植物（猫尾草 / 猫蒲，v208 起还有忧郁菇投手）必须种在
 	 * 特定底座上，且种下后替换该底座。底座表在 gameplay/plant_behavior.c
@@ -676,7 +689,7 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * MagicRootHaste 又要靠这个类型来判断该不该发。 */
 	int upg_base_type = upg_here ? p->type : 0;
 	if (dual_bases && !dual_here) return plant_deny(ctx,"必须种在两株对应的底座植物上");
-	if (p->used && !stale_shell && !dual_here && !upg_here) {
+	if (!relife && p->used && !stale_shell && !dual_here && !upg_here) {
 		const TowerDefensePlantRow *old=pdef(p->type), *incoming=pdef(sd->plant_type);
 		int flags=old->physiqueTypeFlags & incoming->physiqueTypeFlags;
 		int water=(battle_map_cell_layers(ctx->level,r,c)&MAP_LAYER_WATER)!=0;
@@ -715,7 +728,7 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * 原作**必须**种在墓碑格上，5 秒后把墓碑吞掉、自身消失、留下空地。
 	 * 此前这里无条件拒绝，导致 PlantGravebuster / PlantGraveMine 等永远种不下去
 	 * （旧注释「必须先清掉墓碑才能种」把原作语义写反了），这里对它们放行。 */
-	if (battle_world_grave_at(ctx->world, r, c) &&
+	if (!relife && battle_world_grave_at(ctx->world, r, c) &&
 	    !pb_is_gravebuster(sd->plant_type)) return plant_deny(ctx,"不能种在墓碑上");
 	/* v194（维护者 2026-11-12）：「墓碑吞食者类植物应该只能种在墓碑上，
 	 * 现在平地也能种」。反过来这一半以前是缺的 —— 只做了「有墓碑时放行
@@ -731,12 +744,13 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 *   GRAVESTONE -> 墓碑吞噬者（否则冰上的碑就永远清不掉，死锁）
 	 *   AIR        -> 飞行 / 飘浮植物（本工程即 pb_is_floating 那一族）
 	 * 其余一律拒绝 —— 图鉴写的就是「留下妨碍种植的冰道」。 */
-	if (battle_world_ice_at(ctx->world, r, c) &&
+	if (!relife && battle_world_ice_at(ctx->world, r, c) &&
 	    !pb_is_floating(sd->plant_type) &&
 	    !pb_is_gravebuster(sd->plant_type)) return plant_deny(ctx,"不能种在冰道上");
 	/* v165：罐子占格。原作 TowerDefenseVase 是 groundItem，没有「吞罐植物」，
-	 * 因此不像墓碑那样给任何植物开例外 —— 必须先砸开才能种。 */
-	if (vase_blocks_cell(ctx->world, r, c)) return 0;
+	 * 因此不像墓碑那样给任何植物开例外 —— 必须先砸开才能种。
+	 * v378：生命重塑者无视门禁，罐子格/墓碑格同样可叠种。 */
+	if (!relife && vase_blocks_cell(ctx->world, r, c)) return 0;
 
 	/* ---- v79 多格占位（extendGrid）----------------------------------
 	 *
@@ -754,12 +768,17 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * 莲叶）算支撑不算占用，判定收在 span_cell_ok()。之前这里是
 	 * `for (s) if (used) return 0` 加「非水 + 有地面层」，于是花盆 / 莲叶
 	 * 只要落在右半格就整发拒绝，两格植物只能长在「草地|草地」上。 */
-	int floating = pb_is_floating(sd->plant_type);
+	int floating = pb_is_floating(sd->plant_type) || relife;
 	int span = pb_plant_col_span(sd->plant_type);
-	if (grid_extended_into(ctx->world, r, c)) return 0;
+	/* v384：巨型南瓜壳套在两格宿主上时，两者占的正是同一对格子 ——
+	 * 右半格被宿主 extendGrid 占住不算冲突，跳过扩展格的空位校验。 */
+	int span_overlay_host = slot == TD_SLOT_SURROUND && span > 1 &&
+	    ctx->world->plants[r][c][TD_SLOT_GROUND].used &&
+	    pb_plant_col_span(ctx->world->plants[r][c][TD_SLOT_GROUND].type) == span;
+	if (!relife && !span_overlay_host && grid_extended_into(ctx->world, r, c)) return 0;
 	if (span > 1) {
 		if (c + span > COLS) return 0;     /* 最右列不许种两格植物 */
-		for (int k = 1; k < span; ++k) {
+		for (int k = 1; k < span && !span_overlay_host; ++k) {
 			int cc = c + k;
 			if (grid_extended_into(ctx->world, r, cc)) return 0;
 			if (dual_bases) {
@@ -797,12 +816,12 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	/* floating 已在上面的多格占位校验里算好，这里直接用。 */
 	/* 本格的层位（原作 gridType）：GROUND/WATER/AIR 的组合。
 	 * 注意必须按「格」判而不是按「行」：三段式地图同一行里左瓦/中水/右草并存。 */
-	if (battle_map_cell_plant_locked(ctx->level, r, c)) return plant_deny(ctx, "此处无法种植");
+	if (!relife && battle_map_cell_plant_locked(ctx->level, r, c)) return plant_deny(ctx, "此处无法种植");
 	int layers = battle_map_cell_layers(ctx->level, r, c);
 	/* 行级掩码不属于 pb_can_place 的职责，按旧口径保留：漂浮要有车道；
 	 * plantMask 只在非水面格检查（水面行不受地面掩码限制，与旧实现一致）。 */
-	if (floating && !line_ok(ctx->level, r)) return 0;
-	if (!floating && !(layers & MAP_LAYER_WATER) && !plant_ok(ctx, r)) return 0;
+	if (!relife && floating && !line_ok(ctx->level, r)) return 0;
+	if (!relife && !floating && !(layers & MAP_LAYER_WATER) && !plant_ok(ctx, r)) return 0;
 	PBCellState placement;
 	placement.cond     = cell_cond_for_plant(ctx->world, ctx->level, r, c);
 	placement.layers   = (unsigned)layers;
@@ -823,9 +842,9 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * pb_can_place 之前，不塞进 PBCellState.blocked —— 那是墓碑语义，
 	 * 墓碑吞噬者会豁免，而坑上并没有可啃的障碍。魅惑僵尸卡在更上面
 	 * 已 return（对应原版 Challenge::IsZombieSeedType 的提前返回），不受影响。 */
-	if (battle_world_crater_at(ctx->world, r, c)) return plant_deny(ctx,"不能种在弹坑上");
+	if (!relife && battle_world_crater_at(ctx->world, r, c)) return plant_deny(ctx,"不能种在弹坑上");
 	/* v190：僵尸亡语坑洞同样占格禁种（见 battle_world_zcrater_at）。 */
-	if (battle_world_zcrater_at(ctx->world, r, c)) return plant_deny(ctx,"不能种在坑洞上");
+	if (!relife && battle_world_zcrater_at(ctx->world, r, c)) return plant_deny(ctx,"不能种在坑洞上");
 	/* v209：紫卡/升级植物替换同槽底座时，本格「升级植物自己的槽位」已被底座
 	 * 占用，pb_can_place() 的「同槽互斥」总闸门会把它误判为「同槽已有一株」
 	 * 直接拒绝，于是所有登记过的升级植物都种不下去。这里在确认本格确有合格
@@ -840,6 +859,7 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * 「两株豌豆都摆好了，热狗射手还是种不上」。判据与 dual_here 同源。 */
 	if ((upg_bases && has_base) || (dual_bases && dual_here))
 		placement.occupied &= ~(1u << slot);
+	if (relife) placement.blocked = 0;
 	if (!pb_can_place(sd->plant_type, &placement)) {
         if((layers & MAP_LAYER_WATER) && !ctx->world->plants[r][c][TD_SLOT_LILYPAD].used && !placement.pot_water)
             return plant_deny(ctx,"水面上必须先种荷叶");
@@ -1037,12 +1057,15 @@ int battle_actions_plant(BattleActions *ctx, int r, int c) {
 	 * REPLACE 死法 = 不跑亡语（豌豆射手本来也没有），与升级底座同口径。 */
 	if (dual_bases) {
 		int span2 = pb_plant_col_span(p->type);
-		for (int k = 1; k < span2; ++k) {
+		/* v380（用户）：同格那只底座不再保证被 memset 顶掉（豌豆花盆在 POT
+		 * 槽，豌豆大炮在 GROUND 槽），所以从 k=0 起扫两格、跳过刚落位的自己，
+		 * 让「两格底座都被替换掉」的口径对花盆底座同样成立。 */
+		for (int k = 0; k < span2; ++k) {
 			int cc = c + k;
 			if (cc < 0 || cc >= COLS) continue;
 			for (int s = 0; s < TD_SLOT_COUNT; ++s) {
 				Plant *b = &ctx->world->plants[r][cc][s];
-				if (!b->used) continue;
+				if (!b->used || b == p) continue;
 				const char *bn = pb_save_name(b->type);
 				for (int i = 0; i < dual_n; ++i)
 					if (pb_base_match(dual_bases[i], bn)) {
@@ -1515,6 +1538,14 @@ static int cannon_tap_impl(BattleActions *ctx, int row, int col,
                            float sx, float sy, int has_point) {
 	if (!ctx || !ctx->world) return 0;
 	Game *w = ctx->world;
+	/* v380（用户）：生命重塑者种植优先级高于开炮。手里拿着这张卡时，
+	 * 点炮台格不该被 cannon_tap 先抢走 —— 返回 0 让 battle_input 落到
+	 * drag_mode=3 的种植路径，松手时 battle_actions_plant 照常覆盖上去。 */
+	if (w->card_focus && !w->selected_packet) {
+		int si = w->selected + 1;
+		if (si >= 1 && si <= w->seed_count && pb_is_relife(w->seeds[si].plant_type))
+			return 0;
+	}
 	/* 钩子未注册（例如 host 差分探针）时完全退回改动前的语义。 */
 	if (w->state != ST_PLAY || !battle_actions_cannon_fire) return 0;
 	/* 未瞄准时必须有合法格号（选炮要按格 / 炮身矩形）；

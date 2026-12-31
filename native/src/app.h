@@ -9,7 +9,14 @@
 
 /* 原作默认 7 格，购买后最多 16 格。 */
 #define APP_MAX_SEEDS 16
-#define APP_PLAYABLE_MAX_SEEDS 10
+/* v384（用户）：戴夫商店普通卡槽可买到 11 格（原 10）。 */
+#define APP_PLAYABLE_MAX_SEEDS 11
+/* v384：原版卡槽（只收狭义原版植物，独立于普通卡槽）的格数上限。
+ * 商店最多卖两份：第一份开出 1 格，第二份扩到 2 格。 */
+#define APP_ORIG_SEEDS_MAX 2
+/* v389（用户）：底座卡槽（只收花盆/莲叶/盛水陶盆家族）的格数上限。
+ * 戴夫商店 3000 金币买断一份，开 1 格，不可再加购。 */
+#define APP_BASE_SEEDS_MAX 1
 /* 原版 4 页货架（orig/td_shop_original.h 的 SHOP_ORIG_ITEMS）已购次数数组长度：
  * 取值必须 >= SHOP_ORIG_COUNT，check_v195.py 会核对，免得加货时忘了改这里。 */
 #define APP_SHOP_ORIG_MAX 40
@@ -100,6 +107,14 @@ typedef struct {
 	/* 选卡 */
 	int picked[APP_MAX_SEEDS];   /* 选中的植物 type（1..TD_PLANT_COUNT） */
 	int picked_count;
+	/* v384：原版卡槽里的卡（只放狭义原版植物）。战斗时拼在普通卡槽后面
+	 * 一起进卡组，选卡界面则显示在普通卡槽右侧的独立一条。 */
+	int orig_picked[APP_ORIG_SEEDS_MAX];
+	int orig_picked_count;
+	/* v389：底座卡槽里的卡（只放花盆/莲叶/盛水陶盆家族）。战斗时继续
+	 * 拼在最后；选卡界面显示在原版卡槽右侧的又一条。 */
+	int base_picked[APP_BASE_SEEDS_MAX];
+	int base_picked_count;
     char previous_cards[APP_MAX_SEEDS][64];
     int previous_count;
     char card_groups[3][APP_MAX_SEEDS][64];
@@ -209,6 +224,15 @@ void battle_survival_resume(void);     /* v189 选卡确认 -> 继续下一轮 *
 void battle_survival_on_start(void);
 void battle_survival_reset(void);
 int app_seed_capacity(void);
+/* v384：原版卡槽已购份数（0..2）。0 份时选卡界面不出现原版卡槽。
+ * 第 1 份给 1 格，第 2 份扩到 2 格——可用格数就等于已购份数。 */
+int app_orig_slot_capacity(void);
+/* v389：底座卡槽已购份数（0..1）。0 份时选卡界面不出现底座卡槽。
+ * 3000 金币买断一份，开 1 格。 */
+int app_base_slot_capacity(void);
+/* 普通卡槽（picked[]）+ 原版卡槽（orig_picked[]）+ 底座卡槽
+ * （base_picked[]）合并成战斗用卡组，返回总数（<= APP_MAX_SEEDS）。 */
+int app_pick_all(int *out);
 int app_purchase_next_slot(void);
 int app_purchase_shop_feature(int item);
 int app_purchase_rake(int item);

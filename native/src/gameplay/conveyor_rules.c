@@ -109,6 +109,12 @@ static const ConveyorLevelConfig CONVEYOR_LEVEL_2_15_FUME = {
     0, 0, 0, 0,
 };
 
+/* v386 曾在这里放一份剔除 PlantPinata 的 Level7_5 专用卡池（当时移植层
+ * 没实现它的爆炸，种下即摆设）。v387 已按原作 TowerDefensePlantPinata.
+ * Explode 完整移植（3x3 无伤害、只清护甲 + 摧毁墓碑/弹坑/梯子架，见
+ * battle_plants.c 的 pinata_settle），恢复走生成表 CONVEYOR_PACKETS_18
+ * 原池，Pinata 回归出卡。 */
+
 /* ---- v317：卡池过滤 --------------------------------------------------
  * 用户口径（2026-11-15）：「把所有种子雨、传送带关卡里面可能出现的
  * 坚果保龄球之类的植物都去掉。让种子雨、传送带之类的池子，限定在只可能
@@ -197,6 +203,7 @@ const ConveyorLevelConfig *conveyor_level_config(const char *level) {
  if(!level)return 0;
  if(!strcmp(level,"Level1_5"))return conveyor_pool_filtered(&CONVEYOR_LEVEL_1_5_CLASSIC);   /* v211 / v317 */
  if(!strcmp(level,"Level2_15"))return conveyor_pool_filtered(&CONVEYOR_LEVEL_2_15_FUME);   /* v249 / v317 */
+ /* v387：Level7_5 恢复走生成表 CONVEYOR_PACKETS_18 原池（含消消乐糖果）。 */
  for(unsigned i=0;i<sizeof(CONVEYOR_LEVELS)/sizeof(CONVEYOR_LEVELS[0]);++i)
   if(!strcmp(level,CONVEYOR_LEVELS[i].level))return conveyor_pool_filtered(&CONVEYOR_LEVELS[i]);   /* v317 */
  for(int i=0;i<MINIGAME_CONVEYOR_COUNT;++i)

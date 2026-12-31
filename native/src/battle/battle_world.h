@@ -126,6 +126,8 @@ void battle_world_update_result(Game *world, const TowerDefenseLevelConfig *leve
 /* v163：毁灭菇爆炸在 (row,col) 留一个弹坑。同格再炸只把计时刷新回 180 秒；
  * 池满时顶掉最接近消失的那个。返回 1 = 新建槽位，0 = 刷新已有 / 参数非法。 */
 int battle_world_add_crater(Game *world, int row, int col);
+/* v382：软弹坑（禁忌咖啡豆 buff 到期）—— 同样绘制与计时，但不拦种植。 */
+int battle_world_add_crater_soft(Game *world, int row, int col);
 /* v163：每帧推进弹坑寿命，到 CRATER_LIFE_SEC 移除。 */
 void battle_world_tick_craters(Game *world, float dt);
 

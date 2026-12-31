@@ -100,6 +100,11 @@ int pb_is_floating(int type) {
 	return (flags & TD_AF_FLOAT) != 0;
 }
 
+int pb_is_relife(int type) {
+	const char *sn = pb_save_name(type);
+	return sn && !strcmp(sn, "PlantRelife");
+}
+
 /* ---- 多格占位（extendGrid，v79）--------------------------------------
  *
  * 原作 TowerDefensePlantConfig.extendGrid 是一张「除自身格外还占哪些格」
@@ -497,6 +502,7 @@ static int grid_override_of(int type) {
 }
 
 int pb_slot_of(int type) {
+	if (pb_is_relife(type)) return TD_SLOT_RELIFE;
 	const TowerDefensePlantRow *r = row_of(type);
 	if (!r) return TD_SLOT_GROUND;
 	unsigned int gm = grid_mask_of(type);
@@ -545,6 +551,8 @@ int pb_shield_host_slot(unsigned occupied) {
 int pb_can_place(int type, const PBCellState *cell) {
 	if (!cell) return 0;
 	if (type < 1 || type > TD_PLANT_COUNT) return 0;
+	/* v378：生命重塑者无视地形、墓碑/罐子门禁、槽位占用，任意格任意植物上可种。 */
+	if (pb_is_relife(type)) return 1;
 	/* v83：占格障碍挡住所有植物，唯独清墓碑家族要能种上去啃掉它。
 	 * 原来这条写在 battle_actions.c 里一刀切 return，导致墓碑吞噬者
 	 * 连墓碑格都点不进去，GravebusterComponent 永远没有目标。 */
@@ -554,6 +562,14 @@ int pb_can_place(int type, const PBCellState *cell) {
 
 	/* 同槽互斥：一格里同一个位置只能有一株，这是总闸门。 */
 	if (cell->occupied & (1u << slot)) return 0;
+	/* v398（用户）：屋顶/花盆地形上，裸地墓碑格仍种不上墓碑吞噬者 ——
+ * v83 的 blocked 豁免只放行了「占格障碍」这一关，随后的地形 cond 交集
+ * 判定照旧执行：清墓碑家族只声明墓碑特殊位（0x100），pb_plant_condition()
+ * 兜底给默认地面条件（草地|花盆|莲叶），屋顶瓦片格（ROOF，无土无盆）
+ * 交集为空照样拒绝。墓碑本身提供支撑：blocked + 清墓碑家族 → 跳过
+ * 地形判定直接放行。「格上必须真有墓碑（罐子格不算）」由 battle_actions
+ * 的 v194 门把关，这里不会误放。 */
+	if (cell->blocked && pb_is_gravebuster(type)) return 1;
 
 	/* 漂浮类：该格有空中层就能挂。咖啡豆还要求底下的植物在睡觉，
 	 * 那是它自己的行为条件，不属于地形层。 */
@@ -732,7 +748,7 @@ static const struct { const char *up; const char *base[5]; int n; } s_upgrade_ba
 	 * 没有底座一律拒绝、落位后替换底座。奖励文案「大喷换大炮！」与此一致。
 	 * 注意同步 challenge_balance.h::CHB_DEPS 镜像表（v302 踩过的坑）。 */
 	{ "PlantFumeShroomC", { "PlantFumeShroom" }, 1 },
-	{ "PlantPowShroom",   { "PlantFumeShroom" }, 1 },
+	{ "PlantPowShroom",   { "PlantFumeShroom", "PlantSpringFumeShroom" }, 2 }, /* v380（用户）：底座可以是 QQ弹弹大喷菇 */
 	/* v312（用户 2026-11-15）：「戴夫商店 Packet 货架这批植物很多都忘记做
 	 * 替换机制了」。逐条按 pck 的 plantCover 补齐 14 株（第 9~12 页买断的
 	 * 植物卡），语义与上面各行完全一致：没有合格底座一律拒绝、落位后替换
@@ -985,6 +1001,8 @@ static int ov_trajectory_of(int type) {
 int pb_melee(int type, PbMelee *out) {
 	const TowerDefensePlantRow *r = row_of(type);
 	if (!r || !out) return 0;
+	out->can_hit_aquatic = 0;
+	out->squid_dot = 0;
 	int flags = 0;
 	if (!meta_get(type, &flags, NULL, NULL, NULL, NULL, NULL, NULL, NULL)) return 0;
     if (!strcmp(r->saveName, "PlantFumeShroomMagic")) {
@@ -1008,11 +1026,11 @@ int pb_melee(int type, PbMelee *out) {
 	/* v32 大喷菇雾气：前向线段 + 穿盾（damageFlags=2）+ 樱桃 buff */
 	out->fume     = (ov_flags_of(type) & PBOV_FUME) ? 1 : 0;
 	out->forward  = out->fume;
-	/* v325 大海菇：与 FumeShroom 同构（damageFlags=2 穿盾、Fire 动画、
-	 * AudioPlay("Fume")），但攻击线段是 6.5 格而不是 4.5 格
-	 * （TowerDefensePlantFumeSeaShroom.cs:67）。用独立档位 4 交给
-	 * battle_plants.c::melee_in_range 按 FUME_REACH_SEA_W 解析。 */
-	if (!strcmp(r->saveName, "PlantFumeSeaShroom")) out->forward = 4;
+	/* v371 大海菇：攻击方式对齐大喷菇（同一条 4.5 格前向线段 + 穿盾），
+	 * 额外允许雾气命中潜水僵尸等水下目标（can_hit_aquatic）。 */
+	if (!strcmp(r->saveName, "PlantFumeSeaShroom")) out->can_hit_aquatic = 1;
+	/* v371 章鱼忧郁菇：每发子弹（4 连爆的每一记）挂 2dps DOT + 累积减速 1%。 */
+	if (!strcmp(r->saveName, "PlantSquidGloomShroom")) out->squid_dot = 1;
 	/* SpikeShroom uses a 2000-unit forward segment, not a centred rectangle. */
 	if (!strcmp(r->saveName, "PlantSpikeShroom")) out->forward = 2;
 	/* v306：全息激光坚果 = 身前 width 像素的一条横线（用户 2026-11-15
@@ -1564,7 +1582,9 @@ static const BloverRow s_blovers[] = {
 	/* name                     length huge  air   time  hugeOK airOut checkLine rain */
 	{ "PlantBlover",            { 0.0f, 0.0f, 0.5f,  2.0f, 0, 1, 0, 0 } },
 	{ "PlantCactusBlover",      { 0.5f, 0.5f, 0.5f,  2.0f, 0, 1, 0, 1 } },
-	{ "PlantSnowBlover",        { 1.0f, 0.5f, 0.5f,  0.5f, 1, 1, 0, 0 } },
+	/* v386：寒冰三叶草吹飞距离 +1 格（1.0->2.0 / 巨人 0.5->1.5）；
+	 * rain=2 = 冰豌豆雨（rain=1 是仙人三叶草刺雨）。 */
+	{ "PlantSnowBlover",        { 2.0f, 1.5f, 0.5f,  0.5f, 1, 1, 0, 2 } },
 	{ "PlantCoffeeBlover",      { 1.0f, 0.5f, 0.5f,  0.5f, 1, 1, 0, 0 } },
 	{ "PlantHypnoBlover",       { 0.0f, 0.0f, 0.5f,  2.0f, 1, 1, 0, 0 } },
 	{ "PlantFeverBlover",       { 0.0f, 0.0f, 0.0f, 15.0f, 1, 1, 0, 0 } },
@@ -2156,12 +2176,13 @@ float pb_shot_range(int type) {
 		/* v246：小喷菇丛攻击距离 1.5 格（用户指定），比母本小喷菇的 3.0
 		 * 更短；索敌射线与子弹 travel_limit 都由本表统一截断。 */
 		{ PUFF_CLUSTER_PLANT,    PUFF_CLUSTER_RANGE },
-		{ "PlantPuffShroom",     3.0f },
+		/* v371：小喷菇发射子弹逻辑与伤害对齐胆小菇（不限射程），移出本表。 */
 		/* v316：辣椒小喷菇 = 小喷菇的辣椒变体，射程与母本一致（3.0 格）。
 		 * 它不在 .res 扫描结果里（原作没有这株），这里手工补一行。 */
 		{ "PlantJalaPuffShroom", 3.0f },
 		{ "PlantSeaShroom",      3.0f },
-		{ "PlantPuffPot",        3.0f },
+		/* v380（用户）：「小盆菇攻击方式和胆小菇改成一样」—— 同 v371 小喷菇的
+		 * 处理：移出本表 = 索敌与子弹不限射程；射速 3.0 -> 1.5 秒已在 td_plant.h 同步。 */
 		{ "PlantPuffShroomElf",  3.0f },
 		{ "PlantSeaShroomMagic", 4.0f },
 		{ "PlantIceSeaShroom",   3.0f },
@@ -2400,9 +2421,9 @@ static const PbMixRow PB_SHOT_MIX[] = {
 	  /* v171：玉米概率 -10 个百分点（75% -> 65%），黄油 25% -> 35%。 */
 	  { { { "Kernal", 20, 650 }, { "Butter", 40, 350 }, { 0, 0, 0 } },
 	    { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } } } },
-	{ "PlantSnowCornpult",
-	  { { { "SnowPea", 20, 750 }, { "Butter", 40, 250 }, { 0, 0, 0 } },
-	    { { "SnowPea", 20, 750 }, { "Butter", 40, 250 }, { 0, 0, 0 } } } },
+	{ "PlantSnowCornpult",   /* v375 用户改：每发恒定黄油 40 伤，1s 定身 + 结束后 3s 强减速 */
+	  { { { "Butter", 40, 1000 }, { 0, 0, 0 }, { 0, 0, 0 } },
+	    { { "Butter", 40, 1000 }, { 0, 0, 0 }, { 0, 0, 0 } } } },
 	{ "PlantThreeCornpult",
 	  { { { "Kernal", 20, 750 }, { "Butter", 40, 250 }, { 0, 0, 0 } },
 	    { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } } } },
@@ -2438,7 +2459,9 @@ static const PbMixRow PB_SHOT_MIX[] = {
 	 * PeaBomb 0.70（原作 baseDamage 40，v314 -> 25，v344 -> 17）/
 	 * CaskPea 0.30（原作 80，v314 -> 50，v344 -> 33），
 	 * 三个发射头（offsetLine -1/0/+1）各自独立抽签 —— 正好是
-	 * per_lane 循环每行调一次本函数，所以只要这一行 slot 0。 */
+	 * per_lane 循环每行调一次本函数，所以只要这一行 slot 0。
+	 * v388：不改数据包 —— PeaBomb/CaskPea 复用 Pea/Chest 既有图元，
+	 * 命中/分裂/击退结算原本就在 battle.c::bullet_hit。 */
 	{ "PlantPiratePeater",
 	  { { { "PeaBomb", 17, 700 }, { "CaskPea", 33, 300 }, { 0, 0, 0 } },
 	    { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } } } },
@@ -2503,17 +2526,19 @@ int pb_shot_mix(unsigned *rng_state, int type, int slot, int *proj, float *dmg, 
  *                            Vector2.Zero, spawnTweenOffset = dir*50)
  *     每发之间 WaitForAbilityTimeAsync(0.1)
  * 弹丸是三档加权金币（.res 实测 weight -> 千分比）：
- *   CoinSilver  0.60  baseDamage 100
- *   CoinGold    0.35  baseDamage 500
- *   CoinDiamond 0.05  baseDamage 1000（v314 平衡后 500）
+ *   CoinSilver  0.60  baseDamage 100 -> v386 降 1/3 后 66.7
+ *   CoinGold    0.35  baseDamage 500 -> v386 降 1/3 后 333.3
+ *   CoinDiamond 0.05  baseDamage 1000（v314 平衡后 500 -> v386 降 1/3 后 333.3）
  * 三者都带 overrideHitTargetEvent + hitTargetEventList(collect=true)，
  * 原 v313 移植侧曾掉可拾取货币，v314（维护者要求）整个关掉，不再产币。
  * 返回 1 = 已填好 proj/dmg；0 = 弹种表没登记（静默不出弹）。 */
 int pb_marigold_pick(unsigned *rng_state, int *proj, float *dmg) {
 	static const struct { const char *name; float dmg; int w; } POOL[] = {
-		{ "CoinSilver",  100.0f,  600 },
-		{ "CoinGold",    500.0f,  350 },
-		{ "CoinDiamond",  500.0f,  50 },
+		/* v386（用户 2026-12-31）：888 财神金盏花伤害整体降 1/3（×2/3）。
+		 * 权重不动，三档伤害同步缩：100->66.7 / 500->333.3 / 500->333.3。 */
+		{ "CoinSilver",   66.7f,  600 },
+		{ "CoinGold",    333.3f,  350 },
+		{ "CoinDiamond", 333.3f,  50 },
 	};
 	if (proj) *proj = 0;
 	if (dmg) *dmg = 0.0f;
@@ -2753,6 +2778,11 @@ static const struct { const char *plant; PbDeathEvent ev; } DEATH_EVENTS[] = {
 	/* 普通咖啡豆：TowerDefensePlantCoffeebean.Explode() 唤醒同格所有同阵营角色。
 	 * 这是白天睡眠闭环的解锁手段，必须与睡眠名单同时存在。 */
 	{ "PlantCoffeebean",       { PB_DEATH_WAKE_CELL,   0,    NULL } },
+	/* v380（用户）：成长咖啡豆 = 唤醒同格 + 成长表植物立即长成。 */
+	{ "PlantGrowCoffeebean",   { PB_DEATH_GROW_CELL,   0,    NULL } },
+	/* v382（用户）：禁忌咖啡豆 = 崩解爆炸后唤醒同格并给每株套 BuffTabooBean
+	 * （TowerDefensePlantTabooBean.Explode()：WakeUp + BuffAdd(BuffTabooBean)）。 */
+	{ "PlantTabooBean",        { PB_DEATH_TABOO_CELL,  0,    NULL } },
 
 	/* ---- 亡语原地生成 / 接替 ---- */
 	{ "PlantPresentBox",       { PB_DEATH_PLANT_RAND,  0,    "PlantPresentBox/*" } },
@@ -2835,7 +2865,7 @@ static const char *const SLEEP_PLANTS[] = {
 	 * plant_apply_day_sleep() 落地；check_v127.py 把它们记作显式例外，
 	 * 不混进「pck 有 sleep 动画」那侧。注释里别写带引号的表名，
 	 * check_v127.py 是按正则抓整段的。 */
-	"PlantIceSquash",
+	/* v371：冰菇窝瓜白天不睡，已移出睡眠名单。 */
 	"PlantFumeShroomC",
 	"PlantSpringFumeShroom",
 	"PlantHypnoShroomSun",

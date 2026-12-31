@@ -21,6 +21,7 @@ static const TdPlantSmashRow TD_PLANT_SMASH[] = {
 	{ "PlantCaltropZ",                   -1.0f,    300.0f },
 	{ "PlantCorntrop",                   -1.0f,    300.0f },
 	{ "PlantGarlicTallnut",            2667.0f,     -1.0f },
+	{ "PlantIceSquash",                   0.0f,     -1.0f },
 	{ "PlantIceStinky",                 100.0f,    100.0f },
 	{ "PlantIceTallnut",               1000.0f,   1000.0f },
 	{ "PlantMelonpultSpike",             -1.0f,    300.0f },

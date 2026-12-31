@@ -12,7 +12,7 @@ int shop_hybrid_page_hidden(int page);
 int shop_hybrid_item_hidden(int page,int item,int adventure_done);
 int shop_plant_card_available(const char *plant);
 int shop_page_items(int page);
-/* The nine original PacketSlot stages apply from 7 to 16 slots. */
+/* 普通卡槽阶梯：商店按当前格数取下一档，v383 起可买到 11 格（7..11）。 */
 const ShopStage *shop_next_slot_stage(int current_capacity);
 int shop_buy_slot(int *capacity,int64_t *coins);
 int shop_buy_feature(int item,uint32_t *features,int64_t *coins);
@@ -34,6 +34,8 @@ int shop_orig_max_owned(int page,int slot);          /* 可购买次数上限（
 int shop_orig_max_owned_key(const char *key);
 int shop_orig_per_buy(int page,int slot);            /* 每次购买增加的数量 */
 int shop_orig_is_slot(int page,int slot);            /* 1 = 卡槽升级，走 shop_next_slot_stage 阶梯 */
+int shop_orig_is_origslot(int page,int slot);        /* 1 = 原版卡槽（v383，最多两份） */
+int shop_orig_is_baseslot(int page,int slot);        /* 1 = 底座卡槽（v389，3000 金币一份） */
 int shop_orig_page_items(int page);                  /* 该页货位数量（1..8，0 = 空页） */
 int shop_orig_plant_index(const char *plant);        /* 该植物在货架上的下标，-1 = 不在货架上 */
 /* v196：这一格是不是盆栽金盏花（买下会真的在温室里种一株，售罄看温室空位）。 */

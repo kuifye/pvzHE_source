@@ -29,7 +29,14 @@ enum {
     SHOP_ORIG_SLOT  = 0,   /* 卡槽升级：沿用现有 7->10 阶梯，不看本表 cost */
     SHOP_ORIG_TOOL  = 1,   /* 工具/消耗品：只记持有数量 */
     SHOP_ORIG_PLANT = 2,   /* 紫卡植物：买断后进卡池 */
-    SHOP_ORIG_ZEN   = 3    /* 禅境花园：花园/工具的持有记录 */
+    SHOP_ORIG_ZEN   = 3,   /* 禅境花园：花园/工具的持有记录 */
+    /* v384（用户）：原版卡槽 —— 选卡界面普通卡槽右侧的独立一条，只收
+     * 狭义原版植物；商店最多卖两份（0->1 格->2 格）。 */
+    SHOP_ORIG_ORIGSLOT = 4,
+    /* v389（用户）：底座卡槽 —— 原版卡槽右侧再一条，只收底座类植物
+     * （花盆 / 莲叶 / 盛水陶盆家族，见 plant_sources.c 的 plant_is_base）。
+     * 戴夫商店 3000 金币买断一份，开 1 格。 */
+    SHOP_ORIG_BASESLOT = 5
 };
 
 /* orig_icons.png 的格子下标（6 列 × 3 行，每格 48×48）。
@@ -85,6 +92,10 @@ static const ShopOrigItem SHOP_ORIG_ITEMS[] = {
     {1,3,SHOP_ORIG_PLANT,"CobCannon"       ,"玉米加农炮"  ,"PlantCobCannon"    ,2000, 1,1,-1},
     {1,4,SHOP_ORIG_PLANT,"Imitater"        ,"模仿者"      ,"PlantLmitater"     ,3000, 1,1,-1},
     {1,5,SHOP_ORIG_TOOL ,"FirstAid"        ,"坚果包扎"    ,""                  , 200, 1,1,SHOP_ICON_FIRST_AID},
+    /* v384（用户）：原版卡槽，售价走 app_shop_orig_cost_now 的阶梯（1000/2000）。 */
+    {1,6,SHOP_ORIG_ORIGSLOT,"OrigSlot"     ,"原版卡槽"    ,""                  ,1000, 2,1,SHOP_ICON_PACKET_SLOT},
+    /* v389（用户）：底座卡槽，3000 金币买断一份（max=1），开 1 格。 */
+    {1,7,SHOP_ORIG_BASESLOT,"BaseSlot"     ,"底座卡槽"    ,""                  ,3000, 1,1,SHOP_ICON_PACKET_SLOT},
     /* --- 第 3 页：禅境花园上半 --- */
     {2,0,SHOP_ORIG_ZEN  ,"PottedMarigold1" ,"盆栽金盏花"  ,""                  , 250, 1,1,SHOP_ICON_MARIGOLD},
     {2,1,SHOP_ORIG_ZEN  ,"PottedMarigold2" ,"盆栽金盏花"  ,""                  , 250, 1,1,SHOP_ICON_MARIGOLD},

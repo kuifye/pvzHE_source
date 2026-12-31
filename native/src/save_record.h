@@ -40,12 +40,23 @@ static inline int save_record_write_plain(const char *path,uint32_t magic,const 
  SaveRecordHeader h={magic,1,(uint32_t)n,save_record_hash(data,n)};
  FILE *f=fopen(tmp,"wb");if(!f)return 0;
  int ok=fwrite(&h,sizeof(h),1,f)==1 && fwrite(data,1,n,f)==n && fflush(f)==0;if(fclose(f)!=0)ok=0;if(!ok)return 0;
- void *check=malloc(n?n:1);if(!check)return 0;
- ok=save_record_read_one(tmp,magic,check,n) && !memcmp(check,data,n);
- int previous=ok && save_record_read_one(path,magic,check,n);free(check);if(!ok)return 0;
+ /* v395：战斗结束时堆可能几乎耗尽（实测 arena 仅剩 14.9KB，而进度记录的
+  * 校验缓冲要 ~17.8KB），malloc 失败曾把胜利流程楔死成永久白屏重试。
+  * 拿不到校验缓冲时跳过读回校验，直接提交已 fflush/fclose 的 tmp 文件；
+  * 旧记录有效性未知时移到 .bak 而不是删除，保证读路径的 .bak 兜底仍可用。 */
+ void *check=malloc(n?n:1);
+ int previous=0,keep_bak=0;
+ if(check){
+  ok=save_record_read_one(tmp,magic,check,n) && !memcmp(check,data,n);
+  previous=ok && save_record_read_one(path,magic,check,n);free(check);
+  if(!ok)return 0;
+ }else{
+  if(rename(path,bak)==0)keep_bak=1;
+  else if(errno!=ENOENT)return 0;
+ }
  if(previous){if(remove(bak)!=0 && errno!=ENOENT)return 0;if(rename(path,bak)!=0)return 0;}
- else if(remove(path)!=0 && errno!=ENOENT)return 0; /* retain any valid backup */
- if(rename(tmp,path)!=0){if(previous)(void)rename(bak,path);return 0;}
+ else if(!keep_bak && remove(path)!=0 && errno!=ENOENT)return 0; /* retain any valid backup */
+ if(rename(tmp,path)!=0){if(previous||keep_bak)(void)rename(bak,path);return 0;}
  return 1;
 }
 /* A committed purchase journal is authoritative until BOTH records are saved.

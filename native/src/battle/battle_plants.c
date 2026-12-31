@@ -27,6 +27,7 @@
 #include "battle_zombies.h"   /* v222：大蒜大嘴花咬完把目标赶到相邻行 */
 #include "battle_world.h"
 #include "shop_rules.h"       /* v215：解锁天空阳光时判断商店「自动收集阳光」开关 */
+#include "gameplay/plant_sources.h"   /* v386：坚果模仿者变身池的冒险/挑战渠道过滤 */
 #include "battle_plant_life.h"
 #include "battle_plant_magnet.h"
 #include "battle_plant_replacement.h"
@@ -51,6 +52,7 @@
 #include "../gameplay/puff_cluster.h"  /* v246：小喷菇丛 60 秒退化 */
 
 #include "battle_common.h"
+#include "battle_frost.h"   /* v371 章鱼忧郁菇：2dps DOT */
 #include "battle_catapult_rows.h"
 #include "zombie_pogo.h"
 
@@ -234,6 +236,8 @@ static inline float plant_fire_rate_mult(const Plant *p) {
      * GetTimeScaleMultiplier() —— 与咖啡 buff（×3）是两条独立倍率，故相乘。
      * 施加点见 battle_plants_apply_magic_root_haste()。 */
     if (p->root_t > 0.0f) m *= MAGIC_ROOT_HASTE_MULT;
+    /* v382 禁忌咖啡豆 BuffTabooBean：character.timeScale *= 5.0（攻速 ×5）。 */
+    if (p->taboo_t > 0.0f) m *= PLANT_TABOO_ATTACK_MULT;
     /* v209：减速类状态取「最慢的那一个」，不连乘 —— 否则 v172 脉冲
      * + 强冷冻会叠成 x0.25，超出任一单独状态的口径。haste 仍是独立倍率。 */
     float slow = 1.0f;
@@ -464,7 +468,14 @@ static void projectile_spawn_apply_shooter_overrides(
         /* v318（用户 2026-11-17）：「双发仙人掌每发子弹对气球伤害提高
          * 5 点」。按发射者静态置位，命中侧见 battle.c::bullet_hit。 */
         if (shooter && !strcmp(shooter, "PlantReCactus")) b->balloon_bonus = 1;
+        /* v399（用户）：普通仙人掌 / 寒冰仙人掌对飞行单位 2 倍伤害。
+         * 走 air_double 通道（battle.c::bullet_hit 对空中单位 ×2），
+         * 取代 v386 的对空 +10 固定加伤。 */
+        if (shooter && (!strcmp(shooter, "PlantCactus") ||
+                        !strcmp(shooter, "PlantIceCactus"))) b->air_double = 1;
         if (shooter && !strcmp(shooter, "PlantSunPeashooter")) b->sunfire = 1;
+        /* v375 寒冰投射手：每发黄油 40 伤，1 秒纯定身 + 结束后 3 秒强减速。 */
+        if (shooter && !strcmp(shooter, "PlantSnowCornpult")) b->snow_butter = 1;
         /* v285：骄阳仙人掌的骄阳尖刺（维护者 2026-11-14：贴图换成新给的
          * 骄阳子弹、伤害 40、穿透 4 个单位、被穿透的单位烧 5 秒 ×10dps、
          * 价格 350、免疫冰冻）。这里只打「换贴图 + 挂灼烧」的标记；
@@ -766,7 +777,8 @@ static Zombie *projectile_spawn_find_magnet_target(BattlePlantsContext *ctx, Bul
     for (int k = 0; k < ZOMBIE_COUNT; ++k) {
         Zombie *z = &ctx->world->zombies[k];
         if (!battle_projectile_target_allowed(z, b, BATTLE_TARGET_ACQUIRE)) continue;
-        if (!z->armor) continue;                  /* 磁力只认铁器 */
+        /* 磁力认铁器；v386 起血量 > 500 的高血量目标也能触发高空磁吸特效。 */
+        if (!z->armor && z->hp <= MAG_HEAVY_HP) continue;
         if (abs(z->row - b->row) > 1) continue;   /* 上 / 中 / 下三行 */
         float dx = (z->x - b->x) * (float)b->dir;
         if (dx < -S(CELL_W) * 0.5f) continue;     /* 身后半格内的不算 */
@@ -815,7 +827,14 @@ static void projectile_spawn_setup_magnet(BattlePlantsContext *ctx, Bullet *b, c
         if (pj) { b->ptype = pj; b->frozen = pj_frozen(ctx, pj); }
         b->mag_phase = 0;
         b->mag_strip = (ctx->effects->rndf(0.0f, 1.0f) < MAG_STRIP_RATE);
-        b->dmg = MAG_DMG_STRIKE;
+        /* v386：铁器目标沿用 60 砸击 / 20% 剥甲；无铁器但血量 > 500 的
+         * 高血量目标同样触发高空磁吸，只造成 40 点伤害、不剥甲。 */
+        if (mag->armor) {
+            b->dmg = MAG_DMG_STRIKE;
+        } else {
+            b->mag_strip = 0;
+            b->dmg = MAG_DMG_HEAVY;
+        }
         b->has_target = 1;
         b->target_id = battle_zombie_handle(ctx->world->zombies,
                             (int)(mag - ctx->world->zombies));
@@ -1418,6 +1437,12 @@ int battle_plants_cannon_fire_px(Game *world, int row, int col, int slot,
  * 蹦极无敌段、防爆门免伤也在 battle_damage_ash() 里保持不变。 */
 static void explode_damage(BattlePlantsContext *ctx, const PbExplode *ex,
                            Zombie *z, float dmg) {
+    /* v394（用户报）：友军（魅惑）僵尸不吃己方爆炸伤害。这里是全部爆炸
+     * 伤害的唯一出口（apply_explode 的 Line/Row/Cross/Slash/Range 五条
+     * 路径都汇到这），跳过 hypno 一处即全覆盖 —— 原作爆炸按敌我阵营
+     * 结算，魅惑僵尸属植物阵营。魅惑菇爆炸 apply_explode_hypno 在调用
+     * 前已单独跳过 hypno，仅剩的 buff 免疫分支也都是非魅惑目标。 */
+    if (z->hypno) return;
     /* v200：辣椒类火焰爆炸（Line/Row/Cross/Slash 都是 CreateJalapenoFire*，
      * 见 pb_explode_is_fire）命中即解冻；樱桃 / 毁灭菇这类非火焰爆炸不碰冰。 */
     if (pb_explode_is_fire(ex->method)) battle_zombies_fire_thaw(z);
@@ -1921,8 +1946,13 @@ void battle_plants_cold_all(Game *world, const BattlePlantEffects *effects) {
  * min_cost / max_cost 传 -1 表示不限（升值豆用来筛「更贵的卡」）。
  * 卡池有 2400+ 行而 TD_PLANTS 只有 351 株 —— 不按 pb_type_of_name() 过滤
  * 就会抽出名字对不上、种下去是空卡的条目。 */
-static int death_pick_type(BattlePlantsContext *ctx, const char *spec,
-                           int min_cost, int max_cost) {
+/* v380（用户）：礼物盒（抽奖盒子）双特性需要的过滤位。
+ *   DEATH_PICK_ADVENTURE 只留「冒险模式里能获得的植物」（app_plant_obtainable）
+ *   DEATH_PICK_ELEMENT   只留冰 / 火系植物（不会被骄阳莲叶烧灼） */
+#define DEATH_PICK_ADVENTURE 1
+#define DEATH_PICK_ELEMENT   2
+static int death_pick_type_ex(BattlePlantsContext *ctx, const char *spec,
+                              int min_cost, int max_cost, int filters) {
     static int picks[512];
     int n = 0;
     if (!ctx || !ctx->effects || !spec) return 0;
@@ -1940,6 +1970,13 @@ static int death_pick_type(BattlePlantsContext *ctx, const char *spec,
         if (!hit) continue;
         int t = pb_type_of_name(e->name);
         if (t <= 0) continue;
+        if (filters & DEATH_PICK_ADVENTURE) {
+            if (!app_plant_obtainable(TD_PLANTS[t - 1].saveName)) continue;
+        }
+        if (filters & DEATH_PICK_ELEMENT) {
+            const char *pn = TD_PLANTS[t - 1].saveName;
+            if (!plant_is_fire_element(pn) && !plant_is_ice_element(pn)) continue;
+        }
         int cost = TD_PLANTS[t - 1].cost;
         if (min_cost >= 0 && cost < min_cost) continue;
         if (max_cost >= 0 && cost > max_cost) continue;
@@ -1952,6 +1989,33 @@ static int death_pick_type(BattlePlantsContext *ctx, const char *spec,
     }
     if (n <= 0) return 0;
     return picks[(int)(ctx->effects->rnd() % (unsigned)n)];
+}
+
+static int death_pick_type(BattlePlantsContext *ctx, const char *spec,
+                           int min_cost, int max_cost) {
+    return death_pick_type_ex(ctx, spec, min_cost, max_cost, 0);
+}
+
+/* v380（用户）礼物盒（抽奖盒子 PlantPresentBox / PresentBoxGreen）亡语抽卡：
+ *   ① 只随机出「冒险模式里能获得的植物」（复用 app_plant_obtainable 的获取途径表）；
+ *   ② 礼物盒种在骄阳莲叶上时，只随机出冰 / 火系植物（它们不会被烧灼）。
+ * ②的骄阳莲叶按「同格任意槽位有 PlantSunPad」认。 */
+int battle_plants_pick_present_box(const BattlePlantEffects *effects,
+                                   const char *spec, const Game *world, int r, int c) {
+    BattlePlantsContext ctx = {NULL, effects};
+    int filters = DEATH_PICK_ADVENTURE;
+    if (world && r >= 0 && r < world->rows && c >= 0 && c < COLS) {
+        for (int s = 0; s < TD_SLOT_COUNT; ++s) {
+            const Plant *q = &world->plants[r][c][s];
+            if (!q->used || q->type < 1 || q->type > TD_PLANT_COUNT) continue;
+            const TowerDefensePlantRow *qd = &TD_PLANTS[q->type - 1];
+            if (qd->saveName && !strcmp(qd->saveName, "PlantSunPad")) {
+                filters |= DEATH_PICK_ELEMENT;
+                break;
+            }
+        }
+    }
+    return death_pick_type_ex(&ctx, spec, -1, -1, filters);
 }
 
 /* 卡池表由 battle_plants.c 独占（模仿坚果同样使用该表），
@@ -1984,6 +2048,11 @@ int battle_plants_pick_death_type(const BattlePlantEffects *effects,
  * 都挂在 Explode() 上，见 PB_DEATH_SUN_ALL）。 */
 #define PB_COFFEE_CRUMBLE_TIME 0.583f
 #define PB_SUNGOD_CRUMBLE_TIME 1.0417f
+/* v375 魅惑咖啡豆：Crumble 帧 9..23（15 帧 @12fps）÷ explodeAnimeTimeScale 2.0 = 0.625s */
+#define PB_HYPNO_CRUMBLE_TIME 0.625f
+/* v382 禁忌咖啡豆：pck TabooBean.res clips['Crumble'] = 帧 14..28（15 帧 @12fps），
+ * TowerDefensePlantTabooBeanExplodeDefinition.explodeAnimeTimeScale = 2.0 → 0.625s。 */
+#define PB_TABOO_CRUMBLE_TIME 0.625f
 /* v157 落位停顿（依据原版 PVZ-XPLAT 逆向，**不是杂交版**）：
  * Plant.cpp:416 SEED_INSTANT_COFFEE 落位设 mDoSpecialCountdown = 100；
  * 游戏逻辑 100Hz（SexyAppBase.cpp:291 mSyncRefreshRate = 100）→ 1.0s。
@@ -2004,6 +2073,29 @@ static int sungod_once_type(void) {
 	return cached;
 }
 
+static int hypno_once_type(void) {
+	static int cached = -1;
+	if (cached < 0) cached = pb_type_of_name("PlantHypnoBean");
+	return cached;
+}
+
+/* v380（用户）：成长咖啡豆 —— 与普通咖啡豆同一套「停顿 1s 后化灰消失」节奏。 */
+static int growbean_once_type(void) {
+	static int cached = -1;
+	if (cached < 0) cached = pb_type_of_name("PlantGrowCoffeebean");
+	return cached;
+}
+
+/* v382（用户报「禁忌咖啡豆无法正确爆炸」）：禁忌咖啡豆也是崩解豆 ——
+ * 原作挂 ExplodeComponent（explodeAnimeClips=Crumble, timeScale=2.0,
+ * explodeUse=false），播完 Crumble 才 Explode()。此前它既不在崩解表里，
+ * 也没有对应的 PB_DEATH 亡语，所以种下去既不化灰也不触发效果。 */
+static int taboo_once_type(void) {
+	static int cached = -1;
+	if (cached < 0) cached = pb_type_of_name("PlantTabooBean");
+	return cached;
+}
+
 /* 崩解时长（秒）；0 = 不是崩解型豆子，不进那一段分支。
  * 秒数与 plant_visual_action.c 的 Crumble 条目同源：那里的 fps 略高于
  * 剪辑源帧率，保证销毁那一帧仍停在灰烬末帧，不会先闪回待机。 */
@@ -2011,6 +2103,9 @@ static float once_bean_crumble_time(int type) {
 	if (type <= 0) return 0.0f;
 	if (type == coffee_once_type()) return PB_COFFEE_CRUMBLE_TIME;
 	if (type == sungod_once_type()) return PB_SUNGOD_CRUMBLE_TIME;
+	if (type == hypno_once_type()) return PB_HYPNO_CRUMBLE_TIME;
+	if (type == growbean_once_type()) return PB_COFFEE_CRUMBLE_TIME;
+	if (type == taboo_once_type()) return PB_TABOO_CRUMBLE_TIME;
 	return 0.0f;
 }
 
@@ -2020,6 +2115,7 @@ static float once_bean_crumble_time(int type) {
 static float once_bean_hold_time(int type) {
 	if (type <= 0) return 0.0f;
 	if (type == coffee_once_type()) return PB_COFFEE_HOLD_TIME;
+	if (type == growbean_once_type()) return PB_COFFEE_HOLD_TIME;
 	return 0.0f;
 }
 
@@ -2388,6 +2484,25 @@ void battle_plants_wallnuthole_pit(Game *w, int r, int c, Plant *self) {
     audio_sfx_play("DirtRise");
 }
 
+/* v380（用户）成长咖啡豆的 Explode 结算：唤醒同格 + 成长表（TD_PLANT_GROW）
+ * 里的植物立即长成。与 plant_update_grow 的自然长成口径一致：置 grown、
+ * 补 hp_add、grow_anim 归零启动 1 秒体型补间；不在表里的植物不受影响。 */
+static void grow_cell_effect(Game *w, int r, int c, Plant *self) {
+	if (!w || r < 0 || r >= w->rows || c < 0 || c >= COLS) return;
+	plant_wake_cell(w, r, c, NULL);
+	for (int s = 0; s < TD_SLOT_COUNT; ++s) {
+		Plant *q = &w->plants[r][c][s];
+		if (!q->used || q == self) continue;
+		if (q->type < 1 || q->type > TD_PLANT_COUNT || q->grown) continue;
+		PbGrow gw;
+		if (!pb_grow(q->type, &gw)) continue;
+		q->grown = 1;
+		q->grow_anim = 0.0f;
+		q->grow_timer = gw.grow_time;
+		if (gw.hp_add > 0.0f) { q->max_hp += gw.hp_add; q->hp += gw.hp_add; }
+	}
+}
+
 /* 亡语分派。p 已经在本帧被判定死亡（hp <= 0），但 used 仍为 1 —— 所以
  * 这里能安全读 p->row/col/type/grown，也能"顺便"读同格其它植物。 */
 static void death_event_run(BattlePlantsContext *ctx, Plant *p, int r, int c,
@@ -2408,6 +2523,10 @@ static void death_event_run(BattlePlantsContext *ctx, Plant *p, int r, int c,
     case PB_DEATH_WAKE_CELL:
         /* 普通咖啡豆：同格所有角色 WakeUp（白天睡眠的解锁手段）。 */
         plant_wake_cell(w, r, c, NULL);
+        break;
+    case PB_DEATH_GROW_CELL:
+        /* v380 成长咖啡豆：唤醒同格 + 成长表植物立即长成。 */
+        grow_cell_effect(w, r, c, p);
         break;
     case PB_DEATH_ZOMBIE_CARD: {
         /* v127 魔术咖啡豆（MagicBean.Explode, cs:56）：PickTarget 优先同格
@@ -2490,7 +2609,7 @@ static void plant_death_spawn(BattlePlantsContext *ctx, Plant *p, int r, int c) 
          * battle_plants_death_wake_early），这里跳过，免得一次性豆子
          * 重复降价 / 重复产阳光。 */
         if (ev.kind != PB_DEATH_WAKE_CELL && ev.kind != PB_DEATH_COST_DOWN &&
-            ev.kind != PB_DEATH_SUN_ALL)
+            ev.kind != PB_DEATH_SUN_ALL && ev.kind != PB_DEATH_TABOO_CELL)
             death_event_run(ctx, p, r, c, &ev);
     }
     /* v302：缠绕灯草 DestroySet() 的「致命拖拽」。不进 DEATH_EVENTS 表，
@@ -2846,6 +2965,9 @@ void battle_plants_pea_bomb(Game *world, float x, float y, int row) {
 static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c, const Zombie *z) {
     (void)ctx;
     if ((ml->checkLine || ml->smash) && z->row != r) return 0;
+    /* v380（用户）：辣椒大炮菇（TD_AF_MELEE_ALL）可以打到一整行 ——
+     * 本行内不分距离全部命中，其它行不碰。 */
+    if (ml->allRow) return z->row == r;
     if (ml->gridCols > 0 || ml->gridRows > 0) {
         int zc = terrain_zombie_col(z->row,z->x);
         return (abs(zc - c) <= ml->gridCols) &&
@@ -2880,15 +3002,12 @@ static int melee_in_range(BattlePlantsContext *ctx, const PbMelee *ml, int r, in
             float dx = z->x - px;
             return dx >= -S(30.0f) && dx <= S(ml->width);
         }
-        /* v325 大海菇：同一条前向线段，但长度按它自己的 6.5 格。
-         * 同样是真值，必须排在上面的 `if (ml->forward)` 之前。 */
+        /* v325 魔法大喷菇：同一条前向线段，长度 6.0 格。
+         * 同样是真值，必须排在上面的 `if (ml->forward)` 之前。
+         * v371 起大海菇不再用档位 4，而是同大喷菇走下面通用 forward=1。 */
         if (ml->forward == 5) {
             float dx = z->x - px;
             return dx >= 0.0f && dx <= S(6.0f * CELL_W);
-        }
-        if (ml->forward == 4) {
-            float dx = z->x - px;
-            return dx >= -S(30.0f) && dx <= S(FUME_REACH_SEA_W);
         }
         if (ml->forward) {
             float dx = z->x - px;
@@ -2917,7 +3036,8 @@ static int stress_hit_dirs(BattlePlantsContext *ctx, const PbMelee *ml, int r, i
         Zombie *z = &ctx->world->zombies[i];
         if (!z->used || z->hypno) continue;
         if (z->air && !air_ok) continue;
-        if (zombie_underground_hidden(z)) continue;
+        if (zombie_underground_hidden(z) &&
+            !(ml->can_hit_aquatic && zombie_aquatic_submerged(z))) continue;
         if (!melee_in_range(ctx, ml, r, c, z)) continue;
         int d;
         if (z->row == r) {
@@ -2947,6 +3067,11 @@ static void magic_fume_split(BattlePlantsContext *ctx, float x, int row, int air
     }
 }
 
+/* v371 章鱼忧郁菇：2 DPS × 3 秒 DOT；每发速度 ×0.99（可累积）。 */
+#define SQUID_DOT_DPS    2.0f
+#define SQUID_DOT_SEC    3.0f
+#define SQUID_SLOW_STEP  0.99f
+
 static int melee_apply(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c, int air_ok) {
     (void)ctx;
     int n = 0;
@@ -2956,7 +3081,8 @@ static int melee_apply(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c
         if (!z->used || z->hypno) continue;
         /* 空中单位：贴地范围攻击打不到（v69b，判据见 pb_melee_can_hit_air）。 */
         if (z->air && !air_ok) continue;
-        if (zombie_underground_hidden(z)) continue;   /* v69b：地下的矿工不在框里 */
+        if (zombie_underground_hidden(z) &&
+            !(ml->can_hit_aquatic && zombie_aquatic_submerged(z))) continue;
         if (!melee_in_range(ctx, ml, r, c, z)) continue;
         /* damageFlags=2 (HITBODY)：手持盾（铁门/梯子/报纸）不吸收，
          * 伤害绕过盾直接进本体；头戴盔（路障/铁桶）走常规先扣护甲。
@@ -2964,8 +3090,17 @@ static int melee_apply(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c
          * 两者共用这条穿盾路径，但 hit_body 不改范围判定。 */
         if (ml->forward == 5 && (z->dying || z->hp <= 0.0f || z->invuln_t > 0.0f ||
                                  zombie_bungi_hidden(z) || zombie_blown_hidden(z))) continue;
+        /* v371：大海菇（can_hit_aquatic）改走允许水下潜水僵尸的本体伤害回调。 */
+        void (*body_apply)(Zombie*,float) =
+            (ml->can_hit_aquatic && ctx->effects->damage_zombie_body_aquatic)
+                ? ctx->effects->damage_zombie_body_aquatic
+                : ctx->effects->damage_zombie_body;
+        void (*normal_apply)(Zombie*,float) =
+            (ml->can_hit_aquatic && ctx->effects->damage_zombie_aquatic)
+                ? ctx->effects->damage_zombie_aquatic
+                : ctx->effects->damage_zombie;
         if ((ml->fume || ml->hit_body) && td_zombie_armor_is_shield(zdef(z)))
-            plant_deal_damage(ctx, z, (float)dmg, ctx->effects->damage_zombie_body);
+            plant_deal_damage(ctx, z, (float)dmg, body_apply);
         else if (ml->forward == 2) {
             /* Armor takes 2x, with leftover damage continuing to the body. */
             float shield = z->shield_hp > 0.0f ? z->shield_hp : 0.0f;
@@ -2974,8 +3109,16 @@ static int melee_apply(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c
             if (bonus > to_armor) bonus = to_armor;
             plant_deal_damage(ctx, z, (float)dmg + bonus, ctx->effects->damage_zombie);
         } else
-            plant_deal_damage(ctx, z, (float)dmg, ctx->effects->damage_zombie);
+            plant_deal_damage(ctx, z, (float)dmg, normal_apply);
         if (ml->forward == 5) magic_fume_split(ctx, z->x, z->row, air_ok);
+        /* v371 章鱼忧郁菇：每发子弹（4 连爆的每一记）造成 2 DPS DOT，
+         * 并让僵尸步速乘数 ×0.99（可累积）。walk_var 是每只僵尸独立于
+         * z->speed 的步速乘数，不动存档布局，且与冰冻减速天然叠乘。 */
+        if (ml->squid_dot && z->used && !z->dying) {
+            zombie_apply_frost_vals(z, SQUID_DOT_DPS, SQUID_DOT_SEC);
+            float wv = z->walk_var > 0.0f ? z->walk_var : 1.0f;
+            z->walk_var = fmaxf(0.05f, wv * SQUID_SLOW_STEP);
+        }
         /* 樱桃大喷菇（BuffCherry time=3.0）：命中挂上 3 秒自爆倒计时，
          * 重复命中 time=max(3.0, 现值)，这里等价于「不满 3 秒就补满」。 */
         /* SpikeShroom balance: independent 10% chance per hit, with the source
@@ -3132,10 +3275,10 @@ static int melee_apply_jewel(BattlePlantsContext *ctx, const PbMelee *ml,
     return 0;
 }
 
-/* 黄油忧郁菇的版本：爆炸附带黄油定身。
- * 原作 TowerDefensePlantButterGloomShroom 的 Attack() 实例化的是
- * TowerDefenseProjectileEffectGroomButter（不是普通 Groom），
- * 每一爆都会给命中目标挂 BuffButter，所以 4 连爆里每一下都刷新定身。 */
+/* 黄油忧郁菇的版本：攻击方式与普通忧郁菇完全一致（同一套 AOE 结算），
+ * 附加 100% 黄油冻结——v397（用户 2026-12-31）：每次攻击命中的僵尸
+ * 都冻结 0.1 秒（BUTTER_GLOOM_STUN_SEC），不再 15% 抽签。原作
+ * TowerDefensePlantButterGloomShroom 的每一爆都挂 BuffButter。 */
 static int melee_apply_butter(BattlePlantsContext *ctx, const PbMelee *ml, int r, int c, int air_ok) {
     int n = 0;
     int dmg = ml->smash ? 1800 : ml->damage;
@@ -3146,14 +3289,10 @@ static int melee_apply_butter(BattlePlantsContext *ctx, const PbMelee *ml, int r
         if (zombie_underground_hidden(z)) continue;   /* v69b：地下的矿工不在框里 */
         if (!melee_in_range(ctx, ml, r, c, z)) continue;
         plant_deal_damage(ctx, z, (float)dmg, ctx->effects->damage_zombie);
-        /* v215：出黄油改成「每只僵尸独立判定」——不再由一次攻击的
-         * p->butter_roll 决定整片要么全中要么全不中。4 连爆的每一爆
-         * 都各抽一次（与 GroomButter 每爆挂一次 Buff 的语义一致）。 */
-        if (!z->air &&
-            battle_plant_effect_randf( 0.0f, 1.0f) < BUTTER_GLOOM_CHANCE) {
+        /* v397：100% 必冻，4 连爆的每一爆都刷新 0.1 秒定身
+         * （与 GroomButter 每爆挂一次 Buff 的语义一致）。 */
+        if (!z->air) {
             z->butter = 1;
-            /* v208（维护者 2026-11-10）：黄油忧郁菇的黄油只定 0.5 秒，
-             * 与玉米投手那 2.5 秒的同名 buff 拆开。 */
             z->butter_time = BUTTER_GLOOM_STUN_SEC;
         }
         n++;
@@ -3170,8 +3309,10 @@ static int melee_has_target(BattlePlantsContext *ctx, const PbMelee *ml, int r, 
         /* v69b：地下矿工在贴地检测框里也「看不见」。
          * 伤害入口早就会拦下他（zombie_underground_hidden），但如果不在这
          * 里拦，忧郁菇会把每次 4 连爆都对着地底下的矿工放完再重新蓄力，
-         * 表现就是「有开火动作、永远没有伤害」。 */
-        if (zombie_underground_hidden(z)) continue;
+         * 表现就是「有开火动作、永远没有伤害」。
+         * v371：大海菇（can_hit_aquatic）例外放行水下潜水僵尸。 */
+        if (zombie_underground_hidden(z) &&
+            !(ml->can_hit_aquatic && zombie_aquatic_submerged(z))) continue;
         if (z->air && !air_ok) continue;
         if (melee_in_range(ctx, ml, r, c, z)) return 1;
     }
@@ -3253,6 +3394,65 @@ static float chomp_chew_sec(int type) {
     return chomp_is_fast(type) ? CHOMP_CHEW_SEC_FAST : CHOMP_CHEW_SEC_ORIG;
 }
 
+/* ---- v384 大嘴花盆（PlantChomperPot）：管道连通 ----
+ * 原作 TowerDefensePlantChomperPot.cs：
+ *   _Ready 里把本体加入 "ChomperPot" 组，attackComponent2 是
+ *   attackType=Default + useParentHitBox（覆盖盆自己的格子），
+ *   ChomperComponent.OnChewProcessing -> ChewProcessing() -> Teleport()。
+ *   Teleport()：仅当自己正在咀嚼（isChew）时，取 attackComponent2 的
+ *   目标列表（站在盆上的僵尸），再在组里找**其它同样正在咀嚼**的
+ *   大嘴花盆，随机挑一只，把列表里 physique <= NORMAL 且还没越过盆心
+ *   左侧 10px 的僵尸搬过去（行改成目标盆所在行，横向保留相对盆心的偏移）。
+ *   表现就是：一只盆在嚼东西时，走上去的小僵尸会被管道甩到另一只正在
+ *   嚼的盆那里。盆本体仍走 comp_chomper_try 的吞食 / 30 秒咀嚼逻辑。 */
+#define CHOMPER_POT_RELAY_HALF S(CELL_W * 0.5f)
+static void chomperpot_relay(BattlePlantsContext *ctx, Plant *p, int r, int c) {
+    Game *w = ctx->world;
+    float px = plant_hit_cx(r, c, 1);
+    int any = 0;
+    for (int i = 0; i < ZOMBIE_COUNT; ++i) {
+        Zombie *z = &w->zombies[i];
+        if (!z->used || z->dying || z->hypno || z->air || z->row != r) continue;
+        if (z->type < 0 || z->type >= TD_ZOMBIE_DEF_COUNT) continue;
+        if (TD_ZOMBIE_DEFS[z->type].physique > TD_ZP_NORMAL) continue;
+        float dx = z->x - px;
+        if (dx < -S(10.0f) || dx > CHOMPER_POT_RELAY_HALF) continue;
+        any = 1;
+        break;
+    }
+    if (!any) return;
+    int tr[64], tc[64], n = 0;
+    for (int rr = 0; rr < w->rows; ++rr) {
+        for (int cc = 0; cc < COLS; ++cc) {
+            for (int sl = 0; sl < TD_SLOT_COUNT; ++sl) {
+                Plant *q = &w->plants[rr][cc][sl];
+                if (!q->used || q == p) continue;
+                if (q->type < 1 || q->type > TD_PLANT_COUNT) continue;
+                if (strcmp(pdef(q->type)->saveName, "PlantChomperPot")) continue;
+                if (q->chew_timer <= 0.0f) continue;   /* 只认正在咀嚼的盆 */
+                if (n < 64) { tr[n] = rr; tc[n] = cc; ++n; }
+                break;
+            }
+        }
+    }
+    if (n <= 0) return;
+    int pick = (int)ctx->effects->rndf(0.0f, (float)n);
+    if (pick < 0) pick = 0;
+    if (pick >= n) pick = n - 1;
+    int nr = tr[pick], nc = tc[pick];
+    float nx = plant_hit_cx(nr, nc, 1);
+    for (int i = 0; i < ZOMBIE_COUNT; ++i) {
+        Zombie *z = &w->zombies[i];
+        if (!z->used || z->dying || z->hypno || z->air || z->row != r) continue;
+        if (z->type < 0 || z->type >= TD_ZOMBIE_DEF_COUNT) continue;
+        if (TD_ZOMBIE_DEFS[z->type].physique > TD_ZP_NORMAL) continue;
+        float dx = z->x - px;
+        if (dx < -S(10.0f) || dx > CHOMPER_POT_RELAY_HALF) continue;
+        z->row = nr;
+        z->x = nx + dx;
+    }
+}
+
 /* ---- 组件：C. 大嘴花 ChomperComponent：一口吞 + 咀嚼 ----
  * 阶段 2-a 从 battle_tick 原样搬出，v215 起咀嚼时长按株区分。 */
 static int comp_chomper_try(BattlePlantsContext *ctx, Plant *p, int r, int c, const TowerDefensePlantRow *d, float dt) {
@@ -3267,6 +3467,10 @@ if (pb_is_chomper(p->type)) {
     if (p->bite_pending) return 1;
     if (p->chew_timer > 0) {
         p->chew_timer -= dt;
+        /* v384 大嘴花盆：咀嚼期间把盆上的小僵尸甩到另一只正在咀嚼的盆。 */
+        if (p->chew_timer > 0.0f && p->type >= 1 && p->type <= TD_PLANT_COUNT &&
+            !strcmp(pdef(p->type)->saveName, "PlantChomperPot"))
+            chomperpot_relay(ctx, p, p->row, p->col);
         if (p->chew_timer <= 0.0f) {
             /* v193c：原作 chew 状态计时到点就 SendStateEvent(ToSwallow)，
              * 播 Swallow[28]，第 15 帧 AnimeEvent("blow") 才吹风。
@@ -3627,6 +3831,9 @@ int has = check_ray_hit(ctx, terrain_cell_cx(r,c), oy, GROUND_RIGHT_S, oy,
             /* v40：开火后预置随机偏移，对齐原作 fireIntervalOffset */
             float off = pb_fire_interval_offset(p->type);
             p->fire_timer = ctx->effects->rndf(off, off * 2.0f);
+            /* v375b：原先只发弹不触发动作 profile，39 帧 HeadFire 从未启动，
+             * 画面永远停在 Idle。与 radial/queen/marigold 分支同口径补上。 */
+            plant_visual_prepare(&p->visual_action, d->saveName, PLANT_VISUAL_FIRE, 0.0f);
             fire_fan(ctx, r, c, p->type, d);
         }
     } else {
@@ -4274,7 +4481,8 @@ static int magnet_cornpult_in_rows(BattlePlantsContext *ctx, int r, int c) {
         if (!z->used || z->hypno || z->dying) continue;
         if (zombie_underground_hidden(z)) continue;
         if (zombie_bungi_hidden(z)) continue;
-        if (!z->armor) continue;                   /* 磁力只认铁器 */
+        /* v386：铁器或血量 > 500 的高血量目标都算可开火目标。 */
+        if (!z->armor && z->hp <= MAG_HEAVY_HP) continue;
         if (abs(z->row - r) > 1) continue;          /* 上 / 中 / 下三行 */
         if (z->x < sx - S(CELL_W) * 0.5f) continue; /* 身后半格内的不算 */
         return 1;
@@ -4847,6 +5055,10 @@ static void plant_shooting_begin_burst(BattlePlantsContext *ctx, Plant *p, int r
         if (pb_can_shoot_back(p->type) && volley > 1 &&
             (!d->saveName || strcmp(d->saveName, "PlantFireSnowPeaG")))
             volley /= 2;
+        /* v380（用户）：阳光胆小菇长大后一次攻击发射三枚子弹。 */
+        if (p->grown && d->saveName &&
+            !strcmp(d->saveName, "PlantScaredySunShroom"))
+            volley = 3;
         p->burst_left = hamburger ? pb_hamburger_burst(p->type)
                       : hotdog   ? pb_hotdog_burst(p->type)
                                  : volley;
@@ -5355,6 +5567,17 @@ static int imitater_wallnut_pick(BattlePlantsContext *ctx, int slot) {
     for(unsigned i=0;i<sizeof(PACKET_CATEGORY_ENTRIES)/sizeof(PACKET_CATEGORY_ENTRIES[0]);++i) {
         const PacketCategoryEntry *e=&PACKET_CATEGORY_ENTRIES[i];
         if(strcmp(e->bank,"ImitaterWallnut")) continue;
+        /* v386（用户 2026-12-31）：「只会随机出冒险模式和挑战模式里能获得的
+         * 卡。不要随机出其他的坚果。」变身池按冒险/挑战渠道过滤（判定在
+         * gameplay/plant_sources.c::plant_has_advchallenge_source，含初始 /
+         * 冒险奖励 / 戴夫奖励 / 戴夫原版整批 / 挑战 Packet 奖励，商店货架
+         * 不算）—— 掉出去的是 WallnutSale（无任何登记）、MoneyNut
+         * （坚果存钱罐，无冒险/挑战登记）与 WallnutABC_A（只在挑战关
+         * CH_L0xx_CARDS 出场卡组里、不是通关奖励），共 17 -> 14 种。
+         * v390 审计注：ABC_A 恰好也是全卡池唯一没有贴图的
+         * （plants_anim/WallnutABC_A 为空、pck 里只有 THJG 自定义皮肤
+         * PNG，无标准 Idle 动画）——真被抽到会画成隐形坚果。 */
+        if(!plant_has_advchallenge_source(e->name)) continue;
         for(int t=1;t<=TD_PLANT_COUNT;++t) {
             if(strcmp(pdef(t)->saveName,e->name) || pb_slot_of(t)!=slot) continue;
             int duplicate=0;for(int j=0;j<count;++j)if(candidates[j]==t)duplicate=1;
@@ -5376,7 +5599,7 @@ static void imitater_wallnut_transform(BattlePlantsContext *ctx,Plant *p,int r,i
     p->used=1;p->type=type;p->row=r;p->col=c;p->slot=slot;
     p->shield=shield;p->shield_hp=shield_hp;
     p->hp=p->max_hp=pdef(type)->hitpoints*hp_scale;
-    p->floating=pb_is_floating(type);
+    p->floating=pb_is_floating(type) || pb_is_relife(type);
     p->arm_timer=pb_mine_arm_time(type);p->armed=p->arm_timer<=0.0f;
     p->explode_timer=pb_explode_fuse(type);
     p->spawn_timer=pb_is_ally_spawn(type)?pb_ally_spawn_interval(type):0.0f; /* v311 */
@@ -5481,12 +5704,76 @@ static void doom_garg_convert(BattlePlantsContext *ctx, const PbExplode *ex,
     }
 }
 
+/* ---- v387：消消乐糖果（PlantPinata）爆炸结算 --------------------------
+ * 原作 TowerDefensePlantPinata.Explode()（cs:41-80）**没有任何伤害**：
+ *   1. 攻击组件 SetCheckAreaGridRadius(1,1)（3x3 格窗口）里的非魅惑僵尸
+ *      逐个 ArmorClear()（TowerDefenseCharacterInstance.cs:2098）——
+ *      对每件护甲 Hurt(1e7)，护甲血池打空、护甲飞脱；本体血量不动。
+ *   2. 若自身未被魅惑，以本格为中心的 3x3 里逐格 Destroy 三类地面实体：
+ *      TowerDefenseGravestone（墓碑）、TowerDefenseCrater（弹坑）、
+ *      名为 ItemLadder 的 TowerDefenseItem —— 扶梯僵尸搭在植物上的
+ *      梯子架，移植层即 Plant.ladder 位（v198）。
+ *   3. packet.overrideCost = 100：本工程 Sun 传送带按植物表价格扣费，
+ *      Pinata 表价本来就是 100，无需额外处理。
+ * 覆盖表里 hurt 填 0 会被 explode_resolve 兜成 1800，本结算全程不用
+ * ex->hurt（自建 3x3 窗口），无影响。 */
+static void pinata_settle(BattlePlantsContext *ctx, Plant *p, int r, int c,
+                          const TowerDefensePlantRow *d) {
+    PbExplode ex3;
+    memset(&ex3, 0, sizeof(ex3));
+    ex3.method = PB_EXP_RANGE;
+    ex3.rangeX = 1.5f;   /* 与覆盖表一致：3x3 格窗口 */
+    ex3.rangeY = 1.5f;
+    ex3.hurt   = 0.0f;
+    audio_sfx_play(audio_sfx_explode_for(d->saveName, 0));
+    explosion_visual(ctx->world, &ex3, r, c, d->saveName);
+    /* 1) 3x3 僵尸：只清护甲不掉血。护甲剥离口径与磁力菇一致：
+     *    剩余护甲血从 hp / max_hp 两条血里一起扣掉（见磁力吸附实现）。 */
+    for (int i = 0; i < ZOMBIE_COUNT; ++i) {
+        Zombie *z = &ctx->world->zombies[i];
+        if (!z->used || z->hypno || z->dying) continue;
+        if (!explode_grid_hit(&ex3, r, c, z)) continue;
+        float left = z->armor_hp;
+        if (left > 0.0f) {
+            z->hp -= left;
+            z->max_hp -= left;
+            if (z->max_hp < 1.0f) z->max_hp = 1.0f;
+            if (z->hp > z->max_hp) z->hp = z->max_hp;
+        }
+        z->armor = 0;
+    }
+    /* 2) 3x3 地面实体：墓碑 / 弹坑 / 梯子架，逐格清。 */
+    for (int rr = r - 1; rr <= r + 1; ++rr) {
+        if (rr < 0 || rr >= ctx->world->rows) continue;
+        for (int cc = c - 1; cc <= c + 1; ++cc) {
+            if (cc < 0 || cc >= COLS) continue;
+            if (battle_world_grave_at(ctx->world, rr, cc))
+                battle_world_clear_grave(ctx->world, rr, cc);
+            for (int k = 0; k < CRATER_POOL_MAX; ++k) {
+                Crater *cr = &ctx->world->craters[k];
+                if (cr->used && cr->row == rr && cr->col == cc) cr->used = 0;
+            }
+            for (int slot = 0; slot < TD_SLOT_COUNT; ++slot) {
+                Plant *m = &ctx->world->plants[rr][cc][slot];
+                if (m->used && m->ladder) m->ladder = 0;
+            }
+        }
+    }
+    plant_destroy(ctx->world, p, PLANT_DIE_EXPLODE, NULL);
+}
+
 /* ---- v90 爆炸结算（从 plant_try_explosion 抽出的公共尾部）----
  * 灰烬型自爆引信走完后，如果这株有 Explode 演出动画，就先播动画、
  * 播完再走到这里结算伤害并消失；没有动画的仍立即结算。 */
 static void explode_settle(BattlePlantsContext *ctx, const PbExplode *ex,
                            Plant *p, int r, int c, int air_ok,
                            const TowerDefensePlantRow *d) {
+    /* v387：消消乐糖果专属结算（见 pinata_settle）：无伤害，只清护甲 +
+     * 摧毁墓碑/弹坑/梯子架。必须在其它分派之前拦截。 */
+    if (!strcmp(d->saveName, "PlantPinata")) {
+        pinata_settle(ctx, p, r, c, d);
+        return;
+    }
     /* v320 磁力樱桃炸弹：每吸到一只带铁器的僵尸爆炸伤害 +100（原作无上限）。
      * 吸引发生在落位当帧（battle_plant_magnet_bomb_pull），这里只读计数。
      * 用局部副本，不改调用方传进来的 PbExplode。 */
@@ -5576,11 +5863,6 @@ static void explode_settle(BattlePlantsContext *ctx, const PbExplode *ex,
     plant_destroy(ctx->world, p, PLANT_DIE_EXPLODE, NULL);
 }
 
-/* v359：地雷接触框 = 本格 + 左右各 0.25 格（总宽 1.5 格 / 120 屏幕像素）。
- * 0.25 = 旧本格 1 格与 v316 本格±1 列之间的中间档；只影响「踩雷」触发，
- * 引爆后的整行 1800 伤害形状完全不动。 */
-#define MINE_CONTACT_PAD 0.25f
-
 /* 接触引爆判定：与原伤害结算保持同一 explode_grid_hit 窗口。
  * LINE 用 jalaMask 逐行，ROW/CROSS 判断是否跨列，SLASH 看任意有效目标；
  * 不加入新过滤条件（例如 dying/hypno），避免改变旧版触发范围。
@@ -5598,18 +5880,18 @@ static int plant_explode_contact_trigger(BattlePlantsContext *ctx,
      * 触发走的就是普通土豆雷那套；LINE 只决定引爆后伤害铺满整行。
      * 后果：僵尸还在隔壁格、甚至只是从右侧接近，上膛一完成就炸，
      * 看起来像「一出土就直接爆炸」。这里提前分流到「本格 + 0.25 格微容差」窗口。 */
+    /* v371：土豆雷触发窗口与 apply_explode() 的伤害窗口严格共用
+     * explode_grid_hit()。此前 v359 的 0.25 格亚格容差把触发框放宽到
+     * [c-0.25, c+1.25]，而 0.5 格爆炸半径被 (int) 截断成单格 [c, c+1]，
+     * 于是僵尸身体刚蹭进容差就引爆、却不在伤害窗口里（「提前引爆却炸不到」）。
+     * 去掉容差后触发与伤害命中同一批僵尸；整行伤害的火爆土豆雷不受影响。 */
     if (pb_is_potato_mine(type)) {
         for (int i = 0; i < ZOMBIE_COUNT; i++) {
             Zombie *z = &ctx->world->zombies[i];
             if (!z->used) continue;
             if (z->air && !air_ok) continue;
             if (z->row != r) continue;
-            /* v358 的本格判定保留；v359 再按身体框给 0.25 格亚格容差。 */
             if (explode_grid_hit(ex, r, c, z)) { trigger = 1; break; }
-            float zlo = 0.0f, zhi = 0.0f;
-            battle_zombie_body_col_span(z, &zlo, &zhi);
-            if (zhi >= (float)c - MINE_CONTACT_PAD &&
-                zlo <= (float)c + 1.0f + MINE_CONTACT_PAD) { trigger = 1; break; }
         }
         return trigger;
     }
@@ -5692,6 +5974,10 @@ static void plant_explode_commit(BattlePlantsContext *ctx, Plant *p, int r, int 
 int battle_plants_magnet_mine_explode(Game *world, const BattlePlantEffects *effects,
                                      Plant *p, int r, int c) {
     if (!p->used || !effects || !battle_plant_is_magnet_mine(p->type)) return 0;
+    /* v380（用户）：「没就绪也能爆炸」—— 僵尸砸 / 碾与 plant_apply_damage 都
+     * 直接调本函数，绕过了 plant_try_explosion 的 armed 门。未上膛时直接拒绝，
+     * 与普通土豆雷「嫩芽不炸、照常被啃」的口径一致。 */
+    if (!p->armed) return 0;
     PbExplode ex;
     if (!pb_explode(p->type, &ex)) return 0;
     BattlePlantsContext ctx = {world, effects};
@@ -5730,11 +6016,22 @@ static int plant_try_explosion(BattlePlantsContext *ctx, Plant *p, int r, int c,
 
     if (battle_plant_is_magnet_mine(p->type)) {
         if (p->explode_timer <= 0.0f) {
+            /* v385：原作的磁力土豆雷在 armed 后就绪状态每帧做两件事
+             *   PotatoComponent.ChargeProcessing：任何僵尸踩到本格 -> Explode
+             *   TowerDefensePlantMagnetMine.BatchUpdate：磁力组件（checkRange
+             *     = 2.5 格）里出现带金属的目标 -> 进 Fire 态，把它们吸到本格
+             *     后再爆。
+             * 旧实现只认第一种（接触），于是带铁的僵尸站在 2 格外不触发，
+             * 「吸周围敌人过来引爆」实战里几乎看不到。现在两条都认：
+             * 接触（任意僵尸）或磁力范围内有可吸目标（金属护甲/载具/矿工/
+             * 撑杆），都开始 1 秒引信，引信到点 collect 全员吸过来再结算。 */
             for (int i = 0; i < ZOMBIE_COUNT; ++i) {
                 const Zombie *z = &ctx->world->zombies[i];
-                if (z->used && !z->hypno && !z->dying && (air_ok || !z->air) &&
-                    !zombie_blown_hidden(z) && !zombie_underground_hidden(z) &&
-                    explode_grid_hit(&ex, r, c, z)) {
+                if (!z->used || z->hypno || z->dying || (!air_ok && z->air)) continue;
+                if (zombie_blown_hidden(z) || zombie_underground_hidden(z)) continue;
+                if (explode_grid_hit(&ex, r, c, z) ||
+                    (battle_plant_magnet_mine_eligible(z) &&
+                     battle_plant_magnet_mine_in_range(z, r, c))) {
                     p->explode_timer = 1.0f;
                     break;
                 }
@@ -6218,7 +6515,7 @@ static void bowling_plant_land(BattlePlantsContext *ctx, int type, int r, int c)
     p->type = type;
     p->row = r; p->col = c; p->slot = slot;
     p->hp = p->max_hp = pdef(type)->hitpoints;
-    p->floating = pb_is_floating(type);
+    p->floating = pb_is_floating(type) || pb_is_relife(type);
     p->arm_timer = pb_mine_arm_time(type);
     p->armed = p->arm_timer <= 0.0f;
     p->explode_timer = pb_explode_fuse(type);
@@ -6996,7 +7293,7 @@ static void elf_release_spores(BattlePlantsContext *ctx, Plant *p, int r, int c)
                    ELF_SPORE_DMG, 0, 0);
 }
 
-/* 某条动作剪辑的**视觉时长**（秒）。分母与 plant_visual_advance() 的归零
+/* 某条动作剪辑的**视觉时长**（秒）。分母与 plant_visual_advance() 的结束
  * 判据完全一致（fps × action_scale），否则本函数算出来的长度会和引擎自己
  * 归零的时刻差一截，出现「播到一半被销毁」或「播完了还站着」。
  * 返回 0 = 该株没有这条页（资源没烘），调用方直接销毁。 */
@@ -7469,6 +7766,22 @@ static int plant_update_visual_gate(BattlePlantsContext *ctx, Plant *p, float dt
     /* 受击闪亮：和 wake_t 一样放在所有早退之前。睡着 / 冻结 / 变身中的
      * 植物照样会挨打，计时不能卡住；用真实 dt，不随状态机变速。 */
     hit_flash_tick(&p->hit_flash_t, dt);
+    /* v382 禁忌咖啡豆 BuffTabooBean：35 秒倒计时，最后 5 秒闪烁（渲染层负责）。
+     * 原作 BuffTabooBean.Step() 每帧无条件推进（与睡眠 / 冻结无关），
+     * 所以放在所有早退之前。返回 true 时走 Exit()：
+     *     character.Destroy(); character.CraterCreate(nolimit: true);
+     * 即该植物自毁并在本格留一个大坑。移植版用「软弹坑」——照样画、照样
+     * 180 秒寿命，但不拦种植（用户口径：坑上的植物可继续种）。 */
+    if (p->taboo_t > 0.0f) {
+        p->taboo_t -= dt;
+        if (p->taboo_t <= 0.0f) {
+            int tr = p->row, tc = p->col;
+            p->taboo_t = 0.0f;
+            plant_destroy(ctx->world, p, PLANT_DIE_TIMEOUT, ctx->effects);
+            battle_world_add_crater_soft(ctx->world, tr, tc);
+            return 1;
+        }
+    }
     /* v303 全息激光坚果的光束时序：与受击闪亮同层推进，早于所有早退。 */
     if (p->holo_beam_t > 0.0f) {
         p->holo_beam_t -= dt;
@@ -7696,8 +8009,9 @@ static int plant_update_action_gate(BattlePlantsContext *ctx, Plant *p, int r, i
  * 返回 1 表示本帧不再运行组件、射击或近战。 */
 static int plant_update_active_visual(BattlePlantsContext *ctx, Plant *p, int r, int c,
                                       const TowerDefensePlantRow *d, float dt) {
-    /* 动作期间冻结待机时钟；动作结束时 plant_visual_advance 会把它归零，
-     * 让待机从循环边界重新起播，避免切回时落在随机相位。
+    /* 动作期间冻结待机时钟；动作结束时保留原相位继续（v376：不再归零，
+     * 否则每次攻击结束都跳回待机首帧）。豌豆向日葵 / FireSnowPea 的显式
+     * 衔接帧由 plant_visual_advance 单独设置。
      * v197 我是僵尸：PuzzleShaderComponent.freezeInIzmIdle=true，IdleEntered()
      * 把 timeScale 置 0，待机动画定格成「棋盘上的棋子」。原作的能力计时靠
      * GetTimerTimeScale(advanceDuringPuzzleIdle:true) 单独补回，所以这里只冻
@@ -7744,7 +8058,8 @@ static void plant_update_active_gameplay(BattlePlantsContext *ctx, Plant *p, int
     if (plant_try_components(ctx, p, r, c, d, dt)) return;
     if (!p->scared_state) plant_update_shooting(ctx, p, r, c, d, dt);
     plant_update_sun(ctx, p, r, c, d,
-                     dt * (p->root_t > 0.0f ? MAGIC_ROOT_HASTE_MULT : 1.0f));
+                     dt * (p->root_t > 0.0f ? MAGIC_ROOT_HASTE_MULT : 1.0f)
+                        * (p->taboo_t > 0.0f ? PLANT_TABOO_PRODUCE_MULT : 1.0f));
     if (plant_try_explosion(ctx, p, r, c, d, dt)) return;
     plant_update_spikes(ctx, p, r, c, d, dt);
     plant_update_melee(ctx, p, r, c, d, dt);
@@ -7996,7 +8311,17 @@ void battle_plants_update(Game *world, float dt, const BattlePlantEffects *effec
 }
 
 void battle_plants_explode(Game *world,const BattlePlantEffects *effects,const PbExplode *ex,int r,int c,int air_ok) {
-    BattlePlantsContext ctx={world,effects}; apply_explode(&ctx,ex,r,c,air_ok);
+    BattlePlantsContext ctx={world,effects};
+    /* v373：亡语型全场冰冻（高冰果 DestroySet -> CreateColdEffect）。
+     * 引信自爆那条路在 explode_settle() 里已单独处理 PB_EXP_COLD，
+     * 这里补上亡语路径；两者都汇到 cold_effect_all + 满强度冰蓝屏闪
+     * （全场冻结 3s + 20 伤害 + Frozen 音，与寒冰菇 / 寒冰炸弹同套）。 */
+    if (ex->method == PB_EXP_COLD) {
+        cold_effect_all(&ctx);
+        cold_screen_flash(&ctx, 1.0f);
+        return;
+    }
+    apply_explode(&ctx,ex,r,c,air_ok);
 }
 
 /* 爆炸视觉特效的独立入口（供亡语路径调用）。
@@ -8051,8 +8376,35 @@ void battle_plants_death_wake_early(Game *world, const BattlePlantEffects *fx,
     case PB_DEATH_WAKE_CELL:
         plant_wake_cell(world, r, c, NULL);
         break;
+    case PB_DEATH_GROW_CELL:
+        /* v380 成长咖啡豆：走 TIMEOUT 崩解消失、fx 常为 NULL，必须就地结算。 */
+        grow_cell_effect(world, r, c, p);
+        break;
+    case PB_DEATH_TABOO_CELL: {
+        /* v382 禁忌咖啡豆：TowerDefensePlantTabooBean.Explode() 遍历同格角色，
+         * 每株同阵营植物 WakeUp() + BuffAdd(BuffTabooBean)。崩解消失走
+         * PLANT_DIE_TIMEOUT（不跑亡语门），必须在销毁入口就地结算。 */
+        for (int s = 0; s < TD_SLOT_COUNT; s++) {
+            Plant *q = &world->plants[r][c][s];
+            if (!q->used || q == p) continue;
+            plant_wake_one(world, q);
+            if (q->taboo_t < PLANT_TABOO_SEC) q->taboo_t = PLANT_TABOO_SEC;
+        }
+        break;
+    }
     case PB_DEATH_COST_DOWN:
         coffee_sale_effect(world, r, c, p);
+        break;
+    case PB_DEATH_HYPNO_CELL:
+        /* v375 魅惑咖啡豆：化灰动画播完（PLANT_DIE_TIMEOUT）那一帧魅惑当前格僵尸。
+         * 一次性豆子走 TIMEOUT 不跑 cause_runs_deathrattle 门，故在此兜底；
+         * 只对 TIMEOUT 生效，其它死法由 death_event_run 正常结算，避免重复。
+         * 逆向 TowerDefensePlantHypnoBean.cs::Explode() 由 ExplodeComponent 在
+         * Crumble 播完后调用（OnExplode），与此处时机一致。 */
+        if (cause == PLANT_DIE_TIMEOUT) {
+            PbDeathEvent hc = ev;
+            battle_plant_death_event_try(world, fx, p, r, c, &hc);
+        }
         break;
     case PB_DEATH_SUN_ALL:
         /* 太阳神咖啡豆：全场 WakeUp + 每株产阳光植物立刻结一次阳光 + 卡变 GOLD。

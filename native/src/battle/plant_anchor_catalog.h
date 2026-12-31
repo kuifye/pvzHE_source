@@ -376,6 +376,7 @@ static const PlantAnchor PLANT_ANCHORS[] = {
 	{ "PlantTorchwoodStar",    0.979f,   -7.833f,    0.000f,    0.000f, 0 }, /* 杨桃树桩 */
 	{ "PlantTorchwoodZ",    1.469f,   -7.833f,    0.000f,    0.000f, 0 }, /* 僵尸火炬树桩 */
 	{ "PlantUpgradebean",   -2.730f,  -38.680f,    0.000f,    0.000f, 0 }, /* 升值豆 */
+	{ "PlantGrowCoffeebean",   -2.730f,  -38.680f,    0.000f,    0.000f, 0 }, /* 成长咖啡豆 */
 	{ "PlantVIPNutBowling",    0.000f,    0.000f,    0.000f,    0.000f, 0 }, /* VIPNutBowling */
 	{ "PlantWallnutABC_A",    0.000f,    0.000f,    0.000f,    0.000f, 0 }, /* WallnutABC_A */
 	{ "PlantWallnutABC_B",    0.000f,    0.000f,    0.000f,    0.000f, 0 }, /* WallnutABC_B */

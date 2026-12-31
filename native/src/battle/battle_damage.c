@@ -126,7 +126,10 @@ static void start_death_impl(Zombie *z, const BattleDamageEffects *effects, int 
 		effects->throw_part(z, BATTLE_DAMAGE_PART_ARM);
 	}
 	/* Vehicles play their own death clip without a detached driver head. */
-	if (!edgar_boss && !td_zombie_is_vehicle(zdef(z)))
+	/* v382（用户）：迪斯科舞王巨人僵尸（ZombieDiscoGargantuar）死亡时整只
+	 * 身体倒下，不播掉脑袋的演出 —— 既不抛头碎片，也照常播死亡剪辑。 */
+	int disco_garg_headless = !strcmp(death_name, "ZombieDiscoGargantuar");
+	if (!edgar_boss && !disco_garg_headless && !td_zombie_is_vehicle(zdef(z)))
 		effects->throw_part(z, BATTLE_DAMAGE_PART_HEAD);
 
 	int   fr = 0;
@@ -183,7 +186,7 @@ void battle_damage_start_death(Zombie *z, const BattleDamageEffects *effects) {
  * 留一条不吃这个闸门的专用通道，避免把「地下只能被炸/被磁力吸走」放宽成
  * 「地下什么都能打」。 */
 static void damage_common(Zombie *z, float dmg, BattleDamageRules rules,
-                          const BattleDamageEffects *effects, int ash) {
+                          const BattleDamageEffects *effects, int ash, int allow_aquatic) {
 	if (!z || !z->used || dmg <= 0.0f) return;
 	if (z->boss_classic && !boss_classic_vulnerable(z->boss_action, z->boss_t)) return;
 	if (z->boss_classic && z->shield_hp>0.0f &&
@@ -198,7 +201,7 @@ static void damage_common(Zombie *z, float dmg, BattleDamageRules rules,
 	/* v68：地下的矿工不吃普通伤害（DigEntered: collisionFlags=16/maskFlags=16）。
 	 * 但灰烬爆炸走 ExplodeHurt，不按碰撞掩码筛目标，能直接炸死他。 */
 	/* Pure snorkels and dismounted DolphiSN share the submerged immune phase. */
-	if (zombie_aquatic_untargetable(z)) return;
+	if (!allow_aquatic && zombie_aquatic_untargetable(z)) return;
 	if (!ash && zombie_underground_hidden(z)) return;
 	/* v75：蹦极在 Drop/Grab/Rise 三段无敌，连灰烬也不该穿透。 */
 	if (zombie_bungi_hidden(z)) return;
@@ -302,8 +305,14 @@ static void damage_common(Zombie *z, float dmg, BattleDamageRules rules,
 	 * 所以阈值用 rules.body_hp*0.5 而不是 max_hp*0.5（巨人护甲不算进抛小鬼阈值）。 */
 	if ((z->zbh & TD_ZBF_IMPTHROW) && !z->imp_thrown && !z->throw_pending) {
 		float body = z->hp - z->armor_hp;
+		/* v374：被魅惑巨人（朝右走）把半血抛小鬼的边界门禁整体镜像：
+		 * 普通巨人需站在「左缘 + 5 格」以右（还没走到房子）才抛；
+		 * 被魅惑巨人则需站在「右缘 - 5 格」以左才抛，靠右边线就不再投掷。 */
+		float throw_edge = z->hypno
+			? W2SX(GRID_X + (COLS - 5.0f) * CELL_W)
+			: W2SX(GRID_X + 5.0f * CELL_W);
 		if (body <= rules.body_hp * 0.5f &&
-		    z->x > W2SX(GRID_X + 5.0f * CELL_W)) {
+		    (z->hypno ? (z->x < throw_edge) : (z->x > throw_edge))) {
 			/* v225：这里**不再**直接生成小鬼。原作半血只是把
 			 * impThrowFlag 置真，真正的投掷发生在 Idle/WalkProcessing
 			 * 调 Fire() 播完投掷动作、到 fire 事件帧（第 25 帧）才
@@ -320,12 +329,12 @@ static void damage_common(Zombie *z, float dmg, BattleDamageRules rules,
 
 void battle_damage_normal(Zombie *z, float dmg, BattleDamageRules rules,
                           const BattleDamageEffects *effects) {
-	damage_common(z, dmg, rules, effects, 0);
+	damage_common(z, dmg, rules, effects, 0, 0);
 }
 
 void battle_damage_ash(Zombie *z, float dmg, BattleDamageRules rules,
                        const BattleDamageEffects *effects) {
-	damage_common(z, dmg, rules, effects, 1);
+	damage_common(z, dmg, rules, effects, 1, 0);
 }
 
 /* 雾气穿盾直伤（v32）：大喷菇 damageFlags=2 对「手持盾」僵尸的效果。
@@ -339,6 +348,31 @@ void battle_damage_body(Zombie *z, float dmg, BattleDamageRules rules, const Bat
 	if (zombie_underground_hidden(z)) return;   /* v68：同上，地下无敌 */
 	if (zombie_bungi_hidden(z)) return;          /* v75：同上，空中蹦极无敌 */
 	hit_flash_trigger(&z->hit_flash_t);          /* 穿盾伤害同样算受击 */
+	float body = z->hp - z->armor_hp;
+	if (body < 0.0f) body = 0.0f;
+    if (z->morph_done && !strcmp(zdef(z)->name, "ZombieMagicYeti")) dmg *= 2.0f;
+	float real = (dmg < body) ? dmg : body;
+	z->hp -= real;
+	if (body - real <= 0.0f) battle_damage_start_death(z, effects);
+	else check_arm_loss(z, rules, effects);
+}
+
+/* v371 大海菇：穿盾本体伤害 + 允许命中水下潜水僵尸。
+ * 只放宽 zombie_aquatic_submerged() 这一项；地下矿工（TD_ZBF_DIGGER）、
+ * 吹飞与蹦极无敌依旧拦住，避免把「水下可打」扩大成「什么都打得着」。 */
+/* v371 大海菇：普通伤害通道，仅放行水下潜水僵尸（其余免疫照旧）。 */
+void battle_damage_normal_aquatic(Zombie *z, float dmg, BattleDamageRules rules,
+                                  const BattleDamageEffects *effects) {
+	damage_common(z, dmg, rules, effects, 0, 1);
+}
+
+void battle_damage_body_aquatic(Zombie *z, float dmg, BattleDamageRules rules,
+                                const BattleDamageEffects *effects) {
+	if (!z || !z->used || dmg <= 0.0f) return;
+	if (zombie_blown_hidden(z)) return;
+	if (zombie_underground_hidden(z) && !zombie_aquatic_submerged(z)) return;
+	if (zombie_bungi_hidden(z)) return;
+	hit_flash_trigger(&z->hit_flash_t);
 	float body = z->hp - z->armor_hp;
 	if (body < 0.0f) body = 0.0f;
     if (z->morph_done && !strcmp(zdef(z)->name, "ZombieMagicYeti")) dmg *= 2.0f;
@@ -392,7 +426,15 @@ void battle_damage_projectile_hit(Bullet *b, Zombie *z, void (*damage)(Zombie*,f
 	}
 	if (b->butter && !z->air) {
 		z->butter = 1;
-		z->butter_time = BUTTER_STUN_SEC;
+		if (b->snow_butter) {
+			/* v375 寒冰投射手：1 秒纯定身 + 控制结束后 3 秒强减速（x0.5）。
+			 * z->slow 与 butter_time 在僵尸 update 中并行递减，故设 1+3=4 秒，
+			 * 定身结束后恰好还剩 3 秒；已有更强减速不覆盖。 */
+			z->butter_time = 1.0f;
+			if (z->slow < 4.0f) z->slow = 4.0f;
+		} else {
+			z->butter_time = BUTTER_STUN_SEC;
+		}
 	}
 	b->used = 0;
 }

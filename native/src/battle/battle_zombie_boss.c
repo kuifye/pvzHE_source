@@ -227,7 +227,9 @@ static void boss_classic_spawn_ball(const BattleZombieBossContext *ctx,Zombie *z
         b->row=z->boss_smash_row;b->dmg=1800.0f;
         b->x=z->x+S(BOSS_HEAD_ATTACK_SHIFT_W + BOSS_HEAD_ATTACK_MOUTH_W);
         b->y=terrain_shot_y_x(ctx->world,b->row,b->x);
-        b->ox=b->x;b->oy=b->y;b->speed=S(110.0f);b->hit_radius=S(36.0f);
+        b->ox=b->x;b->oy=b->y;
+        /* v379：火球/冰球滚动速度降低 70%（110 -> 33 世界单位/秒）。 */
+        b->speed=S(33.0f);b->hit_radius=S(36.0f);
         b->boss_classic_ball=z->boss_classic_ball_fire?BOSS_BALL_FIRE:BOSS_BALL_ICE;
         return;
     }

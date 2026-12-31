@@ -147,6 +147,11 @@ static int app_battle_win_adventure(void) {
     const char *reward=app_level_reward_plant(app_level()->name);
     app_award_fill(app_level()->name);
     app_mark_level_completed(app_level()->name);
+    /* v391：白屏排查打点 —— 结算各阶段。每条都强制 flush，
+     * 白屏（链路挂死）时 boot.log 的最后一条 WIN_FLOW 钉死卡点。 */
+    { extern void pvz_log_flow(const char *fmt,...);
+      pvz_log_flow("win_adventure level=%s reward=%s idx=%d",
+                   app_level()->name,reward?reward:"(none)",app.level_index); }
     /* Never regress the unlock frontier when earlier stages are replayed. */
     int i=app.level_index;
     int next=i+1;
@@ -156,20 +161,36 @@ static int app_battle_win_adventure(void) {
     if(i>app.max_unlocked && i<app_level_count())app.max_unlocked=i;
     if(next>app.max_unlocked && next<app_level_count())app.max_unlocked=next;
     if(!app_save_progress()) {
+        /* v391：存档失败 -> 回滚 + checkpoint 重试（白屏嫌疑点之一）。 */
+        { extern void pvz_log_flow(const char *fmt,...);
+          pvz_log_flow("win_adventure save FAILED -> rollback+defer"); }
         app_battle_completion_rollback(count,coins,old_frontier);
         app.adventure_clear_count=old_clears;
         return 0;
     }
+    /* v391：存档成功，即将切奖励页 / 下一关（app_goto 里已有
+     * "scene N entering/entered" 双打点，夹住 app_scene_enter 的全程）。 */
+    { extern void pvz_log_flow(const char *fmt,...);
+      pvz_log_flow("win_adventure save ok -> goto %s",
+                   (reward && reward[0])?"SCENE_AWARD":"next_level"); }
     if(reward && reward[0])app_goto(SCENE_AWARD);
     else app_goto_next_level();
     return 1;
 }
 static int app_battle_win(void) {
+    /* v391：白屏排查打点 —— 胜利事件入口（覆盖生存 / 小游戏 / 冒险三分支）。 */
+    { extern void pvz_log_flow(const char *fmt,...);
+      pvz_log_flow("app_battle_win level=%s survival=%d minigame=%d challenge=%d",
+                   app_level()->name,app_level_is_survival(),app_level_is_minigame(),
+                   app_level_is_challenge()); }
     int old_result = app.last_result;
     app.last_result = 1;
     int ok = app_level_is_survival() ? app_battle_win_survival() :
              app_level_is_minigame() ? app_battle_win_minigame() :
              app_battle_win_adventure();
+    /* v391：分支结算完成；ok=0 = 回滚后转 checkpoint 重试。 */
+    { extern void pvz_log_flow(const char *fmt,...);
+      pvz_log_flow("app_battle_win ok=%d",ok); }
     if (!ok) app.last_result = old_result;
     return ok;
 }

@@ -726,7 +726,11 @@ static void update_magnet_lob(const BattleProjectileWorld *world, Bullet *b, flo
                  * 先吸附近别的护甲；附近一个铁器都没有，就退化成普通目标
                  * ——20 点撞击、不再剥甲（与开火时「没磁铁就平射」同口径）。 */
                 z = magnet_lob_pick(world, b, ccol, b->target_row, 0);
-                if (z) { b->dmg = MAG_DMG_FLAT; b->mag_strip = 0; }
+                if (z) {
+                    /* v386：高血量(>500)目标仍按磁吸特效 40 伤，普通兜底 35。 */
+                    b->dmg = (z->hp > MAG_HEAVY_HP) ? MAG_DMG_HEAVY : MAG_DMG_FLAT;
+                    b->mag_strip = 0;
+                }
             }
             if (z) {
                 b->has_target = 1;
@@ -1006,9 +1010,9 @@ static void update_lob(const BattleProjectileWorld *world, Bullet *b, float dt,
             if (melon) {
                 float center_x = hit ? hit->x : b->x;
                 int center_col = terrain_point_grid_col(trow,center_x);
-                /* v310：极寒冰瓜投手的溅射固定 40 点；其余西瓜类仍是
-                 * 「弹伤 x0.25」。只认植物阵营的弹，免得僵尸冰瓜投手
-                 * 发射的同名弹被一起改。 */
+                /* v310/v386：极寒冰瓜投手溅射固定 60 点（WMX_SPLASH_DMG）；
+                 * 其余西瓜类仍是「弹伤 x0.25」。只认植物阵营的弹，
+                 * 免得僵尸冰瓜投手发射的同名弹被一起改。 */
                 if (b->camp == BULLET_CAMP_PLANT && !strcmp(name, "WinterMelonX"))
                     splash.dmg = WMX_SPLASH_DMG;
                 else

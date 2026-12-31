@@ -1952,14 +1952,14 @@ static void zombie_selfdestruct_explode(BattleZombiesContext *ctx, Zombie *z) {
  * 一次性结算（突变 -> 范围伤害 -> 粒子/音效 -> 自毁），不再绕死亡通道。
  * 返回 1 表示本帧已自毁、消费了这次更新。 */
 static int zombie_try_selfdestruct(BattleZombiesContext *ctx, Zombie *z,
-                                   float dt, int fuse_held_on_entry) {
+                                   float dt, int control_held_on_entry) {
     const ZombieSelfdestructDef *d = zombie_selfdestruct_def(z);
     if (!d || !d->timed || z->self_done) return 0;
     /* 原作 timer 乘 timeScale：冻结/黄油/冰封期间 timeScale=0，引信停表。
      * T13 把 Buff 更新时间挪到技能前；这里必须看“本帧入口快照”，
      * 否则 freeze 在同一帧归零会让引信额外走一次 dt。
      * 已进死亡态（被玩家提前打死）时 CanRunAbility() 为假。 */
-    if (z->dying || fuse_held_on_entry) return 0;
+    if (z->dying || control_held_on_entry) return 0;
     if (z->self_t > 0.0f) z->self_t -= dt;
     if (z->self_t <= 0.75f && !z->jack_warn) {
         z->jack_warn = 1;
@@ -2132,9 +2132,10 @@ static int zombie_try_airdrop(Zombie *z, float dt) {
 }
 
 /* T35: bungee continues to run in the same exclusive pre-control slot. */
-static int zombie_try_bungee(BattleZombiesContext *ctx, Zombie *z, float dt) {
+static int zombie_try_bungee(BattleZombiesContext *ctx, Zombie *z, float dt,
+                             int control_held) {
     const BattleZombieBungeeContext bungi = { .world = ctx->world };
-    return battle_zombie_bungee_tick(&bungi, z, dt);
+    return battle_zombie_bungee_tick(&bungi, z, dt, control_held);
 }
 
 /* ---- v191 泳池：入水 / 出水 ----------------------------------------
@@ -2790,6 +2791,7 @@ static void zombie_strip_immune_buffs(Zombie *z) {
         z->burn_t = 0.0f;
         z->burn_splat_t = 0.0f;
         z->burn_dps = 0.0f;
+        z->burn_layers = 0;
         z->burn_tick_dmg = 0.0f;
         z->burn_tick_int = 0.0f;
         z->burn_ticks_total = 0;
@@ -2898,10 +2900,19 @@ static void zombie_garg_release_imp(BattleZombiesContext *ctx, Zombie *z) {
     /* 起飞点在巨人身前一点（impSpawnSlot 那侧）；落点按原作 GetMapCellPos
      * 换算成屏幕 x。巨人若已经走到落点左侧，x1 会在 x0 右边，抛物线照样
      * 往回抛（原作 Tween 也是直接 tween 到绝对 x，没有方向限制）。 */
-    float x0 = z->x - S(CELL_W) * 0.35f;
-    float x1 = W2SX(GRID_X + (col - 1.0f) * CELL_W);
-    float floor_x = W2SX(GRID_X + 0.5f * CELL_W);   /* 别扔出草坪左缘（进屋子） */
-    if (x1 < floor_x) x1 = floor_x;
+    /* v374：被魅惑巨人（朝右）把起飞点与落点整体镜像：起飞点挪到身前右侧，
+     * 落点按逆向 ImpThrowerComponent num5=+1 口径 x0 + |land_ref - x0|
+     * 向右抛；普通巨人保持原样（身前左侧起飞、第 3~5 列绝对落点、夹左缘）。 */
+    float x0 = z->x + (z->hypno ? S(CELL_W) * 0.35f : -S(CELL_W) * 0.35f);
+    float land_ref = W2SX(GRID_X + (col - 1.0f) * CELL_W);
+    float x1;
+    if (z->hypno) {
+        x1 = x0 + fabsf(land_ref - x0);
+    } else {
+        x1 = land_ref;
+        float floor_x = W2SX(GRID_X + 0.5f * CELL_W);   /* 别扔出草坪左缘（进屋子） */
+        if (x1 < floor_x) x1 = floor_x;
+    }
     /* 时长按**实际水平距离**算：绝对落点下，巨人站得越靠右飞得越远，
      * 不能再用抽到的列号当格数（那会变成「扔 4~6 格却只飞 0.9 秒」）。 */
     float cells = fabsf(x1 - x0) / S(CELL_W);
@@ -2946,9 +2957,11 @@ static int zombie_try_garg_throw(BattleZombiesContext *ctx, Zombie *z, float dt)
 
 /* T09/T12：独占动作优先级的单一顺序契约：传送、Boss、蹦极、
  * 计时自爆、寒场、基因。状态时钟先推进，但保持此阶段优先于普通
- * 冻结/黄油行动阻断（兼容旧版特殊行为），不要重排这些 return。 */
+ * 冻结/黄油行动阻断（兼容旧版特殊行为），不要重排这些 return。
+ * v383：control_held_on_entry 快照同时喂给蹦极与计时自爆 —— 受控期间
+ * 这两套演出时钟按原作 timeScale=0 停表。 */
 static int zombie_try_precontrol_exclusive(BattleZombiesContext *ctx, Zombie *z,
-                                           float dt, int fuse_held_on_entry) {
+                                           float dt, int control_held_on_entry) {
     /* v221 传送猫尾草 10%：渐隐 -> 后退 1.5 格 -> 渐现。
      * 放在死亡判定之后（被打死的当帧就走死亡演出，不该再被「送走」）、
      * 僵王 / 蹦极之前独占整帧（那两类在 battle_zombie_tp_begin() 已被拒绝）。 */
@@ -2960,8 +2973,8 @@ static int zombie_try_precontrol_exclusive(BattleZombiesContext *ctx, Zombie *z,
      * 进房子分支。放在死亡判定之后，落地窗口被打死时仍走正常死亡动画。 */
     /* v337：空投 payload 下落中独占整帧（与蹦极同一段时长，落点同时）。 */
     if (zombie_try_airdrop(z, dt)) return 1;
-    if (zombie_try_bungee(ctx, z, dt)) return 1;
-    if (zombie_try_selfdestruct(ctx, z, dt, fuse_held_on_entry)) return 1;   /* v63 计时自爆（Jackbox） */
+    if (zombie_try_bungee(ctx, z, dt, control_held_on_entry)) return 1;
+    if (zombie_try_selfdestruct(ctx, z, dt, control_held_on_entry)) return 1;   /* v63 计时自爆（Jackbox） */
     if (zombie_try_coldfield(ctx, z, dt)) return 1;      /* v65 寒冰菇冰车全场冻结 */
     if (zombie_try_gene(ctx, z, dt)) return 1;           /* v65 基因炸弹基因突变 */
     return 0;
@@ -3414,10 +3427,11 @@ static int zombie_update_one(BattleZombiesContext *ctx, Zombie *z, float dt) {
     /* T14：先结算互斥视觉/退场，再结算落地与死亡；两阶段不可颠倒。 */
     if (zombie_tick_early_visual_exit(ctx, z, dt)) return 0;
     if (zombie_tick_presentation_and_death(ctx, z, dt)) return 0;
-    /* T13：按进入本帧前的冻结/黄油/封印状态保存引信门禁。
+    /* T13：按进入本帧前的冻结/黄油/封印状态保存受控快照。
      * 先更新 Buff 时钟后，冻结可能恰好过零，不能因此让小丑引信
-     * 在本该被控制的最后一帧提前走一次。 */
-    const int fuse_held_on_entry =
+     * 在本该被控制的最后一帧提前走一次。v383：同一份快照也用于蹦极
+     * 状态机停表（冻结/黄油期间偷取计时不再照跑）。 */
+    const int control_held_on_entry =
         z->freeze > 0.0f || z->butter || z->seal_t > 0.0f;
     const unsigned passive_on_entry = zombie_tick_passive_clocks(z, dt);
     /* 活体统一推进持续效果；眩晕仍拦截后续所有特殊动作。 */
@@ -3427,7 +3441,7 @@ static int zombie_update_one(BattleZombiesContext *ctx, Zombie *z, float dt) {
     }
     const int status_blocked = zombie_tick_status_phase(ctx, z, dt, 0);
     if (!z->used || z->dying) return 0;  /* DoT 当帧致死不再允许特殊施法 */
-    if (zombie_try_precontrol_exclusive(ctx, z, dt, fuse_held_on_entry)) return 0;
+    if (zombie_try_precontrol_exclusive(ctx, z, dt, control_held_on_entry)) return 0;
     if ((z->zbh & TD_ZBF_MINE) && z->mine_t > 0.0f) z->mine_t -= dt;   /* v64 上膛倒计时 */
     /* T13：临时魅惑、友军冻结兜底和减速时钟已在早退前结算。
      * 中立天气产生的黄油仍由统一状态阶段单独管理，不在此处清除。 */

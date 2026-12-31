@@ -143,6 +143,12 @@ static void award_prepare_story(void) {
 }
 
 void award_enter(void){
+ /* v391：白屏排查打点 —— 奖励页进场（app_goto 已有 entering/entered
+  * 夹住本函数全程；这里再报奖励内容与 finale 分支，配合每条强制
+  * flush 的 WIN_FLOW，白屏时 boot.log 能区分「挂死在进场加载」与
+  * 「奖励页已就位但主循环停摆」。 */
+ { extern void pvz_log_flow(const char *fmt,...);
+   pvz_log_flow("award_enter plant=%s count=%d",app.award_plant,award_count()); }
  /* v269：非冒险模式关卡的金币奖励（app.award_plant 为空 = 只发金币，没有
   * 植物卡 / 道具）不弹这个「金币获得界面」—— 战斗里点掉掉落钱袋、白屏
   * 之后直接回模式页关卡列表，与冒险模式「钱袋奖励跳过奖励页」一致，底部
@@ -181,6 +187,11 @@ void award_enter(void){
   note_tex=asset_load_png("app0:assets/game/mode_ui/ZombieNote1.png");
  }
  award_prepare_story();
+ /* v391：进场资源全部就位（白屏排查：与 entering/entered 夹闭配合，
+ * 若缺资源在调试期即可从纹理是否为空看出来）。 */
+ { extern void pvz_log_flow(const char *fmt,...);
+   pvz_log_flow("award_enter done bg=%d btn=%d frame=%d finale=%d",
+                !!background,!!button,!!frame,finale); }
 }
 /* Reward images exist only while SCENE_AWARD is active. The gameplay reward
  * transaction is already committed by app; releasing art must not touch it. */

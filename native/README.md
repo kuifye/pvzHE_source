@@ -61,7 +61,7 @@
 **本地没有 Vita 工具链，必须在构建机 x99 上编。**
 
 ```sh
-ssh <user>@<nas-host>
+ssh x99@192.168.3.10
 cd /mnt/nas/project/pvzHE_psv/native
 bash ./build.sh          # 注意：build.sh 无可执行位，用 bash 调用
 ```

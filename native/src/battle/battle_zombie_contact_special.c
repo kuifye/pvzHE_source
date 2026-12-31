@@ -86,9 +86,7 @@ void battle_zombie_contact_obstacles(const BattleZombieContactSpecialContext *ct
         audio_sfx_play("Shovel");
     }
     if (target && !strcmp(zdef(z)->name, "ZombieLadder") &&
-        !z->ladder_used && z->armor_hp > 0.0f && (pb_plant_height(target->type)>=3 ||
-         target->slot==TD_SLOT_SURROUND || target->shield ||
-         strstr(pdef(target->type)->saveName,"nut") || strstr(pdef(target->type)->saveName,"Nut"))) {
+        !z->ladder_used && z->armor_hp > 0.0f && plant_accepts_ladder(target)) {
         /* Mark every protected body in this cell, so removing the shell
          * does not make later zombies forget the ladder that is still there. */
         for(int sl=0;sl<TD_SLOT_COUNT;sl++){

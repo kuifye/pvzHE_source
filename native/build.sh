@@ -122,9 +122,20 @@ fi
 # v365（用户 2026-12-05）：默认出最精简 VPK —— 数据包不内嵌，只留 eboot/sce_sys
 # 和 pick 两张小图（约 2.9 MiB）。BossHD / giant_death_p8 等大件都在外置数据包里。
 # 需要内嵌时：PVZ_VPK_SLIM=OFF sh native/build.sh
+# v392 日志总开关：调试期默认开（boot.log 照常）。发布给玩家的构建加
+#   PVZ_RELEASE=1 sh native/build.sh
+# 即以 -DPVZ_LOG_ENABLE=0 -DPVZ_NO_DIAGNOSTIC_FILES 编译：boot.log 不再打开、
+# gallery/audio 旁路诊断文件一并关闭；实机放一个 ux0:data/PVZH/debug_log.txt
+# 可临时恢复 boot.log 取证（逃生门在 main.c）。
+if [ "${PVZ_RELEASE:-0}" = "1" ]; then
+    PVZ_LOG_CFLAGS="-DPVZ_LOG_ENABLE=0 -DPVZ_NO_DIAGNOSTIC_FILES"
+else
+    PVZ_LOG_CFLAGS=""
+fi
 cmake -S "$SCRIPT_DIR" -B "$BUILD_DIR" \
     -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake" \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_FLAGS="$PVZ_LOG_CFLAGS" \
     -DPVZ_VPK_SLIM="${PVZ_VPK_SLIM:-ON}"
 cmake --build "$BUILD_DIR" -j "${PVZ_BUILD_JOBS:-8}"
 mkdir -p "$OUTPUT_DIR"

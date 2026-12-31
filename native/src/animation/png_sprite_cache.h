@@ -6,9 +6,10 @@
 /* Single source of truth for the GPU-mapped page budget ceiling. main.c uses
  * this as its default and png_sprite_cache_set_budget() refuses larger values;
  * keeping one constant avoids a default that its own setter silently rejects.
- * This is a policy ceiling, not a preallocation -- pages commit on demand. */
+ * This is a policy ceiling, not a preallocation -- pages commit on demand.
+ * v376：用户要求战斗动画预算 +20 MiB（198 -> 218）。 */
 #ifndef PNG_SPRITE_BUDGET_MAX_BYTES
-#define PNG_SPRITE_BUDGET_MAX_BYTES (198ULL * 1024 * 1024)
+#define PNG_SPRITE_BUDGET_MAX_BYTES (268ULL * 1024 * 1024)  /* v390（用户）：再 +30 MiB */
 #endif
 /* Counters are cumulative since initialization; Vita resident_bytes includes
  * aligned pixel and palette allocations, excluding temporary decoder memory. */

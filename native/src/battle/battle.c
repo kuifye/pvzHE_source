@@ -469,6 +469,18 @@ static void damage_zombie_body(Zombie *z, float damage) {
     battle_damage_body(z, damage, damage_rules(z), &damage_effects);
     if (!gasp_was && z->gasp_play) audio_sfx_play("NewspaperRip");
 }
+/* v371 大海菇：同上，但走允许水下潜水僵尸的本体伤害通道。 */
+static void damage_zombie_body_aquatic(Zombie *z, float damage) {
+    int gasp_was = z->gasp_play;
+    battle_damage_body_aquatic(z, damage, damage_rules(z), &damage_effects);
+    if (!gasp_was && z->gasp_play) audio_sfx_play("NewspaperRip");
+}
+/* v371 大海菇：普通伤害通道，允许命中水下潜水僵尸。 */
+static void damage_zombie_aquatic(Zombie *z, float damage) {
+    int gasp_was = z->gasp_play;
+    battle_damage_normal_aquatic(z, damage, damage_rules(z), &damage_effects);
+    if (!gasp_was && z->gasp_play) audio_sfx_play("NewspaperRip");
+}
 /* v199：灰烬伤害回调。原作 TowerDefenseCharacterInstance 在爆炸伤害致死时
  * 置 isExplode=true 并创建 ashScene 一次性动画，所以 ExplodeComponent 的全部
  * 伤害（不止地下矿工）、加农炮弹落点 AOE 都走这里；hp>0 时不会进死亡态。 */
@@ -572,6 +584,13 @@ static void projectile_impact(const Bullet *b) {
                 if (!z->air && rndf(0.0f, 1.0f) < CABBAGE_COB_BUTTER_CHANCE) {
                     z->butter = 1;
                     z->butter_time = CABBAGE_COB_BUTTER_SEC;
+                } else if (!z->air && z->butter_time < CABBAGE_COB_STUN_SEC) {
+                    /* v372：普通炮弹（没中黄油）落点格走黄油通道纯定身 0.3 秒。
+                     * butter 定身只停走/啃/动画，不挂冰减速（z->freeze 解冻
+                     * 会补 15 秒 slow，故走黄油）；取 max 语义不覆盖更长的
+                     * 黄油定身，也不额外消耗 rndf，黄油 10% 随机流不变。 */
+                    z->butter = 1;
+                    z->butter_time = CABBAGE_COB_STUN_SEC;
                 }
             }
         }
@@ -758,7 +777,8 @@ static void fire_pea_after_hit(const Bullet *b, Zombie *hit) {
      * 烧红（red heat）只是表现层，仍然保留。 */
     if (!b->no_burn) {
         if (queen)
-            zombie_apply_burn_vals(hit, FIREPEA_BURN_DPS, BURN_TIME_SEC);
+            /* v382（用户）：女王火豌豆改为叠层 —— 每次命中 +1 层（10dps/层，线性相加）。 */
+            zombie_apply_burn_stack(hit, FIREPEA_BURN_DPS, BURN_TIME_SEC);
         else
             zombie_apply_burn_ticks(hit, FIREPEAS_BURN_TICK_DMG, FIREPEAS_BURN_TICKS, FIREPEAS_BURN_TICK_INT);
     }
@@ -791,6 +811,10 @@ static void fire_pea_after_hit(const Bullet *b, Zombie *hit) {
         battle_zombies_fire_thaw(z);
         damage_zombie(z, queen ? b->dmg * FIRE_PEA_SPLASH_SCALE
                                : FIREPEAS_SPLASH_DMG);
+        /* v382（用户「向日葵女王的范围 AOE 灼烧可以叠加」）：同格溅射目标也吃一层
+         * 灼烧，与直击同口径叠层（10dps × 层数）。火炬坚果的 no_burn 弹不挂。 */
+        if (queen && !b->no_burn)
+            zombie_apply_burn_stack(z, FIREPEA_BURN_DPS, BURN_TIME_SEC);
         zombie_apply_red_heat(z, RED_HEAT_ORIG_SEC);
     }
 }
@@ -1103,6 +1127,11 @@ static void battle_spawn_split_bullet(int row, float x, float y, int proj,
     }
 }
 
+/* v371 狂热星：20 点烧灼 + 2 格内 5 点 AOE。 */
+#define FEVER_STAR_BURN_DMG  20.0f
+#define FEVER_STAR_AOE_DMG    5.0f
+#define FEVER_STAR_AOE_CELLS  2.0f
+
 static void bullet_hit(Bullet *b, Zombie *z) {
     /* T15：传送门吸收必须先于所有命中回调/附加效果。以前晚到在前置
      * 解冻/磁力剥甲/传送和点火/音效之后，虽然直伤 return，状态已改变。
@@ -1223,6 +1252,13 @@ static void bullet_hit(Bullet *b, Zombie *z) {
     {
         const float sunspike_dmg = b->dmg;
         int sunspike_scaled = 0;
+        float air_bonus_dmg = 0.0f;
+        int air_bonus_applied = 0;
+        if (b->air_bonus > 0.0f && td_zombie_is_air(zdef(z))) {
+            air_bonus_dmg = b->dmg;
+            b->dmg += b->air_bonus;
+            air_bonus_applied = 1;
+        }
         if (b->sunspike && z->air) {
             b->dmg = sunspike_dmg * SUNCACTUS_AIR_MULT;
             sunspike_scaled = 1;
@@ -1244,22 +1280,27 @@ static void bullet_hit(Bullet *b, Zombie *z) {
                 owner->hp = fminf(owner->max_hp, owner->hp + VAMPIRE_POT_HEAL_RATIO * loss);
         }
         if (sunspike_scaled) b->dmg = sunspike_dmg;
+        if (air_bonus_applied) b->dmg = air_bonus_dmg;
     }
-    /* ---- v310 极寒冰瓜投手：每只被命中的僵尸 15% 概率完全冻结 1 秒 ----
+    /* ---- v310/v386 极寒冰瓜投手：单次抽签分档冻结 ----
      * 主目标与溅射目标都走本函数（update_lob 复制弹体后调 effects->hit），
      * 所以一处判定就覆盖两路，不必在弹道层另起一套。强减速不在这里：
      * 弹体的 frozen 标记由 pj_frozen() 认 "WinterMelon" 前缀置 1，上面
      * battle_damage_projectile_hit 已经给每只目标挂了 z->slow。
      *
+     * v386：50% 概率冻结 1 秒、15% 概率冻结 3 秒，一次抽签互斥分档。
      * 放在扣血之后：这一发已经打死的僵尸不再冻结 —— 否则 freeze 分支会
-     * 抢在死亡动画之前 return，把尸体的演出按住 1 秒。也不缩短更长的
-     * 冻结（冰菇王 3 秒那种），只保证「至少 1 秒」。 */
+     * 抢在死亡动画之前 return，把尸体的演出按住。也不缩短更长的冻结。 */
     if (b->camp == BULLET_CAMP_PLANT &&
         b->ptype > 0 && b->ptype < TD_PROJECTILE_COUNT &&
         !strcmp(TD_PROJECTILES[b->ptype].name, "WinterMelonX") &&
-        !z->air && !z->dying && z->hp > 0.0f &&
-        rndf(0.0f, 1.0f) < WMX_FREEZE_CHANCE && z->freeze < WMX_FREEZE_SEC)
-        z->freeze = WMX_FREEZE_SEC;
+        !z->air && !z->dying && z->hp > 0.0f) {
+        float r = rndf(0.0f, 1.0f);
+        float fsec = 0.0f;
+        if (r < WMX_FREEZE_LONG_CHANCE) fsec = WMX_FREEZE_LONG_SEC;
+        else if (r < WMX_FREEZE_LONG_CHANCE + WMX_FREEZE_CHANCE) fsec = WMX_FREEZE_SEC;
+        if (fsec > 0.0f && z->freeze < fsec) z->freeze = fsec;
+    }
     /* ---- v311 大蒜三线射手：两侧驱赶 + 前方中毒 --------------------
      * 原作 TowerDefensePlantThreePeaterGFireComponentDefinition.res 的三条
      * 发射头是 offsetLine = -1 / 0 / +1：上下两行走加权树
@@ -1397,6 +1438,23 @@ static void bullet_hit(Bullet *b, Zombie *z) {
      * （环形 8 发 / 三档面值伤害）不变；只是命中不再产出货币实体。
      * 原 v313 分支是「原作 hitTargetEventList(collect=true)」的对应实现，
      * 代码仍在 git 历史里（验证 PVZ_ONLY 回溯）。 */
+    /* ---- v371 狂热星（FeverStar）：命中加 20 点烧灼 + 2 格内 5 点 AOE ---- */
+    if (b->camp == BULLET_CAMP_PLANT && !b->lob && z->used &&
+        b->ptype > 0 && b->ptype < TD_PROJECTILE_COUNT &&
+        !strcmp(TD_PROJECTILES[b->ptype].name, "FeverStar")) {
+        /* 20 点烧灼伤害 = 20 dps × 1 秒，走现成燃烧 DoT 通道（含挂身火焰）。 */
+        zombie_apply_burn_vals(z, FEVER_STAR_BURN_DMG, 1.0f);
+        zombie_apply_red_heat(z, RED_HEAT_ORIG_SEC);
+        for (int k = 0; k < ZOMBIE_COUNT; ++k) {
+            Zombie *o = &g.zombies[k];
+            if (o == z || !o->used || o->dying || o->hypno) continue;
+            float dx = (o->x - z->x) / S(CELL_W);
+            float dy = (float)(o->row - z->row);
+            if (dx * dx + dy * dy > FEVER_STAR_AOE_CELLS * FEVER_STAR_AOE_CELLS) continue;
+            if (!battle_projectile_target_allowed(o, b, BATTLE_TARGET_ACQUIRE)) continue;
+            damage_zombie(o, FEVER_STAR_AOE_DMG);
+        }
+    }
     if (fire_pea) fire_pea_after_hit(b, z);
     /* v303：冰焰豌豆的冻伤 + 0.5 格溅射。b 已被上面清 used，这里只读
      * ptype / x / row 这些不会被清掉的字段。 */
@@ -1964,6 +2022,10 @@ void battle_start(const TowerDefenseLevelConfig *lv, const int *seeds, int seed_
 	/* 屋顶斜坡：逐列地面高度偏移（仅屋顶非零）。渲染/种植/弹道都读这张表。 */
 	for (int c = 0; c < COLS; c++) g.roof_dy[c] = battle_map_ground_dy_col(g_level, c);
 	g.sun = g_level->sunManager.begin;
+	/* v386（用户）：宝藏岛 8-5（Level7_5，Sun 型传送带）开局多给 900 阳光
+	 * （表值 500 -> 实际 1400）。Sun 传送带的卡要花阳光扣费，原数据起步太紧。 */
+	if (g_level && g_level->name && !strcmp(g_level->name, "Level7_5"))
+		g.sun += 900.0f;
 	g.state = ST_PLAY;
 	g.wave_idx = 0;          
 	g.wave_timer = 0;        
@@ -2181,7 +2243,8 @@ static int spawn_bungi_airdrop(int payload_type, int row, int col, int hypno) {
 }
 
 static const BattlePlantEffects plant_effects = {
-    rnd, rndf, damage_zombie, damage_zombie_body, spawn_zombie, damage_zombie_ash
+    rnd, rndf, damage_zombie, damage_zombie_body, spawn_zombie, damage_zombie_ash,
+    damage_zombie_body_aquatic, damage_zombie_aquatic
 };
 
 /* ---- v164 手动炮的落点附加效果 ----------------------------------------
@@ -2718,6 +2781,10 @@ static void battle_tick(float dt) {
         const char *win_reward=app_level_reward_plant(g_level->name);
         if(win_reward && win_reward[0]=='@' && strncmp(win_reward,"@PAPER",6) && strcmp(win_reward,"@CARKEY") && strcmp(win_reward,"@SILVER_SUNFLOWER"))win_reward=NULL;
         victory_start(&g.victory,mask,g.rows,win_reward,x,y);
+        /* v391：白屏排查打点 —— ST_WIN 进入时刻（奖励种类 / 关卡名）。 */
+        { extern void pvz_log_flow(const char *fmt,...);
+          pvz_log_flow("st_win level=%s reward=%s kind=%d",g_level->name,
+                       win_reward?win_reward:"(none)",g.victory.kind); }
         /* v286：这一关发了好几张卡时，掉落的那张背后要露出其余的卡边。 */
         {
             const char *rw[APP_MAX_AWARD_PLANTS];

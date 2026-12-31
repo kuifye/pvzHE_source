@@ -13,7 +13,10 @@
 int battle_plant_death_event_try(Game *world, const BattlePlantEffects *effects,
                                  Plant *p, int r, int c, const PbDeathEvent *ev) {
     Game *w = world;
-    if (!w || !p || !ev || !effects) return 0;
+    /* v375：PB_DEATH_HYPNO_CELL 不碰 effects，允许一次性豆子化灰结束
+     * 走 TIMEOUT 且 fx=NULL 时也能触发（见 battle_plants_death_wake_early）。 */
+    if (!w || !p || !ev) return 0;
+    if (!effects && ev->kind != PB_DEATH_HYPNO_CELL) return 0;
     switch (ev->kind) {
     case PB_DEATH_NONE:
         /* v303~v305 保留的「无亡语」占位条目（PlantLampShroom）。
@@ -73,7 +76,8 @@ int battle_plant_death_event_try(Game *world, const BattlePlantEffects *effects,
         break;
     }
     case PB_DEATH_PLANT_RAND: {
-        int t = battle_plants_pick_death_type(effects, ev->arg, -1, -1);
+        /* v380（用户）：礼物盒双特性 —— 只出冒险可得植物；坐在骄阳莲叶上只出冰火系。 */
+        int t = battle_plants_pick_present_box(effects, ev->arg, w, r, c);
         if (t <= 0) break;
         if (ev->amount > 0) {
             /* 自费盒子：按卡价扣阳光，不够就不种（原作 PresentBoxGreen）。 */

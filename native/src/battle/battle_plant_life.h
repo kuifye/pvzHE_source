@@ -91,6 +91,13 @@ float plant_apply_damage(Game *w, Plant *p, float dmg, PlantHurtKind kind,
 void plant_destroy(Game *w, Plant *p, PlantDeathCause cause,
                    const BattlePlantEffects *fx);
 
+/* v377：能承受梯子的植物判据 —— 高株 / 南瓜壳 / 带护盾 / 坚果类。
+ * 搭梯端与铲除后的复核共用这一条，避免两处条件漂移。 */
+int plant_accepts_ladder(const Plant *p);
+/* v377：植物离场后复核本格梯子。整格已没有任何可搭梯的植物时，
+ * 把剩余植物身上的 ladder 标记清掉（梯子随支撑植物消失）。 */
+void plant_ladder_revalidate(Game *w, int row, int col);
+
 /* 建立「壳保护宿主」的关系：把 shell_type 记到宿主身上。
  * hp <= 0 表示按壳自身的生命值取满血（种植时用；接管一个已经挨过打的壳
  * 时要传它当前的血量）。三个入口共用：种壳、先种植物后罩壳、关卡预置。 */

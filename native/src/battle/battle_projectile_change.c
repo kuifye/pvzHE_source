@@ -103,6 +103,9 @@ static const PcPlant PC_PLANTS[] = {
     /* v334：僵尸火炬树桩 —— 图鉴「能点燃僵尸豌豆」。单独一套规则，只把
      * ZombiePea 变 WhiteFirePea（火焰僵尸豌豆），不影响它自己的 Pea/SnowPea。 */
     { "PlantTorchwoodZ",     "Fire",    PC_GROUP_FIRE,    PC_RULES_ZOMBIE_FIRE, 1, 0.0f },
+    /* v371：女王向日葵像火焰坚果一样点燃穿过它的豌豆（Pea->FirePeaS、
+     * SnowPea->Pea）。它自身发射的 FirePea 不在规则源里，不会被二次转换。 */
+    { "PlantQueenSunFlower", "Fire",    PC_GROUP_FIRE,    PC_RULES_FIRE,    2,  0.0f },
     /* v329（用户 2026-11-26）：骄阳睡莲 PlantSunPad 不再点燃豌豆 —— 本行从
      * 点火植物表移除，pc_plant_of() 查不到它，穿过的豌豆原样保留（不再变
      * FirePeaS、不再挂燃烧）。注意只删这一行：火焰坚果 / 南瓜火 / 火炬树桩

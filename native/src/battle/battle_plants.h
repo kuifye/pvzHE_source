@@ -16,6 +16,9 @@ typedef struct {
     int (*spawn_zombie)(int,int,float);
     /* v81 灰烬伤害：能炸死地下的矿工；普通伤害仍被地下免疫拦住。 */
     void (*damage_zombie_ash)(Zombie*,float);
+    /* v371 大海菇：穿盾本体伤害，额外放行水下潜水僵尸（仍拦地下矿工/蹦极/吹飞）。 */
+    void (*damage_zombie_body_aquatic)(Zombie*,float);
+    void (*damage_zombie_aquatic)(Zombie*,float);
 } BattlePlantEffects;
 /* Synchronous callbacks share the scene RNG and entity pool. */
 void battle_plants_update(Game*, float dt, const BattlePlantEffects*);

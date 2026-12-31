@@ -402,6 +402,13 @@ void plant_sprite_prefetch(const char *plant_name, int gray) {
         (void)png_sprite_page_ex("plants_anim/SunGodBean/Crumble.png", 25, 0,
                                  &god_local, &god_count, gray);
     }
+    /* v375 魅惑咖啡豆：化灰 0.625s，同样预加载避免首帧回退待机。
+     * 帧数 15 与 plant_visual_action.c 的 Crumble 条目一致。 */
+    if (!strcmp(plant_name, "PlantHypnoBean")) {
+        int hypno_local=0, hypno_count=0;
+        (void)png_sprite_page_ex("plants_anim/HypnoBean/Crumble.png", 15, 0,
+                                 &hypno_local, &hypno_count, gray);
+    }
     /* v158：长高版开火页（仙人掌族 UpFire / ShootingHigh）也排进加载队列。
      * 分页 PNG 是异步解码的，气球僵尸可能随时飘进来；若第一次对空开火时
      * 首页还没到，plant_sprite_draw_ex 会退回矮版待机帧，看起来就是
@@ -646,7 +653,9 @@ static int plant_sprite_draw_state_impl(const char *plant_name, float cx, float 
         int action_frame = anim_clip_frame(&clip, action_time);
         texture = plant_exact_page(apath, action_profile->frames, action_frame, &local, &count, gray);
         /* Fast actions can cross a four-frame page before it is decoded. */
-        if (clip.fps > 24.0f && action_frame + 4 < action_profile->frames)
+        /* v376：>=24 而不是 >24 —— 恰好 24fps 的动作（豌豆向日葵 Fire
+         * 25 帧 @12×2.0）此前被排除，末页（只剩 1 帧）来不及解码，收尾闪帧。 */
+        if (clip.fps >= 24.0f && action_frame + 4 < action_profile->frames)
             png_sprite_page_request_ex(apath, action_profile->frames, action_frame + 4, gray);
     }
     if (!action_profile) texture = plant_exact_page(path, timing.frames, frame, &local, &count, gray);

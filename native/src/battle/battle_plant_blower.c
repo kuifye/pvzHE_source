@@ -60,6 +60,34 @@ static void fire_spike(Game *world, int row) {
     }
 }
 
+/* v386：寒冰三叶草的冰豌豆雨 —— 同一套纺锤波次与出膛几何，弹种换成
+ * SnowPea（寒冰子弹）：命中挂 15 秒强减速(x0.5)，单发不穿透
+ * （仙人三叶草的 Spike 是 penetrateNum=-1 无限穿透）。 */
+static void fire_ice_pea(Game *world, int row) {
+    static int cached_pj = 0;
+    if (!cached_pj) {
+        for (int i = 1; i < TD_PROJECTILE_COUNT; i++)
+            if (strcmp(TD_PROJECTILES[i].name, "SnowPea") == 0) { cached_pj = i; break; }
+    }
+    if (!cached_pj) return;
+    for (int i = 0; i < BULLET_COUNT; i++) {
+        if (world->bullets[i].used) continue;
+        Bullet *b = &world->bullets[i];
+        memset(b, 0, sizeof(*b));
+        b->used = 1;
+        b->row = row;
+        b->ptype = cached_pj;
+        b->dmg = 20.0f;
+        b->dir = 1;
+        b->frozen = 1;         /* 命中由 battle_damage_projectile_hit 挂强减速 */
+        b->x = GRID_X - S(50.0f);
+        b->y = cell_bottom(row) - S(battle_plant_effect_randf(10.0f, 60.0f));
+        b->speed = S(battle_plant_effect_randf(400.0f, 800.0f));
+        b->hit_radius = 20.0f;
+        return;
+    }
+}
+
 /* ---- v188 纺锤形刺雨 ---------------------------------------------------
  * 用户口径：每行波数减半、近的行最多 12 波、远的行最稀 4 波，且
  * 「当前行先起风 -> 扩散到别的行 -> 别的行先停 -> 当前行最后停」。
@@ -122,7 +150,9 @@ static void blower_apply_wind(Game *world, int r, const PbBlover *bl) {
                      * 飞行单位 —— 等第一根 Spike 命中，才由那根刺带着它
                      * 一起飞出屏（见 battle_projectiles.c::update_pierce）。
                      * 其余三叶草没有刺，仍按原作 Execute() 当场 Blow()。 */
-                    if (!bl->rain) zombie_blow_start(z);
+                    /* v386：rain==1（仙人三叶草刺雨）等首根刺命中再带走；
+                     * rain==2（寒冰三叶草冰豌豆雨）仍按原作起风当场吹出。 */
+                    if (bl->rain != 1) zombie_blow_start(z);
                     continue;
                 }
             } else if (huge && !bl->hugeAllowed) {
@@ -156,15 +186,18 @@ static void blower_apply_weak_freeze(Game *world, const TowerDefensePlantRow *d)
             for (int i = 0; i < ZOMBIE_COUNT; i++) {
                 Zombie *z = &world->zombies[i];
                 if (!z->used) continue;
-                if (!ZOMBIE_HAS_STRONG_FREEZE(z) &&
-                    z->weak_freeze < WEAK_FREEZE_SLOW_SEC)
-                    z->weak_freeze = WEAK_FREEZE_SLOW_SEC;
+                /* v386：减速 25% -> 50%（速度 ×0.5），时长仍 15 秒；
+                 * 走强减速 z->slow，不覆盖已有冻结/更强减速。 */
+                if (!ZOMBIE_HAS_STRONG_FREEZE(z)) {
+                    if (z->slow < FREEZE_SLOW_SEC) z->slow = FREEZE_SLOW_SEC;
+                    z->weak_freeze = 0.0f;
+                }
             }
         }
 }
 
 /* 按 0.1s tick 补帧；波次 hash 只由开风时 rain_seed 决定。 */
-static void blower_rain_tick(Game *world, Plant *p, int r, float dt) {
+static void blower_rain_tick(Game *world, Plant *p, int r, float dt, int rain_kind) {
     /* v188 纺锤形波次推进：一帧内可能赶上多 tick（dt 抖动用 while 补齐）。
      * 每个 tick 只对落在自己发射窗口 [d, d + waves) 内的行发一枚，
      * 于是 t=0 只有当前行起风、随后逐行扩散、远行先停、当前行最后停。
@@ -175,8 +208,10 @@ static void blower_rain_tick(Game *world, Plant *p, int r, float dt) {
             int t = p->rain_tick;
             for (int rr = 0; rr < ROWS; rr++) {
                 int d = rr > r ? rr - r : r - rr;
-                if (t >= d && t < d + blower_row_waves(p, rr, r))
-                    fire_spike(world, rr);
+                if (t >= d && t < d + blower_row_waves(p, rr, r)) {
+                    if (rain_kind == 2) fire_ice_pea(world, rr);
+                    else fire_spike(world, rr);
+                }
             }
             p->rain_tick++;
             p->rain_left--;
@@ -240,7 +275,7 @@ if (pb_is_blower(p->type)) {
     }
     /* 吹完 Destroy：原作等 blowTime（FeverBlover 长达 15s），
      * 但至少留够一段动画时间，否则刚种下就消失。 */
-    blower_rain_tick(world, p, r, dt);
+    blower_rain_tick(world, p, r, dt, bl.rain);
     blower_finish_if_expired(world, p, &bl, blow_profile);
     return 1;
 }

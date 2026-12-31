@@ -211,7 +211,8 @@ static void bungi_rise(Zombie *z) {
     if (t >= 1.0f) z->used = 0;
 }
 
-int battle_zombie_bungee_tick(const BattleZombieBungeeContext *ctx, Zombie *z, float dt) {
+int battle_zombie_bungee_tick(const BattleZombieBungeeContext *ctx, Zombie *z, float dt,
+                              int control_held) {
     if (!(z->zbh & TD_ZBF_BUNGEE)) return 0;
     /* v299：抓取演出中被魅惑 -> 立刻放弃偷取，从当前高度升回去离场。
      * 旧状态机整段没有 hypno 判定：魅惑毁灭菇 / 全场魅惑可以在 Drop /
@@ -239,6 +240,12 @@ int battle_zombie_bungee_tick(const BattleZombieBungeeContext *ctx, Zombie *z, f
     z->x   = cell_cx(z->bungi_col);
     z->eating = 0;
     z->attacking = 0;
+    /* v383：冻结 / 黄油 / 冰封期间整段演出停表（原作 timeScale=0）。
+     * control_held 是进入本帧时的状态快照：即使冻结恰在本帧到期，也
+     * 不多走这一帧 dt。停表时仍保留上面的目标格钉位与魅惑接管，解冻
+     * 后从原来的下降高度 / 等待 / 抓取进度继续，总时长 = 原时长 + 受控
+     * 秒数（用户口径：被控 y 秒就该晚 y 秒偷走）。 */
+    if (control_held) return 1;
     z->bungi_t += dt;
     /* 每段用自己的时间轴：切段时把 anim 归零，绘制侧才能从第 0 帧播起。
      * 之前只有 Drop 段推进 anim，Grab/Hold/Raise 全是冻结的 Idle。 */

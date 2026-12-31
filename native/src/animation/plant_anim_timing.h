@@ -20,6 +20,8 @@ typedef struct {
 
 static const PlantAnimTiming PLANT_ANIM_TIMINGS[] = {
     {"PlantSunflowerPea", 1.250000f, 2.000000f},
+    {"PlantSnowCornpult", 1.000000f, 3.000000f},
+    {"PlantWildPea", 1.000000f, 3.000000f},
 };
 #define PLANT_ANIM_TIMING_COUNT ((int)(sizeof(PLANT_ANIM_TIMINGS) / sizeof(PLANT_ANIM_TIMINGS[0])))
 

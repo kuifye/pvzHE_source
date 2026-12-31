@@ -28,7 +28,10 @@
 #define TD_LEVEL_ORDER_H
 
 /* Current order version. */
-#define TD_ORDER_VERSION 11
+/* v13（2026-12-31）：本次提升不是关卡表变动，而是货架表重排迁移 ——
+ * v384 插 OrigSlot、v389 插 BaseSlot 后 shop_orig_owned[] 首次按行号
+ * 重排补零，见 app.c::progress_record_valid 的 v12->v13 步。 */
+#define TD_ORDER_VERSION 13
 #define TD_ORDER_V7_APPENDED_COUNT 4
 
 static const char *const TD_MAIN_ORDER[] = {
@@ -122,7 +125,6 @@ static const char *const TD_MAIN_ORDER[] = {
     "Level6_7",
     "Level6_8",
     "Level6_9",
-    "Level6_10",
     "Level6_11",
     "Level6_12",
     "Level6_13",
@@ -201,5 +203,14 @@ static const int TD_ORDER_V9_REMOVED[] = {139};
  * 下标是 **v10 表**（143 关）里的位置：64/65/67/68/69/70。 */
 static const int TD_ORDER_V10_REMOVED[] = {64, 65, 67, 68, 69, 70};
 #define TD_ORDER_V10_REMOVED_COUNT ((int)(sizeof(TD_ORDER_V10_REMOVED)/sizeof(TD_ORDER_V10_REMOVED[0])))
+
+/* Version 11 indices of the Chapter 7 stage removed in version 12.
+ * 用户 2026-12-31：游戏显示 7-25（Level6_10，屋顶·夜间传送带 + BrainiacManiac
+ * BGM，预置表里有 ZombieBoss 但波次只刷 1 只普通僵尸，Boss 实际不登场）下线。
+ * 内容库 TD_LEVEL_TABLE[] 里的 Level6_10 原样保留，植物奖励金盏吸金磁
+ * 已移到前一关 7-24（Level6_9），见 td_plant_unlocks.h。
+ * 下标是 **v11 表**（137 关）里的位置：90。 */
+static const int TD_ORDER_V11_REMOVED[] = {90};
+#define TD_ORDER_V11_REMOVED_COUNT ((int)(sizeof(TD_ORDER_V11_REMOVED)/sizeof(TD_ORDER_V11_REMOVED[0])))
 
 #endif /* TD_LEVEL_ORDER_H */

@@ -708,27 +708,37 @@ void battle_world_tick_graves(Game *world, float dt) {
 	}
 }
 
-/* ---- v163：毁灭菇弹坑池 -------------------------------------------------
+/* v163：毁灭菇弹坑池 -------------------------------------------------
  * 原版 Board::AddACrater() 每次爆炸都新建 GridItem；移植用定长池，同格再炸
- * 只把 age 清零（等价于那一格重新留 180 秒，不会把坑越叠越深）。 */
-int battle_world_add_crater(Game *world, int row, int col) {
+ * 只把 age 清零（等价于那一格重新留 180 秒，不会把坑越叠越深）。
+ * v382：soft=1 生成「软坑」（禁忌咖啡豆 buff 到期留下的坑）—— 照常画、
+ * 照样 180 秒寿命，但 no_block=1，不拦种植（battle_world_crater_at 跳过）。 */
+static int add_crater_impl(Game *world, int row, int col, int soft) {
 	if (!world || row < 0 || row >= MAX_ROWS || col < 0 || col >= COLS) return 0;
 	Crater *oldest = NULL;
 	for (int i = 0; i < CRATER_POOL_MAX; i++) {
 		Crater *cr = &world->craters[i];
 		if (cr->used && cr->row == row && cr->col == col) {
 			cr->age = 0.0f;
+			/* 同格重炸：硬坑（毁灭菇）一旦落下就拦种；软坑叠在硬坑上不解除拦截。 */
+			if (!soft) cr->no_block = 0;
 			return 0;
 		}
 		if (!cr->used) {
-			*cr = (Crater){1, row, col, 0.0f};
+			*cr = (Crater){1, row, col, 0.0f, soft ? 1 : 0};
 			return 1;
 		}
 		if (!oldest || cr->age > oldest->age) oldest = cr;
 	}
 	/* 池满：覆盖剩余寿命最短的那个，保证新炸出来的坑一定看得见。 */
-	if (oldest) *oldest = (Crater){1, row, col, 0.0f};
+	if (oldest) *oldest = (Crater){1, row, col, 0.0f, soft ? 1 : 0};
 	return 1;
+}
+int battle_world_add_crater(Game *world, int row, int col) {
+	return add_crater_impl(world, row, col, 0);
+}
+int battle_world_add_crater_soft(Game *world, int row, int col) {
+	return add_crater_impl(world, row, col, 1);
 }
 
 void battle_world_tick_craters(Game *world, float dt) {
@@ -1013,7 +1023,7 @@ int battle_world_crater_at(const Game *world, int row, int col) {
 	for (int i = 0; i < CRATER_POOL_MAX; i++) {
 		const Crater *cr = &world->craters[i];
 		if (cr->used && cr->row == row && cr->col == col &&
-		    cr->age < CRATER_LIFE_SEC) return 1;
+		    !cr->no_block && cr->age < CRATER_LIFE_SEC) return 1;
 	}
 	return 0;
 }
@@ -1213,6 +1223,198 @@ static const char *conveyor_gate_gloompult(Game *world, const char *name,
     return idx >= 0 ? filt[idx].name : 0;
 }
 
+/* v371（用户口径）：7-10（Level5_10）地刺花盆的出现权重 = 带子上「还没被
+ * 种下」的卡数，火爆樱桃炸弹（PlantCherryBomb）与樱桃辣椒
+ * （PlantJalaCherryBomb）除外。seeds[1..seed_count] 天然就是还没落位的卡
+ * （plant_consume_card 落位后搬走并 seed_count--），与用户口径一致。
+ * 只重抽当次结果，不动 pool 本体；并把地刺花盆的 min/max 倍率清零，让有效
+ * 权重严格等于未种下卡数。 */
+static const char *conveyor_gate_potspike(Game *world, const char *name,
+                                          const int *counts,
+                                          unsigned int (*random_uint)(void)) {
+    if (!name || strcmp(name, "PlantPotSpike")) return name;
+    if (!g_level || !g_level->name || strcmp(g_level->name, "Level5_10")) return name;
+    int unplanted = 0;
+    for (int j = 1; j <= world->seed_count; ++j) {
+        int t = world->seeds[j].plant_type;
+        if (t <= 0 || t > TD_PLANT_COUNT) continue;
+        const char *sn = TD_PLANTS[t - 1].saveName;
+        if (!strcmp(sn, "PlantJalaCherryBomb") || !strcmp(sn, "PlantCherryBomb")) continue;
+        ++unplanted;
+    }
+    RainPacketConfig filt[CONVEYOR_MAX_POOL];
+    int fcounts[CONVEYOR_MAX_POOL], fcount = 0;
+    for (int i = 0; i < world->conveyor.pool_count && i < CONVEYOR_MAX_POOL; ++i) {
+        filt[fcount] = world->conveyor.pool[i];
+        fcounts[fcount] = counts ? counts[i] : 0;
+        if (!strcmp(filt[fcount].name, "PlantPotSpike")) {
+            filt[fcount].weight = unplanted;
+            filt[fcount].min_count = -1;
+            filt[fcount].min_multiplier = 0;
+            filt[fcount].max_count = -1;
+            filt[fcount].max_multiplier = 0;
+        }
+        ++fcount;
+    }
+    if (fcount <= 0) return 0;
+    int idx = rain_select_packet(filt, fcounts, fcount, random_uint());
+    return idx >= 0 ? filt[idx].name : 0;
+}
+
+/* ---- v381（用户口径）：7-30（Level6_15，FrontlawnNightThreePart 三段式地图：
+ * 左 3 列瓦片（要花盆）/ 中 3 列水面（要莲叶）/ 右 3 列草地）--------------
+ * 1) 传送带多给一张火焰南瓜壳（PlantPumpkinFire）：带子上 + 场上已种下的
+ *    火焰南瓜壳总数 < 场上极寒冰瓜投手（PlantWinterMelonX）数量时补发一张，
+ *    按「总数跟场上极寒投手数量保持一致」收敛。南瓜壳不在本关卡池里，
+ *    只能由本门禁补发。
+ * 2) 从第 5 波起（world->wave_idx 是已发波数，第 5 波进行中 == 5）：
+ *    带子上的花盆数尽量 = 空余瓦片格数（瓦片层且整格无植物），
+ *    带子上的莲叶数尽量 = 空余水面格数（水面层且整格无植物）。
+ *    缺额先补（缺得多的一类优先），达标后从随机池里临时剔除多出来的
+ *    花盆/莲叶，避免越屯越多。骄阳睡莲已从本关卡池移除，见
+ *    td_conveyor_config.h 的 CONVEYOR_PACKETS_14。
+ * 只影响 Level6_15 这一关；池子本体与节奏参数不动。 */
+static int conveyor_l615_cell_empty(const Game *world, int row, int col) {
+    for (int slot = 0; slot < TD_SLOT_COUNT; ++slot)
+        if (world->plants[row][col][slot].used) return 0;
+    return 1;
+}
+
+static const char *conveyor_l615_pick_slot(Game *world, const int *counts, int want_slot,
+                                           unsigned int (*random_uint)(void)) {
+    RainPacketConfig filt[CONVEYOR_MAX_POOL];
+    int fcounts[CONVEYOR_MAX_POOL], n = 0;
+    for (int i = 0; i < world->conveyor.pool_count && i < CONVEYOR_MAX_POOL; ++i) {
+        int code = packet_code_of_name(world->conveyor.pool[i].name);
+        if (code <= 0 || pb_slot_of(code) != want_slot) continue;
+        filt[n] = world->conveyor.pool[i];
+        fcounts[n] = counts ? counts[i] : 0;
+        ++n;
+    }
+    if (n <= 0) return 0;
+    int idx = rain_select_packet(filt, fcounts, n, random_uint());
+    return idx >= 0 ? filt[idx].name : 0;
+}
+
+static const char *conveyor_gate_level6_15(Game *world, const char *name,
+                                           const int *counts,
+                                           unsigned int (*random_uint)(void)) {
+    if (!g_level || !g_level->name || strcmp(g_level->name, "Level6_15")) return name;
+    if (!world || world->rows <= 0) return name;
+    int belt_pk = 0, belt_pot = 0, belt_lily = 0, field_pk = 0, field_ice = 0;
+    for (int j = 1; j <= world->seed_count; ++j) {
+        int t = world->seeds[j].plant_type;
+        if (t <= 0 || t > TD_PLANT_COUNT) continue;
+        const char *sn = TD_PLANTS[t - 1].saveName;
+        if (!strcmp(sn, "PlantPumpkinFire")) ++belt_pk;
+        else if (pb_slot_of(t) == TD_SLOT_POT) ++belt_pot;
+        else if (pb_slot_of(t) == TD_SLOT_LILYPAD) ++belt_lily;
+    }
+    for (int r = 0; r < world->rows && r < MAX_ROWS; ++r)
+        for (int c = 0; c < COLS; ++c)
+            for (int s = 0; s < TD_SLOT_COUNT; ++s) {
+                const Plant *p = &world->plants[r][c][s];
+                if (!p->used || p->type <= 0 || p->type > TD_PLANT_COUNT) continue;
+                const char *sn = TD_PLANTS[p->type - 1].saveName;
+                if (!strcmp(sn, "PlantPumpkinFire")) ++field_pk;
+                else if (!strcmp(sn, "PlantWinterMelonX")) ++field_ice;
+            }
+    /* 1) 火焰南瓜壳：带子 + 场上总数追场上极寒冰瓜投手数量。 */
+    if (belt_pk + field_pk < field_ice) return "PlantPumpkinFire";
+    /* 2) 第 5 波起才做花盆/莲叶配平。 */
+    if (world->wave_idx < 5) return name;
+    int tgt_pot = 0, tgt_lily = 0;
+    for (int r = 0; r < world->rows && r < MAX_ROWS; ++r)
+        for (int c = 0; c < COLS; ++c) {
+            unsigned layers = (unsigned)battle_map_cell_layers(g_level, r, c);
+            if (layers & MAP_LAYER_BRICK) {
+                if (conveyor_l615_cell_empty(world, r, c)) ++tgt_pot;
+            } else if (layers & MAP_LAYER_WATER) {
+                if (conveyor_l615_cell_empty(world, r, c)) ++tgt_lily;
+            }
+        }
+    int d_pot = tgt_pot - belt_pot, d_lily = tgt_lily - belt_lily;
+    if (d_pot > 0 || d_lily > 0) {
+        int first = (d_pot >= d_lily) ? TD_SLOT_POT : TD_SLOT_LILYPAD;
+        const char *pick = conveyor_l615_pick_slot(world, counts, first, random_uint);
+        if (!pick)
+            pick = conveyor_l615_pick_slot(world, counts,
+                     first == TD_SLOT_POT ? TD_SLOT_LILYPAD : TD_SLOT_POT, random_uint);
+        if (pick) return pick;
+    } else {
+        /* 达标后不多给：抽到已经囤满的花盆/莲叶时，从去掉它们后的池里重抽。 */
+        int code = packet_code_of_name(name);
+        int slot = code > 0 ? pb_slot_of(code) : -1;
+        if ((slot == TD_SLOT_POT && belt_pot >= tgt_pot) ||
+            (slot == TD_SLOT_LILYPAD && belt_lily >= tgt_lily)) {
+            RainPacketConfig filt[CONVEYOR_MAX_POOL];
+            int fcounts[CONVEYOR_MAX_POOL], n = 0;
+            for (int i = 0; i < world->conveyor.pool_count && i < CONVEYOR_MAX_POOL; ++i) {
+                int ci = packet_code_of_name(world->conveyor.pool[i].name);
+                int si = ci > 0 ? pb_slot_of(ci) : -1;
+                if (si == TD_SLOT_POT && belt_pot >= tgt_pot) continue;
+                if (si == TD_SLOT_LILYPAD && belt_lily >= tgt_lily) continue;
+                filt[n] = world->conveyor.pool[i];
+                fcounts[n] = counts ? counts[i] : 0;
+                ++n;
+            }
+            if (n > 0) {
+                int idx = rain_select_packet(filt, fcounts, n, random_uint());
+                if (idx >= 0) name = filt[idx].name;
+            }
+        }
+    }
+    return name;
+}
+
+/* ---- v386（用户 2026-12-31）：宝藏岛 8-5（Level7_5）墓碑吞噬者出卡门禁 ----
+ * 「让这个卡的数量和场上墓碑数相等（如果场上已经没有墓碑了，那就不会再出
+ * 这个卡）。」生成表 CONVEYOR_PACKETS_18 里的 PlantGravebusterG（宝藏吞噬
+ * 者，cost 88）是固定权重项，不管场上还有没有宝箱/符石都会随机送，带子上
+ * 很容易囤一堆没处种的吞噬者。现在：抽到它时，先数场上活墓碑
+ * （world->graves[].used）和带子上还没种下去的 GravebusterG，后者 >= 前者
+ * 就把它临时剔出权重池重抽；场上没墓碑就永远不出。第 20 波的墓碑事件
+ * （td_grave_events.h：RuneStones / RuneStonesLow / ChestCoin）补碑后，
+ * 门禁按当帧墓碑数自动再放行。池子本体与节奏参数不动。
+ * v396（用户 2026-12-31）：亡灵村 8-12（顺序表第 8 章第 12 关 = Level8_5，
+ * UndeadVillageLawn，CONVEYOR_PACKETS_22 卡名是 PlantGravebuster，不带 G）
+ * 传送带同样适用——墓碑吞噬者的数量只和场上墓碑相关，场上没有墓碑就不刷。
+ * 卡名按前缀同时覆盖 PlantGravebuster / PlantGravebusterG 两个变体。 */
+static int is_gravebuster_name(const char *name) {
+    return name && !strncmp(name, "PlantGravebuster", 16);
+}
+static const char *conveyor_gate_gravebuster(Game *world, const char *name,
+                                             const int *counts,
+                                             unsigned int (*random_uint)(void)) {
+    if (!is_gravebuster_name(name)) return name;
+    if (!g_level || !g_level->name) return name;
+    /* v396：8-5（宝藏岛 Level7_5）与 8-12（亡灵村 Level8_5）两关的传送带都走墓碑门禁。 */
+    if (strcmp(g_level->name, "Level7_5") && strcmp(g_level->name, "Level8_5"))
+        return name;
+    if (!world) return name;
+    int graves = 0;
+    for (int i = 0; i < GRAVE_POOL_MAX; ++i)
+        if (world->graves[i].used) ++graves;
+    int belt = 0;
+    for (int j = 1; j <= world->seed_count; ++j) {
+        int t = world->seeds[j].plant_type;
+        if (t <= 0 || t > TD_PLANT_COUNT) continue;
+        if (is_gravebuster_name(TD_PLANTS[t - 1].saveName)) ++belt;
+    }
+    if (belt < graves) return name;
+    RainPacketConfig filt[CONVEYOR_MAX_POOL];
+    int fcounts[CONVEYOR_MAX_POOL], fcount = 0;
+    for (int i = 0; i < world->conveyor.pool_count && i < CONVEYOR_MAX_POOL; ++i) {
+        if (is_gravebuster_name(world->conveyor.pool[i].name)) continue;
+        filt[fcount] = world->conveyor.pool[i];
+        fcounts[fcount] = counts ? counts[i] : 0;
+        ++fcount;
+    }
+    if (fcount <= 0) return 0;
+    int idx = rain_select_packet(filt, fcounts, fcount, random_uint());
+    return idx >= 0 ? filt[idx].name : 0;
+}
+
 void battle_world_update_conveyor(Game *world, float dt, unsigned int (*random_uint)(void)) {
     if(!world || !random_uint || !world->conveyor_active || !world->conveyor.config || dt<=0)return;
     /* v115：整条带子钉在 x=406 右侧（铲子 293..396 不再被压）。
@@ -1258,6 +1460,14 @@ void battle_world_update_conveyor(Game *world, float dt, unsigned int (*random_u
     }
     /* v249：忧郁菇投手出场门禁（见 conveyor_gate_gloompult）。 */
     name=conveyor_gate_gloompult(world,name,counts,random_uint);
+    /* v371：7-10 地刺花盆动态权重（见 conveyor_gate_potspike）。 */
+    name=conveyor_gate_potspike(world,name,counts,random_uint);
+    if(!name)return;
+    /* v381：7-30 火焰南瓜壳 / 花盆 / 莲叶配平（见 conveyor_gate_level6_15）。 */
+    name=conveyor_gate_level6_15(world,name,counts,random_uint);
+    if(!name)return;
+    /* v386：宝藏岛 8-5 墓碑吞噬者出卡门禁；v396 扩展到亡灵村 8-12。 */
+    name=conveyor_gate_gravebuster(world,name,counts,random_uint);
     if(!name)return;
     battle_world_conveyor_spawn_seed(world,name);
 }

@@ -473,6 +473,10 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
         VictorySequence *v=&world->victory;
         if(!v->collected) {
             int accept=0;
+            /* v376：确认键（cross）同样可拾取奖励卡，与点击走同一分支：
+             * 同一个按钮音 + 同一个 victory_collect 启动放大动画。交换 A/B
+             * 键由输入层统一对调，这里用语义化的 cross 位。 */
+            if(frame->pressed & services->buttons->cross) accept=1;
             if(frame->tap && frame->tap_x>=v->spawn_x-VICTORY_REWARD_W*0.5f &&
                frame->tap_x<=v->spawn_x+VICTORY_REWARD_W*0.5f &&
                frame->tap_y>=v->spawn_y-VICTORY_REWARD_H*0.5f &&
@@ -493,7 +497,12 @@ int battle_input_update(Game *world,const TowerDefenseLevelConfig *level,float d
             } else if (frame->tap) {
                 battle_actions_collect_coin_point(&actions, frame->tap_x, frame->tap_y);
             }
-        } else if(world->end_timer-v->collect_time>=VICTORY_DURATION) return BATTLE_WIN;
+        } else if(world->end_timer-v->collect_time>=VICTORY_DURATION) {
+            /* v391：白屏排查打点 —— 战斗白幕到点、即将抛 BATTLE_WIN。 */
+            { extern void pvz_log_flow(const char *fmt,...);
+              pvz_log_flow("fire BATTLE_WIN t=%.2f",world->end_timer); }
+            return BATTLE_WIN;
+        }
         return BATTLE_RUNNING;
     }
     if (world->state == ST_LOSE && frame->tap &&

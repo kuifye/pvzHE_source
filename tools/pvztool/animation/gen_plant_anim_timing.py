@@ -53,7 +53,11 @@ ACTION_CATS = [ROOT / 'native/src/animation/plant_action_catalog.h',
 OUT = ROOT / 'native/src/animation/plant_anim_timing.h'
 
 # 「先以这株植物为准」。新增植物必须人工确认没有手工校准过再加进来。
-DEFAULT_TARGETS = ('PlantSunflowerPea',)
+# v375b 用户问「寒冰投射手/狂野机枪射手动画正常吗」：两者 pck 的
+# FireComponentDefinition.fireAnimeTimeScale 都是 3.0，但倍率表没登记，
+# 运行时按源 12fps 播放 = 攻击动画慢 3 倍（狂野机枪 3.25s > 2s 间隔，
+# 永不被下一次开火打断）。加入白名单由生成器从 pck 读取，勿手填。
+DEFAULT_TARGETS = ('PlantSunflowerPea', 'PlantSnowCornpult', 'PlantWildPea')
 
 IDLE_ROW = re.compile(r'\{\s*"(Plant\w+)",\s*"plants_anim/[^"]+",\s*(\d+),\s*([\d.]+)f')
 ACTION_ROW = re.compile(r'\{\s*"(Plant\w+)",\s*"plants_anim/[^"]+",\s*'

@@ -170,7 +170,7 @@ static const PlantBehaviorOverride TD_PLANT_BEHAVIOR[] = {
 	 *   GetCharactersForGridWindowList(...) 取出窗口内**全部**僵尸，
 	 *   foreach 逐个 Hurt()，是货真价实的范围伤害（不是单点）。 */
 	{ "PlantGloomShroom",        1, 1, -1, 0, 0, 0, 0, PBOV_SPLAT, "TowerDefensePlantGloomShroom.cs:77 + Groom 4x20", 0.0f  },
-	{ "PlantButterGloomShroom",  1, 1, -1, 0, 0, 0, 0, PBOV_SPLAT | PBOV_BUTTER, "TowerDefensePlantButterGloomShroom：普通攻击同忧郁菇 AOE(4x20)，每次攻击抽 15% 签出黄油定身（BUTTER_GLOOM_CHANCE），不中则纯 AOE。不等于原版逆向往的喷射玉米", 0.0f },
+	{ "PlantButterGloomShroom",  -1, -1, -1, 0, 0, 0, 0, PBOV_SPLAT | PBOV_BUTTER, "TowerDefensePlantButterGloomShroom：v397 攻击方式与普通忧郁菇一致（4 连爆 AOE）；100% 黄油冻结——每次攻击命中的僵尸定 0.1s（BUTTER_GLOOM_STUN_SEC），不再 15% 抽签。td_plant.h 已去掉 TD_AF_MELEE_ALL（旧值让它变成只打本行整行）。范围走像素形状（overrides 不覆盖网格）：3x3 格等价尺寸 x1.15 = 276x225.4（用户 +15%），价格 100->50", 0.0f },
 	{ "PlantGloomSquash",        1, 1, PB_EXP_RANGE, 0, 1.5, 1.5, 1800, PBOV_SPLAT | PBOV_DEATH_EXPLODE, "GloomSquash: 周期 4x20 + 被啃死 ToSquash 3x3/1800", 0.0f },
 	{ "PlantGloompult",          1, 1, -1, 0, 0, 0, 0, PBOV_SPLAT, "Gloompult: FireComponent 抛射 + Attack 4x20", 0.0f },
 	{ "PlantSquidGloomShroom",   1, 1, -1, 0, 0, 0, 0, PBOV_SPLAT, "TowerDefensePlantSquidGloomShroom.cs:83 + GloomSquid", 0.0f },
@@ -184,7 +184,7 @@ static const PlantBehaviorOverride TD_PLANT_BEHAVIOR[] = {
 	 * QueenSunFlower.cs:245-258）。 */
 	{ "PlantQueenSunFlower",     1, 1, -1, 0, 0, 0, 0, PBOV_SHOOT, "cs:179 SetCheckAreaGridRadius(1,1) + :245-258 60° 环形 6 发追踪 FirePea", 0.0f },
 	{ "PlantJewelBomb",          1, 1, -1, 0, 0, 0, 0, 0, "TowerDefensePlantJewelBomb.cs:43", 0.0f      },
-	{ "PlantPinata",             1, 1, -1, 0, 0, 0, 0, 0, "TowerDefensePlantPinata.cs:41", 0.0f         },
+	{ "PlantPinata",             1, 1, PB_EXP_RANGE, 0, 1.5, 1.5, 0, 0, "TowerDefensePlantPinata.cs:41 Explode：3x3 **无伤害**，只对非魅惑僵尸 ArmorClear() + 摧毁墓碑/弹坑/梯子架（结算走 battle_plants.c 的 pinata_settle；hurt 填 0 会被 explode_resolve 兜成 1800，但 settle 不用它）。数据表旗标 0x1C00000 无 TD_AF_EXPLODE 且表内 explodeRange 为 0，没有这行覆盖 pb_explode 恒 0，糖果永远是摆设", 0.0f },
 	{ "PlantMiniPinata",         1, 1, -1, 0, 0, 0, 0, 0, "TowerDefensePlantMiniPinata.cs:42", 0.0f     },
 	/* PlanternTanglekelp 挂了两个 AttackComponent：
 	 *   attackComponent  = (1,0)  横向 3 列、只本行
@@ -303,7 +303,11 @@ static const PlantBehaviorOverride TD_PLANT_BEHAVIOR[] = {
 	 * EXPLODE 标签但**没有** ONESHOT：说明不是种下即炸，
 	 * 而是生命归零（被啃死）时触发。explodeHurt=1000，范围字段为 0
 	 * （形状来自 ExplodePreviewShape，此处按 1 格处理）。 */
-	{ "PlantIceTallnut",         -1, -1, PB_EXP_RANGE, 0, 1.0f, 1.0f, 1000, PBOV_DEATH_EXPLODE, "EXPLODE 无 ONESHOT，hurt=1000", 0.0f },
+	/* v373（用户 2026-12-31）：高冰果 DestroySet() 只有一行
+	 * TowerDefenseCharacter.CreateColdEffect(camp, gridPos) —— 死亡时全图冰冻，
+	 * 不是 1x1/1000 范围爆炸（那记是早先从 .res 爆炸预览框抓出的兜底）。
+	 * 改走 PB_EXP_COLD，与寒冰炸弹同口径；亡语路径补在 battle_plants_explode()。 */
+	{ "PlantIceTallnut",         -1, -1, PB_EXP_COLD,  0, 0, 0, 0, PBOV_DEATH_EXPLODE, "IceTallnut.cs DestroySet -> CreateColdEffect(camp,gridPos)", 0.0f },
 	{ "PlantSpikeShroom",        -1, -1, PB_EXP_RANGE, 0, 1.0f, 1.0f, 1000, PBOV_DEATH_EXPLODE, "EXPLODE 无 ONESHOT，hurt=1000", 0.0f },
 
 	/* ---- v308：寒冰炸弹 = 「引信到点 -> 全场冰冻」，不是范围伤害 ----
@@ -680,6 +684,8 @@ static const PlantBehaviorOverride TD_PLANT_BEHAVIOR[] = {
 	  "TowerDefensePlantBlover.cs + BloverComponent；pb_blover() 的 s_blovers[] 已登记本株（length=0 / airOut=1 / time=2.0）——地面僵尸推不动、空中单位直接吹出屏，与原版三叶草一致", 0.0f },
 	{ "PlantGravebuster",    -1, -1, -1, 0, 0, 0,    0, PBOV_GRAVE,
 	  "GravebusterComponent.cs:22 consumeDuration=5.0 / requireGravestoneTarget；v90 起 comp_grave_try 已接 battle_world_clear_grave 真清墓碑", 0.0f },
+	{ "PlantGravebomber",    -1, -1, -1, 0, 0, 0,    0, PBOV_GRAVE,
+	  "v394（用户）：墓碑爆破者此前整株漏登记 —— battle_actions 的墓碑格放行（v90）/必须碑上（v194）两道门与 pb_can_place 的 blocked 豁免都查 PBOV_GRAVE，没旗标=裸地碑上种不了、平地反而能种成摆件。原作 TowerDefensePlantGravebomber.cs 挂 GravebusterComponent + ExplodeComponent（GravebusterOver：Explode 后清 3x3 邻域墓碑），爆炸行为在 battle_plant_grave.c 内联实现；此处 method=-1 不登记爆炸参数，防止 explode_resolve 把它当成种下即炸的 oneshot 引信", 0.0f },
 	{ "PlantHypnoShroom",    -1, -1, -1, 0, 0, 0,    0, PBOV_HYPNO,
 	  "TowerDefensePlantHypnoShroom.cs:46 AttackDeal(Eat) -> over=true, Hypnoses(), Destroy()；v100 起 pb_hypno_oneshot() 在魅惑后清掉植物（一次性），不再无限魅惑", 0.0f },
 	{ "PlantIceShroom",      -1, -1, -1, 0, 0, 0,    0, PBOV_FREEZE,
@@ -752,8 +758,8 @@ static const PlantGrowOverride TD_PLANT_GROW[] = {
 	  "TowerDefensePlantTwinSunShroom.cs:160 GowUp(reach=0): sunNum=50；官方「产量再翻倍」即指这条，不是两个 Marker2D；ComponentSet -> Default(1.25)" },
 	{ "PlantJalaSunShroom",    60.0f, 25,    0.0f,    0, 1.25f,
 	  "TowerDefensePlantJalaSunShroom.cs:50 sunNum=15、GowUp: sunNum=25；.res sunNum=15；ComponentSet -> Default(1.25)" },
-	{ "PlantSunBean",          60.0f, 10,    0.0f,    0, 1.25f,
-	  "TowerDefensePlantSunBean.cs:52 幼体 5 / 长成 10（v287 用户改；原作 sunNum=25、GowUp 仍赋 25，成长只换体型不改产量）；ComponentSet -> Default(1.25)" },
+	{ "PlantSunBean",          60.0f, 25,    0.0f,    0, 1.25f,
+	  "v375 用户改：幼体 15 / 长成 25，每 25 秒产一次（td_plant.h produceInterval=25、sunNum=15）；原作 TowerDefensePlantSunBean.cs:52 幼体 5 / 长成 10，GowUp 仍赋 25；ComponentSet -> Default(1.25)" },
 	/* v256（维护者 2026-11-13）：「把长大的阳光胆小菇攻击降回20点」。
 	 * 原作 GowUp 会把 projectileData.baseDamage 从 20 抬到 40；这里把
 	 * dmg_after 填回 20 —— 与幼体同值，等于**长成只换产量/体型、不加伤害**。

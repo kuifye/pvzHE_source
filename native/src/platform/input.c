@@ -249,6 +249,14 @@ void input_init(void) {
 	s_ime_ready = 0;
 }
 
+static int s_face_swap;
+void input_set_face_swap(int enabled) { s_face_swap = enabled ? 1 : 0; }
+static unsigned int face_swap_mask(unsigned int m) {
+	unsigned int f = m & (SCE_CTRL_CROSS | SCE_CTRL_CIRCLE);
+	return (m & ~(SCE_CTRL_CROSS | SCE_CTRL_CIRCLE)) |
+	       ((f & SCE_CTRL_CROSS) ? SCE_CTRL_CIRCLE : 0u) |
+	       ((f & SCE_CTRL_CIRCLE) ? SCE_CTRL_CROSS : 0u);
+}
 void input_update(float dt) {
     SceMotionState motion;
     inp.shake = 0;
@@ -268,6 +276,13 @@ void input_update(float dt) {
 	inp.pressed = s_pad.buttons & ~s_old_buttons;
 	inp.released = ~s_pad.buttons & s_old_buttons;
 	s_old_buttons = s_pad.buttons;
+	/* v376：设置「交换 A、B 键」——在输入层统一对调 ✕/○，长按重复与所有
+	 * 场景的确认/取消判定（含战斗）都自动跟随，不在各场景重复打补丁。 */
+	if (s_face_swap) {
+		inp.held = face_swap_mask(inp.held);
+		inp.pressed = face_swap_mask(inp.pressed);
+		inp.released = face_swap_mask(inp.released);
+	}
 
 	/* ---- 长按重复 ---- */
 	if (inp.pressed) {

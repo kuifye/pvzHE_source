@@ -30,6 +30,7 @@
 #include "orig/td_zombie.h"              /* v129 魅惑僵尸卡 */
 #include "gameplay/challenge_balance.h"  /* v245：挑战卡池补底座植物 */
 #include "gameplay/plant_behavior.h"     /* v311：升级卡（替换种植）判定 */
+#include "gameplay/plant_sources.h"     /* v384：狭义原版判定（原版卡槽共用） */
 #include "gameplay/shop_rules.h"          /* v312：升级卡第二来源（戴夫商店 Packet 货架） */
 #include "gameplay/challenge_wave.h"
 #include "zombie_sprite.h"
@@ -62,6 +63,9 @@
 typedef struct { const char *bank, *category, *name; } PacketCategoryEntry;
 typedef struct { const char *level, *method; const char *const *cards; int count; } LevelSeedBankMeta;
 #include "orig/td_level_seedbank.h"
+static int picked_has(int type);
+static int orig_has(int type);
+static int base_has(int type);
 static int locked_cards[APP_MAX_SEEDS], locked_count, missing_locked;
 static int preset_ready, unsupported_preset, unsupported_mode;
 /* v189：生存续战选卡。置位时保留上一轮卡组、不自动铺卡、不跳过选择。 */
@@ -221,30 +225,10 @@ static const char *category_labels[] = {"杂交","原版","升级","特殊"};
  *      红眼毁灭菇/冰火裂荚机枪射手）
  * 以前「原版」页直接吃广义标签，这 20 株就混进了原版页。现在按狭义 49 株
  * 判定：狭义内的留在「原版」，狭义外的 Original 条目改归「杂交」。 */
-static const char *const NARROW_ORIGINAL_EXTRA[] = {
-    /* 坚果保龄球：WallnutBowling 小游戏里的原版卡，不在 49 株列表内，
-     * 但它确实是原版内容，留在「原版」页。 */
-    "PlantWallnutBowling",
-};
-static int narrow_original[TD_PLANT_COUNT];   /* 按 TD_PLANTS 下标，1=狭义原版 */
-static int narrow_original_ready;
-static void ensure_narrow_original(void) {
-    if (narrow_original_ready) return;
-    memset(narrow_original,0,sizeof(narrow_original));
-    for(int i=0;i<PACKET_ALL_COUNT;++i) {
-        const PacketCategoryEntry *e=packet_entry_at(i);
-        if(strcmp(e->bank,"OriginalPlant")||strcmp(e->category,"Original")) continue;
-        for(int k=0;k<TD_PLANT_COUNT;k++) if(!strcmp(TD_PLANTS[k].saveName,e->name)) { narrow_original[k]=1; break; }
-    }
-    for(unsigned x=0;x<sizeof(NARROW_ORIGINAL_EXTRA)/sizeof(NARROW_ORIGINAL_EXTRA[0]);++x)
-        for(int k=0;k<TD_PLANT_COUNT;k++) if(!strcmp(TD_PLANTS[k].saveName,NARROW_ORIGINAL_EXTRA[x])) narrow_original[k]=1;
-    narrow_original_ready=1;
-}
+/* v384：狭义原版判定统一走 plant_sources.c，选卡「原版」页、模仿者灰层、
+ * 原版卡槽（app.c 的卡组整理）共用同一份口径，不再各抄一份。 */
 static int is_narrow_original(const char *name) {
-    if(!name)return 0;
-    ensure_narrow_original();
-    for(int k=0;k<TD_PLANT_COUNT;k++) if(!strcmp(TD_PLANTS[k].saveName,name)) return narrow_original[k];
-    return 0;
+    return plant_is_narrow_original(name);
 }
 /* v311：「升级」页装的卡（紫卡升级语义）—— 判据只有一条：
  * gameplay/plant_behavior.c 的两张底座表（s_upgrade_base[] / s_dual_base[]）
@@ -365,6 +349,41 @@ static float pick_slot_x(int capacity,int index) {
     float step=pick_slot_step(capacity);
     float content=38.0f+(float)(capacity-1)*step;
     return 78.0f+(pick_bar_width(capacity)-content)*0.5f+(float)index*step;
+}
+/* ---- v384（用户）：原版卡槽 ------------------------------------------------
+ * 独立于普通卡槽（app.orig_picked[]），只收狭义原版植物；UI 复用普通卡槽
+ * 那一套（同一条 slot_bar 底图 + 同款 38x50 卡位），区别只是格数 = 商店买
+ * 了几份（0/1/2）。摆在普通卡槽正右侧，上下居中对齐、左右紧邻。 */
+static float pick_orig_bar_width(int ocap) {
+    if (ocap < 1) return 0.0f;
+    return (float)ocap * pick_slot_step(ocap) + 12.0f;
+}
+static float pick_orig_bar_x(int capacity) {
+    return 78.0f + pick_bar_width(capacity);
+}
+static float pick_orig_slot_x(int capacity, int ocap, int index) {
+    float step = pick_slot_step(ocap);
+    float content = 38.0f + (float)(ocap - 1) * step;
+    return pick_orig_bar_x(capacity) + (pick_orig_bar_width(ocap) - content) * 0.5f
+           + (float)index * step;
+}
+/* ---- v389（用户）：底座卡槽 ------------------------------------------------
+ * 独立于普通卡槽（app.base_picked[]），只收底座类植物（花盆/莲叶/盛水陶盆
+ * 家族，plant_sources.c 的 plant_is_base）；UI 复用普通卡槽那一套（同一条
+ * slot_bar 底图 + 同款 38x50 卡位），格数 = 商店买了几份（0/1）。摆在原版
+ * 卡槽正右侧，上下居中对齐、左右紧邻。 */
+static float pick_base_bar_width(int bcap) {
+    if (bcap < 1) return 0.0f;
+    return (float)bcap * pick_slot_step(bcap) + 12.0f;
+}
+static float pick_base_bar_x(int capacity, int ocap) {
+    return pick_orig_bar_x(capacity) + pick_orig_bar_width(ocap);
+}
+static float pick_base_slot_x(int capacity, int ocap, int bcap, int index) {
+    float step = pick_slot_step(bcap);
+    float content = 38.0f + (float)(bcap - 1) * step;
+    return pick_base_bar_x(capacity, ocap) + (pick_base_bar_width(bcap) - content) * 0.5f
+           + (float)index * step;
 }
 static const char *bank_name(void) {
     const char *n=app_level()->packetBankType;
@@ -533,6 +552,44 @@ static void filter_available(void) {
         if(!duplicate)app.picked[out++]=type;
     }
     app.picked_count=out;
+    /* v384：原版卡槽同样过滤 —— 必须是狭义原版、在当前卡池且未解锁放行、
+     * 未与普通卡槽重复，且不超过已购格数。 */
+    {
+        int ocap=app_orig_slot_capacity(), oout=0;
+        for(int i=0;i<app.orig_picked_count;i++) {
+            int type=app.orig_picked[i];
+            if(oout>=ocap) break;
+            if(type<1 || type>TD_PLANT_COUNT) continue;
+            if(!is_narrow_original(TD_PLANTS[type-1].saveName)) continue;
+            if(!available_in_bank(type)) continue;
+            if(picked_has(type)) continue;
+            int dup=0;
+            for(int j=0;j<oout;j++) if(app.orig_picked[j]==type) { dup=1; break; }
+            if(dup) continue;
+            app.orig_picked[oout++]=type;
+        }
+        app.orig_picked_count=oout;
+        for(int i=oout;i<APP_ORIG_SEEDS_MAX;i++) app.orig_picked[i]=0;
+    }
+    /* v389：底座卡槽同样过滤 —— 必须是底座类植物（花盆/莲叶/盛水陶盆家族）、
+     * 在当前卡池且未解锁放行、未与其它卡槽重复，且不超过已购格数。 */
+    {
+        int bcap=app_base_slot_capacity(), bout=0;
+        for(int i=0;i<app.base_picked_count;i++) {
+            int type=app.base_picked[i];
+            if(bout>=bcap) break;
+            if(type<1 || type>TD_PLANT_COUNT) continue;
+            if(!plant_is_base(TD_PLANTS[type-1].saveName)) continue;
+            if(!available_in_bank(type)) continue;
+            if(picked_has(type) || orig_has(type)) continue;
+            int dup=0;
+            for(int j=0;j<bout;j++) if(app.base_picked[j]==type) { dup=1; break; }
+            if(dup) continue;
+            app.base_picked[bout++]=type;
+        }
+        app.base_picked_count=bout;
+        for(int i=bout;i<APP_BASE_SEEDS_MAX;i++) app.base_picked[i]=0;
+    }
     if(!have_imit) imitater_target=0;
     apply_locked_cards();
 }
@@ -651,26 +708,29 @@ static int packet_tab_of(int type) {
     }
     return 0;
 }
-static void fly_to_bar(int raw,float gx,float gy,int slot) {
-    float sx=pick_slot_x(app_seed_capacity(),slot);
+static void fly_to_bar_x(int raw,float gx,float gy,float sx) {
     fly_add(raw,1,0, gx,gy,CW,CH,1.0f, sx,14.0f,38.0f,50.0f,0.0f, FLY_UP_TIME);
 }
-static void fly_from_grid(int raw,int slot) {
+static void fly_from_grid_to(int raw,float sx) {
     float gx,gy;
     if(!grid_slot_of(PICK_TYPE(raw),&gx,&gy)) return;
-    fly_to_bar(raw,gx,gy,slot);
+    fly_to_bar_x(raw,gx,gy,sx);
 }
 /* 灰层选完目标：从灰卡自己的格位飞上去，途中保持灰阶。 */
 static void fly_from_imit_grid(int raw,int slot) {
+    float sx=pick_slot_x(app_seed_capacity(),slot);
     for(int i=0;i<PAGE_SIZE;i++)
         if(imit_index_at(i)==PICK_TYPE(raw)-1) {
-            fly_to_bar(raw,X0+(float)(i%PICK_COLS)*DX,Y0+(float)(i/PICK_COLS)*DY,slot);
+            fly_to_bar_x(raw,X0+(float)(i%PICK_COLS)*DX,Y0+(float)(i/PICK_COLS)*DY,sx);
             return;
         }
 }
-static void fly_back(int raw,int slot) {
+static void fly_back(int raw,int slot,int orig) {
     int type=PICK_TYPE(raw), gray=PICK_IS_IMITATER(raw);
-    float sx=pick_slot_x(app_seed_capacity(),slot), gx,gy;
+    /* v389：orig 传 2 表示底座卡槽（1 = 原版卡槽，0 = 普通卡槽）。 */
+    float sx=orig==2?pick_base_slot_x(app_seed_capacity(),app_orig_slot_capacity(),app_base_slot_capacity(),slot)
+             :orig?pick_orig_slot_x(app_seed_capacity(),app_orig_slot_capacity(),slot)
+                 :pick_slot_x(app_seed_capacity(),slot), gx,gy;
     if(!gray && grid_slot_of(type,&gx,&gy)) {          /* 原格位还看得见：滑回去 */
         fly_add(raw,0,0, sx,14.0f,38.0f,50.0f,0.0f, gx,gy,CW,CH,1.0f, FLY_BACK_TIME);
         return;
@@ -732,6 +792,21 @@ static void fly_draw(void) {
               draw_text(x+3.0f,y+40.0f+5.0f*ins,1.2f,RGBA8(30,25,15,a),cost); } } }
     }
 }
+static int picked_has(int type) {
+    for (int i=0;i<app.picked_count;++i)
+        if (!PICK_IS_IMITATER(app.picked[i]) && app.picked[i]==type) return 1;
+    return 0;
+}
+static int orig_has(int type) {
+    for (int i=0;i<app.orig_picked_count;++i)
+        if (app.orig_picked[i]==type) return 1;
+    return 0;
+}
+static int base_has(int type) {
+    for (int i=0;i<app.base_picked_count;++i)
+        if (app.base_picked[i]==type) return 1;
+    return 0;
+}
 static void toggle(int index) {
     if(index<0) return;
     int type=index+1;
@@ -739,20 +814,48 @@ static void toggle(int index) {
     /* 只和非模仿卡比较：模仿卡占同一个槽位但语义不同 */
     for(int j=0;j<app.picked_count;j++)
         if(!PICK_IS_IMITATER(app.picked[j]) && app.picked[j]==type) {
-            fly_back(app.picked[j],j);   /* v99 取消：先起动画再挪数组，否则槽位已经变了 */
+            fly_back(app.picked[j],j,0);   /* v99 取消：先起动画再挪数组，否则槽位已经变了 */
             for(int k=j;k+1<app.picked_count;k++) app.picked[k]=app.picked[k+1];
             app.picked_count--; return;
         }
+    for(int j=0;j<app.orig_picked_count;j++)
+        if(app.orig_picked[j]==type) {
+            fly_back(app.orig_picked[j],j,1);
+            for(int k=j;k+1<app.orig_picked_count;k++) app.orig_picked[k]=app.orig_picked[k+1];
+            app.orig_picked_count--; return;
+        }
+    for(int j=0;j<app.base_picked_count;j++)
+        if(app.base_picked[j]==type) {
+            fly_back(app.base_picked[j],j,2);
+            for(int k=j;k+1<app.base_picked_count;k++) app.base_picked[k]=app.base_picked[k+1];
+            app.base_picked_count--; return;
+        }
+    int ocap=app_orig_slot_capacity();
+    const char *name=TD_PLANTS[type-1].saveName;
+    /* v384：狭义原版植物优先进原版卡槽（有空格时），满了再排普通卡槽。 */
+    if(is_narrow_original(name) && app.orig_picked_count<ocap) {
+        int slot=app.orig_picked_count;
+        app.orig_picked[app.orig_picked_count++]=type;
+        fly_from_grid_to(type,pick_orig_slot_x(app_seed_capacity(),ocap,slot));
+        return;
+    }
+    /* v389：底座类植物（花盆/莲叶/盛水陶盆家族）优先进底座卡槽（有空格时），
+     * 满了再排普通卡槽。 */
+    int bcap=app_base_slot_capacity();
+    if(plant_is_base(name) && app.base_picked_count<bcap) {
+        int slot=app.base_picked_count;
+        app.base_picked[app.base_picked_count++]=type;
+        fly_from_grid_to(type,pick_base_slot_x(app_seed_capacity(),ocap,bcap,slot));
+        return;
+    }
     if(app.picked_count<app_seed_capacity()) {
         int slot=app.picked_count;
         app.picked[app.picked_count++]=type;
-        fly_from_grid(type,slot);        /* v99 选中：从网格格位滑上候选栏 */
+        fly_from_grid_to(type,pick_slot_x(app_seed_capacity(),slot));  /* 选中：从网格格位滑上候选栏 */
     }
 }
 static int selected(int type) {
-    for(int i=0;i<app.picked_count;i++)
-        if(!PICK_IS_IMITATER(app.picked[i]) && app.picked[i]==type) return 1;
-    return 0;
+    return picked_has(type) || orig_has(type) || base_has(type);
 }
 /* 模仿卡在 picked[] 里最多一张。设新目标时原地替换，不额外占槽位。 */
 static int imitater_slot(void) {
@@ -806,7 +909,7 @@ static void setup_auto_choose(void) {
         cards[count++]=type;
     }
     if(!count) return;
-    app.picked_count=0;
+    app.picked_count=0; app.orig_picked_count=0; app.base_picked_count=0;
     apply_locked_cards();
     for(int i=0;i<count && app.picked_count<app_seed_capacity();++i)
         if(!is_locked(cards[i])) app.picked[app.picked_count++]=cards[i];
@@ -858,7 +961,7 @@ void pick_leave(void) {
 }
 #define PICK_CARD_HOLD_SEC 0.45f
 static struct {
-    int active, pinned, index, slot, tray, x, y, canceled, zombie;
+    int active, pinned, index, slot, tray, tray_orig, x, y, canceled, zombie;
     float age;
 } card_hold;
 
@@ -881,8 +984,34 @@ static int pick_card_touch(float dt) {
             int raw = app.picked[i];
             if (ui_hit_rect(inp.tap_x, inp.tap_y, pick_slot_x(app_seed_capacity(), i), 14, 38, 50)) {
                 card_hold.active = card_hold.tray = 1;
+                card_hold.tray_orig = 0;
                 card_hold.zombie = PICK_IS_ZOMBIE(raw);
                 card_hold.index = card_hold.zombie ? PICK_ZOMBIE_TYPE(raw) : PICK_TYPE(raw) - 1;
+                card_hold.slot = i;
+                break;
+            }
+        }
+        for (int i = 0; !imit_picking && !card_hold.active && i < app.orig_picked_count; ++i) {
+            int raw = app.orig_picked[i];
+            if (ui_hit_rect(inp.tap_x, inp.tap_y,
+                    pick_orig_slot_x(app_seed_capacity(), app_orig_slot_capacity(), i), 14, 38, 50)) {
+                card_hold.active = card_hold.tray = 1;
+                card_hold.tray_orig = 1;
+                card_hold.zombie = 0;
+                card_hold.index = PICK_TYPE(raw) - 1;
+                card_hold.slot = i;
+                break;
+            }
+        }
+        /* v389：底座卡槽同款触摸。tray_orig 记 2 表示这条槽。 */
+        for (int i = 0; !imit_picking && !card_hold.active && i < app.base_picked_count; ++i) {
+            int raw = app.base_picked[i];
+            if (ui_hit_rect(inp.tap_x, inp.tap_y,
+                    pick_base_slot_x(app_seed_capacity(), app_orig_slot_capacity(), app_base_slot_capacity(), i), 14, 38, 50)) {
+                card_hold.active = card_hold.tray = 1;
+                card_hold.tray_orig = 2;
+                card_hold.zombie = 0;
+                card_hold.index = PICK_TYPE(raw) - 1;
                 card_hold.slot = i;
                 break;
             }
@@ -914,8 +1043,19 @@ static int pick_card_touch(float dt) {
     if (inp.tap_released && !card_hold.canceled && card_hold.age < PICK_CARD_HOLD_SEC) {
         if (card_hold.tray) {
             int slot = card_hold.slot;
-            for (int i = slot + 1; i < app.picked_count; ++i) app.picked[i - 1] = app.picked[i];
-            --app.picked_count;
+            if (card_hold.tray_orig == 1) {
+                for (int i = slot + 1; i < app.orig_picked_count; ++i) app.orig_picked[i - 1] = app.orig_picked[i];
+                --app.orig_picked_count;
+                app.orig_picked[app.orig_picked_count] = 0;
+            } else if (card_hold.tray_orig == 2) {
+                /* v389：底座卡槽的卡短按移除。 */
+                for (int i = slot + 1; i < app.base_picked_count; ++i) app.base_picked[i - 1] = app.base_picked[i];
+                --app.base_picked_count;
+                app.base_picked[app.base_picked_count] = 0;
+            } else {
+                for (int i = slot + 1; i < app.picked_count; ++i) app.picked[i - 1] = app.picked[i];
+                --app.picked_count;
+            }
         } else if (card_hold.zombie) {
             /* A short tap on a preview zombie has no selection side effect. */
         } else if (imit_picking) {
@@ -952,8 +1092,11 @@ static void draw_card_hold_info(void) {
     const char *desc = plant_intro_desc(p->saveName);
     if (!desc || !*desc) desc = "暂无描述";
     const int slot = card_hold.slot;
-    const float card_x = card_hold.tray ? pick_slot_x(app_seed_capacity(), slot)
-                                        : X0 + (slot % PICK_COLS) * DX;
+    const float card_x = card_hold.tray
+        ? (card_hold.tray_orig
+            ? pick_orig_slot_x(app_seed_capacity(), app_orig_slot_capacity(), slot)
+            : pick_slot_x(app_seed_capacity(), slot))
+        : X0 + (slot % PICK_COLS) * DX;
     const float card_y = card_hold.tray ? 14.0f : Y0 + (slot / PICK_COLS) * DY;
     const float card_w = card_hold.tray ? 38.0f : CW;
     const float card_h = card_hold.tray ? 50.0f : CH;
@@ -1010,7 +1153,7 @@ void pick_enter(void) {
     }
     s_selected_card_prewarm_cursor=0;
     focus=page=view=phase=category=card_group=0; phase_time=view_time=preview_time=imitater_notice=0; entry_return_from=entry_right_offset();
-    if(!keep) app.picked_count=0;
+    if(!keep) { app.picked_count=0; app.orig_picked_count=0; app.base_picked_count=0; }
     imit_picking=0; imitater_target=0; imit_page=imit_focus=0;
     fly_clear();
     rebuild_category();
@@ -1026,7 +1169,7 @@ void pick_enter(void) {
     int conveyor_ready=mode && !strcmp(mode->method,"Conveyor") &&
         conveyor_level_supported(conveyor_level_config(mode->level));
     unsupported_mode = !mode || (strcmp(mode->method,"Choose") && strcmp(mode->method,"Preset") && !rain_ready && !conveyor_ready);
-    if(rain_ready || conveyor_ready) { app.picked_count=0; preset_ready=1; }
+    if(rain_ready || conveyor_ready) { app.picked_count=0; app.orig_picked_count=0; app.base_picked_count=0; preset_ready=1; }
     if(!preset_ready && !unsupported_mode && !keep) setup_auto_choose();
     if(keep) {
         /* 续战必须停在可编辑的选择态：不自动铺卡、不因卡池少而
@@ -1127,11 +1270,14 @@ void pick_update(float dt) {
     /* Once the selected deck is committed, request only its first animation
      * pages while the camera retracts and Ready/Set/Plants plays (phases 3/5/4).
      * png_sprite_cache_prepare() in main handles the bounded actual decoding. */
-    if((phase==3||phase==5||phase==4) &&
-       s_selected_card_prewarm_cursor<app.picked_count) {
-        int type=app.picked[s_selected_card_prewarm_cursor++];
-        if(type>=1&&type<=TD_PLANT_COUNT)
-            plant_sprite_prefetch(TD_PLANTS[type-1].saveName,0);
+    if((phase==3||phase==5||phase==4)) {
+        int all[APP_MAX_SEEDS];
+        int total=app_pick_all(all);
+        if(s_selected_card_prewarm_cursor<total) {
+            int type=all[s_selected_card_prewarm_cursor++];
+            if(type>=1&&type<=TD_PLANT_COUNT)
+                plant_sprite_prefetch(TD_PLANTS[type-1].saveName,0);
+        }
     }
     if (phase != 2) return;
     if (unsupported_mode || unsupported_preset) {
@@ -1206,10 +1352,31 @@ void pick_update(float dt) {
             if(ui_hit_rect(inp.tap_x,inp.tap_y,pick_slot_x(app_seed_capacity(),i),14,38,50)) {
                 /* Locked level cards must not be removable by this shortcut. */
                 if(!is_locked(app.picked[i])) {
-                    fly_back(app.picked[i],i);   /* v99 取消同样有回程动画 */
+                    fly_back(app.picked[i],i,0);   /* v99 取消同样有回程动画 */
                     for(int j=i;j+1<app.picked_count;j++)app.picked[j]=app.picked[j+1];
                     --app.picked_count;
                 }
+                return;
+            }
+        }
+        for(int i=0;i<app.orig_picked_count;i++) {
+            if(ui_hit_rect(inp.tap_x,inp.tap_y,
+                    pick_orig_slot_x(app_seed_capacity(),app_orig_slot_capacity(),i),14,38,50)) {
+                fly_back(app.orig_picked[i],i,1);
+                for(int j=i;j+1<app.orig_picked_count;j++)app.orig_picked[j]=app.orig_picked[j+1];
+                --app.orig_picked_count;
+                app.orig_picked[app.orig_picked_count]=0;
+                return;
+            }
+        }
+        /* v389：底座卡槽同款点击移除。 */
+        for(int i=0;i<app.base_picked_count;i++) {
+            if(ui_hit_rect(inp.tap_x,inp.tap_y,
+                    pick_base_slot_x(app_seed_capacity(),app_orig_slot_capacity(),app_base_slot_capacity(),i),14,38,50)) {
+                fly_back(app.base_picked[i],i,2);
+                for(int j=i;j+1<app.base_picked_count;j++)app.base_picked[j]=app.base_picked[j+1];
+                --app.base_picked_count;
+                app.base_picked[app.base_picked_count]=0;
                 return;
             }
         }
@@ -1226,9 +1393,9 @@ void pick_update(float dt) {
         if(ui_hit_rect(inp.tap_x,inp.tap_y,39,105,22,22)&&page>0){page--;focus=0;return;}
         if(ui_hit_rect(inp.tap_x,inp.tap_y,111,105,22,22)&&page+1<pages()){page++;focus=0;return;}
         if(ui_hit_rect(inp.tap_x,inp.tap_y,206,490,130,29)) {restore_available();return;}
-        if(ui_hit_rect(inp.tap_x,inp.tap_y,373,490,130,29)&&app.picked_count && !missing_locked) {app_remember_cards();phase=3;phase_time=0;return;}
+        if(ui_hit_rect(inp.tap_x,inp.tap_y,373,490,130,29)&&(app.picked_count||app.orig_picked_count||app.base_picked_count) && !missing_locked) {app_remember_cards();phase=3;phase_time=0;return;}
     }
-    if((inp.pressed&SCE_CTRL_START)&&app.picked_count && !missing_locked) {app_remember_cards();phase=3;phase_time=0;return;}
+    if((inp.pressed&SCE_CTRL_START)&&(app.picked_count||app.orig_picked_count||app.base_picked_count) && !missing_locked) {app_remember_cards();phase=3;phase_time=0;return;}
     if(inp.pressed&SCE_CTRL_CIRCLE) app_goto(SCENE_SELECT);
 }
 /* v97 灰色选择层：界面其余部分完全保持原样，只把网格里「待模仿的植物卡」
@@ -1388,6 +1555,44 @@ void pick_draw(void) {
     float slot_w=38.0f;
     texture(sun_panel,11,0,67,75);
     texture(slot_bar,78,0,pick_bar_width(capacity),75);
+    /* v384：原版卡槽条紧贴普通卡槽右边，上下居中对齐（同 y / 同 75 高），
+     * 复用同一条 PickerSlotBar.png，只是格数等于已购份数 0..2。 */
+    int ocap=app_orig_slot_capacity();
+    if(ocap>0) {
+        float obx=pick_orig_bar_x(capacity), obw=pick_orig_bar_width(ocap);
+        texture(slot_bar,obx,0,obw,75);
+        for(int i=0;i<ocap;i++) {
+            float x=pick_orig_slot_x(capacity,ocap,i);
+            texture(slot,x,14,slot_w,50);
+            if(i<app.orig_picked_count && !fly_covers(app.orig_picked[i])) {
+                int raw=app.orig_picked[i], type=PICK_TYPE(raw);
+                const TowerDefensePlantRow *p=&TD_PLANTS[type-1];
+                texture(is_upgrade_card(type)&&upgrade_card?upgrade_card:card,x,14,slot_w,50);
+                draw_card_art(p,x+1.5f,19.0f,35.0f);
+                char cost[16];snprintf(cost,sizeof(cost),"%d",p->cost);
+                draw_text(x+3.0f,54.0f,1.2f,RGBA8(30,25,15,255),cost);
+            }
+        }
+    }
+    /* v389：底座卡槽条紧贴原版卡槽条右边，上下居中对齐（同 y / 同 75 高），
+     * 复用同一条 PickerSlotBar.png，只是格数等于已购份数 0..1。 */
+    int bcap=app_base_slot_capacity();
+    if(bcap>0) {
+        float bbx=pick_base_bar_x(capacity,ocap), bbw=pick_base_bar_width(bcap);
+        texture(slot_bar,bbx,0,bbw,75);
+        for(int i=0;i<bcap;i++) {
+            float x=pick_base_slot_x(capacity,ocap,bcap,i);
+            texture(slot,x,14,slot_w,50);
+            if(i<app.base_picked_count && !fly_covers(app.base_picked[i])) {
+                int raw=app.base_picked[i], type=PICK_TYPE(raw);
+                const TowerDefensePlantRow *p=&TD_PLANTS[type-1];
+                texture(is_upgrade_card(type)&&upgrade_card?upgrade_card:card,x,14,slot_w,50);
+                draw_card_art(p,x+1.5f,19.0f,35.0f);
+                char cost[16];snprintf(cost,sizeof(cost),"%d",p->cost);
+                draw_text(x+3.0f,54.0f,1.2f,RGBA8(30,25,15,255),cost);
+            }
+        }
+    }
     char sun_value[32];snprintf(sun_value,sizeof(sun_value),"%d",battle_current_sun());
     draw_impact_number(46,55,15,RGBA8(0,0,0,255),sun_value,1);
     for(int i=0;i<capacity;i++) {

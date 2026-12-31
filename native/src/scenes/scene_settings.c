@@ -11,7 +11,7 @@
 #include "profile.h"
 #include "pvz_nav_button.h"
 static vita2d_texture *panel,*slot,*knob,*help;
-enum { FOCUS_MUSIC, FOCUS_SFX, FOCUS_DIFFICULTY, FOCUS_BACK, FOCUS_COUNT };
+enum { FOCUS_MUSIC, FOCUS_SFX, FOCUS_DIFFICULTY, FOCUS_SWAP, FOCUS_BACK, FOCUS_COUNT };
 static const char *const difficulty_labels[] = {"0", "1", "2", "3"};
 static const char *const difficulty_names[] = {"休闲难度", "简单难度", "普通难度", "困难难度"};
 #define DIFFICULTY_X 400
@@ -83,6 +83,12 @@ static void choose_difficulty(int tier){
  if(!audio_settings_save())failed=3;
 }
 static void touch_volume(int x){int v=(x-400)*255/180;set(drag,v);}
+/* v376：交换 A、B 键。开关本身在输入层统一生效；立即落盘。 */
+static void toggle_face_swap(void){
+ audio_settings_set_face_swap(!audio_settings_face_swap());
+ audio_sfx_play("ButtonPress");
+ if(!audio_settings_save())failed=3;
+}
 void options_update(float dt){
  if(failed>0)failed-=dt;
  if(inp.pressed&(SCE_CTRL_CIRCLE|SCE_CTRL_START)){back();return;}
@@ -90,12 +96,14 @@ void options_update(float dt){
  if(input_repeat(SCE_CTRL_DOWN))focus=(focus+1)%FOCUS_COUNT;
  int dx=input_repeat(SCE_CTRL_RIGHT)-input_repeat(SCE_CTRL_LEFT);
  if(focus==FOCUS_DIFFICULTY && dx)choose_difficulty(audio_settings_difficulty()+dx);
+ if(focus==FOCUS_SWAP && dx)toggle_face_swap();
  if(focus<FOCUS_DIFFICULTY){
   if(dx){set(focus,audio_settings_volume(focus)+dx*13);if(focus==1)audio_sfx_play("ButtonPress");}
  }
  if(inp.pressed&SCE_CTRL_CROSS){
   if(focus==FOCUS_BACK){back();return;}
-  if(focus==FOCUS_DIFFICULTY)choose_difficulty((audio_settings_difficulty()+1)%4);
+  if(focus==FOCUS_SWAP)toggle_face_swap();
+  else if(focus==FOCUS_DIFFICULTY)choose_difficulty((audio_settings_difficulty()+1)%4);
   else {
    int v=audio_settings_volume(focus);
    set(focus,v?0:unmuted[focus]);
@@ -104,6 +112,7 @@ void options_update(float dt){
  }
  if(inp.tap){
   if(ui_hit_rect(inp.tap_x,inp.tap_y,380,416,200,52)){back();return;}
+  if(ui_hit_rect(inp.tap_x,inp.tap_y,324,312,300,24)){focus=FOCUS_SWAP;toggle_face_swap();return;}
   for(int tier=0;tier<4;tier++){
    int x=DIFFICULTY_X+tier*DIFFICULTY_STEP;
    if(!ui_hit_rect(inp.tap_x,inp.tap_y,x,DIFFICULTY_Y,DIFFICULTY_WIDTH,DIFFICULTY_HEIGHT))continue;
@@ -141,9 +150,13 @@ void options_draw(void){
   pvz_nav_button(DIFFICULTY_X+i*DIFFICULTY_STEP,DIFFICULTY_Y,DIFFICULTY_WIDTH,
                  DIFFICULTY_HEIGHT,difficulty_labels[i],i==tier);
  text(430,294,17,difficulty_names[tier],difficulty_color);
- text(385,334,15,"↑↓选择   ←→调节   ×切换",RGBA8(220,220,220,255));
- text(434,360,15,"设置自动保存",RGBA8(190,190,195,255));
- if(failed>0)text(395,384,16,"保存失败，请重试",RGBA8(255,160,130,255));
+ /* v376：难度描述占 294..311，交换行排 313..331，下方各行相应顺延。 */
+ unsigned swap_color=focus==FOCUS_SWAP?RGBA8(255,231,139,255):RGBA8(224,224,224,255);
+ text(331,313,18,"交换 A、B 键",swap_color);
+ text(480,314,15,audio_settings_face_swap()?"○确认 ×取消":"×确认 ○取消",swap_color);
+ text(385,340,15,audio_settings_face_swap()?"↑↓选择   ←→调节   ○切换":"↑↓选择   ←→调节   ×切换",RGBA8(220,220,220,255));
+ text(434,364,15,"设置自动保存",RGBA8(190,190,195,255));
+ if(failed>0)text(395,388,16,"保存失败，请重试",RGBA8(255,160,130,255));
  pvz_nav_button(380,416,200,52,"返回主菜单",focus==FOCUS_BACK);
 }
 void help_enter(void){if(!help)help=asset_load_png("app0:assets/game/settings/help.png");}

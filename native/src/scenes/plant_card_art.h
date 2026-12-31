@@ -343,6 +343,7 @@ static const PlantCardArt PLANT_CARD_ART[] = {
     {"PlantTorchwoodStar", 192, 1344},
     {"PlantTorchwoodZ", 256, 1344},
     {"PlantUpgradebean", 320, 1344},
+    {"PlantGrowCoffeebean", 320, 1344},
     {"PlantVIPNutBowling", 384, 1344},
     {"PlantWallnutABC_A", 448, 1344},
     {"PlantWallnutABC_B", 512, 1344},

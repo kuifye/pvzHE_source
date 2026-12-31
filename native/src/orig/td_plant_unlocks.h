@@ -103,6 +103,7 @@ static const PlantUnlockReward PLANT_UNLOCK_REWARDS[] = {
     {"Level2_3", "PlantPuffShroomCluster"},
     {"Level2_3", "PlantPuffShroom"},
     {"Level2_4", "PlantStressShroom"},
+    {"Level2_4", "PlantPuffPot"},           /* v380（用户）：2-4 给 0 元小盆菇 */
     {"Level2_5", "PlantWinterMelonShroom"},
     {"Level2_6", "PlantGargantuarShroom"},
     {"Level2_7", "PlantIceSquash"},         /* 冰菇窝瓜（由 5-13 移来） */
@@ -150,9 +151,9 @@ static const PlantUnlockReward PLANT_UNLOCK_REWARDS[] = {
     {"Level5_10", "PlantTallnutUmbrella"},  /* 7-10 叶子高坚果 */
     {"Level5_11", "PlantPotatoStar"},       /* 7-11 土杨桃 */
     {"Level5_14", "PlantJewelBomb"},        /* 7-14 宝石炸弹 */
-    {"Level5_15", "PlantSunBean"},          /* 7-15 阳光豆 */
+    {"Level5_15", "PlantGrowCoffeebean"},          /* 7-15 成长咖啡豆（v380 替换阳光豆） */
     {"Level6_1", "PlantPotGarlic"},
-    {"Level6_10", "PlantMariGoldMagnet"},
+    {"Level6_9", "PlantMariGoldMagnet"},   /* v379：原 7-25 Level6_10 下线，奖励移到 7-24 */
     {"Level6_11", "PlantChomperPot"},
     {"Level6_12", "PlantWallnutSquash"},
     {"Level6_13", "PlantGloomSquash"},
@@ -321,7 +322,7 @@ static const PlantUnlockReward PLANT_UNLOCK_REWARDS[] = {
 	{ "Challenge_Level15_3", "PlantSpikeChomper" },
 	{ "Challenge_Level18_3", "PlantGarCobCannon" },
 	{ "Challenge_Level1_3", "PlantQueenSunFlower" },
-	{ "Challenge_Level9_3", "PlantVIPNutBowling" },
+	/* v380（用户）：VIPNutBowling 隐藏，移出 9-3 奖励表（植物行保留）。 */
 	{ "Challenge_Level_Diamond10_6", "PlantCoffeeSheild" },
 	{ "Challenge_Level_Diamond12_6", "PlantHypnoShroomGhost" },
 	{ "Challenge_Level_Diamond13_6", "PlantIceShroomGene" },

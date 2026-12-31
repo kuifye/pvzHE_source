@@ -382,21 +382,24 @@ static inline float sun_icon_cx(int conveyor_active) {
 #define GARLIC_POISON_SEC 3.0f
 #define GARLIC_POISON_DPS 8.0f
 
-/* 黄油忧郁菇出黄油的概率：每次攻击只抽一次签，命中则本次攻击（4 连爆）
- * 出黄油定身，不中则退化为与忧郁菇完全相同的普通 AOE 伤害。
- * 杂交版原版逆向往是「喷射玉米」，此处按用户要求改为「同忧郁菇伤害 + 15% 黄油」。 */
-#define BUTTER_GLOOM_CHANCE 0.15f
+/* v397（用户 2026-12-31）：黄油忧郁菇攻击方式与普通忧郁菇完全一致
+ * （同一套 4 连爆 AOE），附加 100% 黄油冻结——每次攻击命中的僵尸
+ * 都冻结 0.1 秒，不再 15% 抽签。原 BUTTER_GLOOM_CHANCE 宏随之移除。 */
 
-/* v208（维护者 2026-11-10）：黄油忧郁菇的黄油定身削到 0.5 秒。
+/* v397：黄油忧郁菇的黄油定身 0.1 秒。
  * 只作用于它自己的 4 连爆（melee_apply_butter）；玉米投手 / 汉堡射手 /
  * 黄油弹仍按 BUTTER_STUN_SEC（v213 起 2.5s）走，两条时长互不干扰。 */
-#define BUTTER_GLOOM_STUN_SEC 0.5f
+#define BUTTER_GLOOM_STUN_SEC 0.1f
 
 /* v215 玉米卷迫击炮（PlantCabbageCob）落点黄油：每只僵尸独立抽 10%，
  * 定身 4 秒。与普通黄油弹的 BUTTER_STUN_SEC(2.5s)、黄油忧郁菇的 0.5s
  * 是三条互不相干的口径，别合并。 */
 #define CABBAGE_COB_BUTTER_CHANCE 0.10f
 #define CABBAGE_COB_BUTTER_SEC    4.0f
+/* v372（用户 2026-12-31）：玉米卷迫击炮没抽中黄油的「普通炮弹」，
+ * 落点格除 AOE 伤害外再走黄油通道短暂定身 0.3 秒（纯定身、无减速尾巴）；
+ * 黄油弹仍按 10% / 4 秒定身，两条控制取 max 互不覆盖。 */
+#define CABBAGE_COB_STUN_SEC      0.3f
 /* v215 川菜投手（PlantJalapult）落点火焰：10% 概率、500 伤害、只烧落点格。 */
 #define JALAPULT_FIRE_CHANCE      0.10f
 #define JALAPULT_FIRE_DMG         500.0f
@@ -449,9 +452,11 @@ static inline float sun_icon_cx(int conveyor_active) {
  *
  * 冻结结束由 zombie_try_frozen() 补一段 FREEZE_SLOW_SEC 的强减速，
  * 与「溅射到的强减速」同源，观感上是「冻住 -> 化开后还冷一会儿」。 */
-#define WMX_SPLASH_DMG        40.0f
-#define WMX_FREEZE_CHANCE      0.15f
+#define WMX_SPLASH_DMG        60.0f
+#define WMX_FREEZE_CHANCE      0.50f   /* v386：冻结 1 秒的概率 50% */
 #define WMX_FREEZE_SEC          1.0f
+#define WMX_FREEZE_LONG_CHANCE 0.15f   /* v386：冻结 3 秒的概率 15% */
+#define WMX_FREEZE_LONG_SEC     3.0f
 
 /* v315 爆米花投手：Popcorn / IcePopcorn 的落点范围伤。
  * 原作两枚 .tres 都写 useRange=true / rangeSize=(1.5,1.5) /
@@ -551,7 +556,9 @@ static inline float sun_icon_cx(int conveyor_active) {
 #define MAG_STRIP_RATE       0.20f
 #define MAG_DMG_STRIKE       60.0f   /* 80%：普通砸击（护甲先扣） */
 #define MAG_DMG_STRIP        20.0f   /* 20%：剥甲之后只打本体 20 */
-#define MAG_DMG_FLAT         20.0f   /* 普通投掷（标准投手弹道）：撞一下 20 */
+#define MAG_DMG_FLAT         35.0f   /* v386 普通投掷（标准投手弹道）：20 -> 35 */
+#define MAG_DMG_HEAVY        40.0f   /* v386：血量 > MAG_HEAVY_HP 的无铁器目标也走磁吸特效 */
+#define MAG_HEAVY_HP        500.0f   /* v386：触发磁力特效的高血量阈值 */
 #define MAG_SPIN              9.0f
 
 /* ---------------- 池容量（决定数组长度，改这里即可） ---------------- */
@@ -777,7 +784,8 @@ enum {
 #define TD_SLOT_LILYPAD  3   /* 莲叶类（PlantLilyPad 等，gridOverrideType=5） */
 #define TD_SLOT_WATER    4   /* 水生植物（睡莲/海蘑菇/缠绕水草…） */
 #define TD_SLOT_SURROUND 5   /* 保护类（南瓜系列，plantGridType=[7]） */
-#define TD_SLOT_COUNT    6
+#define TD_SLOT_RELIFE   6   /* 生命重塑者（v378：独立浮层，无视地形/门禁/占位） */
+#define TD_SLOT_COUNT    7
 
 /* ---- 植物绘制层次（底 -> 顶）----
  *
@@ -1218,7 +1226,23 @@ typedef struct {
 	 * 存档影响同 v301/v307/v310/v332：CkptHeader.game_size 逐字节比对，
 	 * 旧断点档直接作废但不会错位读；整块 memcpy 序列化，无需改存档代码。 */
 	float medic_t;
+
+	/* ---- v382 禁忌咖啡豆 BuffTabooBean（原作 TowerDefenseCharacterBuffTabooBean）
+	 * 禁忌咖啡豆崩解爆炸时给同格每株植物套上：
+	 *   time = 35.0，攻速 ×5（character.timeScale *= 5.0），
+	 *   产阳光时间流速 ×3（produceTimeScaleValue），
+	 *   整帧染深灰 FrameMeshColorMultiplier=(0.359,0.359,0.359)，
+	 *   最后 5 秒闪烁（blink），到期 character.Destroy() + CraterCreate()。
+	 * taboo_t = 剩余秒数；0 = 无 buff。常数见下方 PLANT_TABOO_*。 */
+	float taboo_t;
 } Plant;
+
+/* v382 禁忌咖啡豆 BuffTabooBean 常数（逐字段取自 TowerDefenseCharacterBuffTabooBean.cs）。 */
+#define PLANT_TABOO_SEC          35.0f
+#define PLANT_TABOO_ATTACK_MULT   5.0f
+#define PLANT_TABOO_PRODUCE_MULT  3.0f
+#define PLANT_TABOO_BLINK_SEC     5.0f
+#define PLANT_TABOO_TINT_R        0.359f
 
 /* v340：烈焰毁灭菇爆炸后的 5 秒冷冻免疫窗口。
  * 只判时间，不判植物种类；豁免范围 = freeze / cold_t / cold_weak_t
@@ -1577,6 +1601,11 @@ typedef struct {
 	/* v171：本只僵尸当前燃烧的每秒伤害。点燃豌豆 FirePeaS=40，
 	 * 女王火豌豆 FirePea=10（3 秒合计 30，v216 平衡性调整）；0 走 BURN_DPS 兜底。 */
 	float burn_dps;
+	/* v382（用户「向日葵女王的范围 AOE 灼烧可以叠加」）：当前燃烧的层数。
+	 * 女王火豌豆每次命中（直击 + 同格溅射）叠一层；每层贡献 burn_dps，
+	 * 总伤害 = burn_dps * burn_layers（线性累加、不设硬上限）。
+	 * 其它火源走 zombie_apply_burn_vals()：Refresh 语义，把层数重置为 1。 */
+	int   burn_layers;
 	/* v242：离散跳伤（仅火炬版 FirePeaS 用）。burn_tick_dmg>0 走离散：
 	 * 每 burn_tick_int 秒结算一次 burn_tick_dmg，共 burn_ticks_total 次；
 	 * 0（默认）走旧连续 dps*dt（女王/向日葵仍用连续）。 */
@@ -1961,6 +1990,7 @@ typedef struct {
 	int frozen_weak;   /* v175：1 = 命中给僵尸挂弱冰冻（而非普通冰减速） */
 	int fire;
 	int butter;       /* 1 = 黄油弹：命中后给僵尸挂 BuffButter（定身 8 秒） */
+	int snow_butter;  /* v375 寒冰投射手专用黄油：1s 纯定身 + 结束后 3s 强减速 */
 	/* 1 = 这一发打得中空中单位。
 	 * 原作 BulletField.TrySpawnFromConfig：
 	 *   bullet.collisionFlags = fireCharacter.instance.collisionFlags
@@ -2174,9 +2204,17 @@ typedef struct {
 	float mag_t;       /* 当前阶段已过秒数 */
 	int   mag_strip;   /* 1 = 这一发命中时剥掉目标护甲（发射时抽 20%） */
 
-	/* ---- v208 两条按发射者标记的命中修正 ----
+	/* v386：普通仙人掌（PlantCactus）尖刺对空中单位 +10 伤害。
+ * 由 battle_plants.c 按发射者置 Bullet.air_bonus，命中侧 battle.c::bullet_hit
+ * 在扣血前加上并立刻还原（穿透弹不会把加成带到下一个地面目标）。
+ * v399（用户）：仙人掌系对空改为 2 倍伤害（air_double 通道，见下），
+ * 不再置 air_bonus；本固定加伤通道保留备用（当前无置位者）。 */
+#define CACTUS_AIR_BONUS 10.0f
+
+/* ---- v208 两条按发射者标记的命中修正 ----
 	 * air_double = 1：命中**飞行中的气球**时伤害翻倍（阳光南瓜掌
 	 *   「破坏气球时伤害翻倍，更容易破坏气球」）。其它目标照旧。
+	 *   v399（用户）：普通仙人掌 / 寒冰仙人掌对飞行单位 ×2 也走本位。
 	 * sunfire = 1：骄阳火球。命中时按目标有没有手持盾（梯子 / 铁门 / 报纸）
 	 *   分档：无盾 40 伤 + 20 点持续烧灼，有盾只 20 伤、不挂燃烧
 	 *   （维护者 2026-11-10 口径）；同时点亮落点附近的迷雾。 */
@@ -2187,6 +2225,10 @@ typedef struct {
 	 * 按「目标还挂着气球」加 RECACTUS_BALLOON_BONUS；其余弹经 memset
 	 * 恒 0，普通仙人掌 / 骄阳仙人掌不受影响。 */
 	int   balloon_bonus;
+	/* v386：仙人掌尖刺对空中单位的固定加伤（CACTUS_AIR_BONUS=10），
+	 * 命中侧临时加到 b->dmg，结算后立即还原，不污染后续穿透目标。
+	 * v399：仙人掌系改走 air_double（对空 ×2），本字段暂无置位者。 */
+	float air_bonus;
 	/* v285：骄阳仙人掌的骄阳尖刺（saveName = PlantSunCactus）。
 	 * 只用来做三件事：
 	 *   · 绘制侧换成独立贴图（S_PROJECTILE_SUNCACTUS）；
@@ -2554,6 +2596,9 @@ typedef struct {
 	int used;
 	int row, col;
 	float age;      /* 已存活秒数，battle_world_tick_craters() 推进 */
+	/* v382：软弹坑（禁忌咖啡豆 buff 到期留下的坑）。
+	 * 照样绘制、照样有寿命，但不拦种植（battle_world_crater_at 跳过）。 */
+	int no_block;
 } Crater;
 #define CRATER_POOL_MAX  64
 #define CRATER_LIFE_SEC  180.0f  /* 18000 @100Hz */

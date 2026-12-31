@@ -127,7 +127,7 @@ static const ChbDep CHB_DEPS[] = {
     /* v306：镜像 plant_behavior.c::s_upgrade_base[] 的大喷菇升级链两行。
      * 否则挑战关 / 传送带只发这两张卡时不补底座，卡永远种不下去。 */
     { "PlantFumeShroomC",       { "PlantFumeShroom" }, 1 },
-    { "PlantPowShroom",         { "PlantFumeShroom" }, 1 },
+    { "PlantPowShroom",         { "PlantFumeShroom", "PlantSpringFumeShroom" }, 2 },
     /* v312：镜像 plant_behavior.c::s_upgrade_base[] 新增的 14 行「戴夫商店
      * Packet 货架」升级卡。底座列表逐项照抄，MagicRoot 一样垫最后一档。
      * 壳类两株（冰焰南瓜壳 / 南瓜堡垒）规则侧没进底座表，这里同样不进 ——

@@ -20,6 +20,26 @@ int battle_plant_is_magnet_mine(int type) {
     return name && !strcmp(name, "PlantMagnetMine");
 }
 
+/* v385：磁力土豆雷的可吸引目标 —— 原作 MagnetComponent 只吸「带金属护甲」的
+ * 单位（TryGetFirstMetalArmor -> IsMetallic）。移植版沿用 v197 落地的等价口径：
+ * 还有护甲的僵尸（铁桶/铁门/梯子/头盔等）、载具、正在钻地的矿工（背镐）、
+ * 撑杆跳状态的撑杆僵尸。触发扫描与吸引共用本函数，避免两处口径漂移。 */
+int battle_plant_magnet_mine_eligible(const Zombie *z) {
+    if (!z) return 0;
+    return z->armor || td_zombie_is_vehicle(zdef(z)) ||
+        ((z->zbh & TD_ZBF_DIGGER) && z->dig == 1) ||
+        ((z->zbh & TD_ZBF_POGO) && z->pogo);
+}
+
+/* 吸引范围：行差 ≤2、横向距本格中心 ≤2 格 —— 与
+ * MagnetComponent.checkRange=(2.5,2.5) 的整数格差（±2）对齐。 */
+int battle_plant_magnet_mine_in_range(const Zombie *z, int r, int c) {
+    if (!z) return 0;
+    if (abs(z->row - r) > 2) return 0;
+    const float center = terrain_cell_cx(r, c);
+    return fabsf(z->x - 24.0f - center) <= S(2.0f * CELL_W);
+}
+
 /* A centered four-cell-wide rectangle, measured from the actual terrain centers. */
 void battle_plant_magnet_mine_collect(Game *world, int r, int c) {
     const float center = terrain_cell_cx(r, c);
@@ -28,12 +48,8 @@ void battle_plant_magnet_mine_collect(Game *world, int r, int c) {
         Zombie *z = &world->zombies[i];
         if (!z->used || z->hypno || z->dying || z->air || zombie_blown_hidden(z))
             continue;
-        if (!z->armor && !td_zombie_is_vehicle(zdef(z)) &&
-            !((z->zbh & TD_ZBF_DIGGER) && z->dig == 1) &&
-            !((z->zbh & TD_ZBF_POGO) && z->pogo))
-            continue;
-        if (abs(z->row - r) > 2 || fabsf(z->x - 24.0f - center) > S(2.0f * CELL_W))
-            continue;
+        if (!battle_plant_magnet_mine_eligible(z)) continue;
+        if (!battle_plant_magnet_mine_in_range(z, r, c)) continue;
 
         battle_zombie_row_index_moved(z->row, r);
         z->row = r;
@@ -189,23 +205,35 @@ if (pb_is_magnet(p->type)) {
     p->magnet_timer += dt;
     if (p->magnet_timer >= 0.35f) {
         p->magnet_timer = 0;
-        Zombie *best = NULL;
-        float bd = 1e9f;
+        /* v386：寒冰磁力菇一次可同时吸走最多 3 个敌人的磁力装备；
+         * 其余磁力植物保持 1 个。按距离由近到远挑选，已选中的不重复。 */
+        const int max_pick = (d->saveName && !strcmp(d->saveName, "PlantMagnetShroomIce")) ? 3 : 1;
+        Zombie *picks[3];
+        int npick = 0;
         float px = cell_cx(c);
-        for (int i = 0; i < ZOMBIE_COUNT; i++) {
-            Zombie *z = &world->zombies[i];
-            int underground_pick = (z->zbh & TD_ZBF_DIGGER) && z->dig == 1;
-            if (!z->used || z->hypno || zombie_blown_hidden(z) ||
-                (!z->armor && !underground_pick && !((z->zbh&TD_ZBF_POGO) && z->pogo))) continue;
-            /* v171：原作 MagnetComponent.checkRange=(2.5,2.5) 格，
-             * 按整数格差比较就是 |Δcol|<=2、|Δrow|<=2。旧实现写成 1，
-             * 磁力坚果只能吸紧贴自己一格的铁器，场上几乎看不出效果。 */
-            if (abs(zombie_col(z->x) - c) > 2) continue;
-            if (abs(z->row - r) > 2) continue;
-            float dd = fabsf(z->x - px);
-            if (dd < bd) { bd = dd; best = z; }
+        for (int pick = 0; pick < max_pick; pick++) {
+            Zombie *best = NULL;
+            float bd = 1e9f;
+            for (int i = 0; i < ZOMBIE_COUNT; i++) {
+                Zombie *z = &world->zombies[i];
+                int underground_pick = (z->zbh & TD_ZBF_DIGGER) && z->dig == 1;
+                if (!z->used || z->hypno || zombie_blown_hidden(z) ||
+                    (!z->armor && !underground_pick && !((z->zbh&TD_ZBF_POGO) && z->pogo))) continue;
+                int dup = 0;
+                for (int j = 0; j < npick; j++) if (picks[j] == z) { dup = 1; break; }
+                if (dup) continue;
+                /* v171：原作 MagnetComponent.checkRange=(2.5,2.5) 格，
+                 * 按整数格差比较就是 |Δcol|<=2、|Δrow|<=2。旧实现写成 1，
+                 * 磁力坚果只能吸紧贴自己一格的铁器，场上几乎看不出效果。 */
+                if (abs(zombie_col(z->x) - c) > 2) continue;
+                if (abs(z->row - r) > 2) continue;
+                float dd = fabsf(z->x - px);
+                if (dd < bd) { bd = dd; best = z; }
+            }
+            if (!best) break;
+            picks[npick++] = best;
         }
-        if (best) {
+        if (npick > 0) {
             if (!p->visual_action.kind) {
                 const PlantActionProfile *mag_profile =
                     plant_visual_profile(pdef(p->type)->saveName, PLANT_VISUAL_ATTACK);
@@ -214,6 +242,8 @@ if (pb_is_magnet(p->type)) {
                     p->visual_action.elapsed = 0.0f;
                 }
             }
+            for (int pi = 0; pi < npick; ++pi) {
+            Zombie *best = picks[pi];
             if ((best->zbh & TD_ZBF_DIGGER) && best->dig == 1) {
                 /* v81 / 原作 TowerDefenseZombieDigger.cs:
                  *   ArmorHitpointsEmpty("Pick") -> digOver=true; ToDrill
@@ -229,8 +259,7 @@ if (pb_is_magnet(p->type)) {
                 best->anim = 0.0f;
                 audio_sfx_play("Magnet");   /* v97 MagnetComponent.drawAudioName */
                 best->armor = 0;
-                p->magnet_hold = MAGNET_ARMOR_HOLD_SEC;   /* 镐子同样挂在身上，时长一致 */
-                return; /* other plant components still run */
+                continue;   /* v386：其它被选中的目标继续结算（镐子同样挂 15 秒） */
             }
             /* 把还没被打掉的护甲血从两条血里一起扣掉 */
             float left = best->armor_hp;
@@ -295,6 +324,7 @@ if (pb_is_magnet(p->type)) {
                 !strncmp(TD_ZOMBIE_DEFS[best->type].name, "ZombieLadder", 12)) {
                 best->zvar = 1;
                 best->ladder_used = 1;
+            }
             }
             p->magnet_hold = MAGNET_ARMOR_HOLD_SEC;   /* 原作 breakDownTime=15s，期间不再索敌 */
         }

@@ -68,6 +68,27 @@ if (pb_is_gravebuster(p->type)) {
         battle_loot_drop(world, &LOOT_TABLE_GRAVE_EATEN,
                          cell_cx(c), cell_bottom(r) - S(18.0f),
                          effects->rnd());
+        /* v394：墓碑爆破者（原作 TowerDefensePlantGravebomber.GravebusterOver）：
+         * 吃完墓碑先 ExplodeComponent.Explode()（樱桃爆炸云 + ExplodeHurt 伤害），
+         * 再把 3x3 邻域的墓碑全部 Destroy()（含本格，battle_world_clear_grave
+         * 幂等）。爆炸走 battle_plants_explode 公共通道（与伪装樱桃
+         * disg_cherry_burst 同款）；原作 ExplodeDefinition 用
+         * CherryBombExplosion 粒子、形状约 240x294px（~3x3 格），伤害值
+         * .res 抓不到，按樱桃档 1800 近似，range 1.0 -> (int) 截断 3x3 窗口。 */
+        if (!strcmp(pdef(p->type)->saveName, "PlantGravebomber")) {
+            PbExplode ex;
+            memset(&ex, 0, sizeof ex);
+            ex.method = PB_EXP_RANGE;
+            ex.rangeX = 1.0f;
+            ex.rangeY = 1.0f;
+            ex.hurt   = 1800.0f;
+            audio_sfx_play(audio_sfx_explode_for(pdef(p->type)->saveName, 0));
+            battle_plants_explode_visual(world, &ex, r, c, "PlantCherryBomb");
+            battle_plants_explode(world, effects, &ex, r, c, 0);
+            for (int dr = -1; dr <= 1; ++dr)
+                for (int dc = -1; dc <= 1; ++dc)
+                    battle_world_clear_grave(world, r + dr, c + dc);
+        }
         /* v201：埋雷者额外在原地留一株已出土的阳光土豆雷。
          * 先记标记、先销毁自己，再落位 —— 见 grave_leave_armed_sunmine() 注释。 */
         int is_grave_mine = !strcmp(pdef(p->type)->saveName, "PlantGraveMine");

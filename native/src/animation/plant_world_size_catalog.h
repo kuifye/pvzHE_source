@@ -333,6 +333,7 @@ static const PlantWorldSize PLANT_WORLD_SIZES[] = {
 	{ "PlantTorchwoodStar",   94.00f,   96.00f,   1.00f,  -0.00f }, /* 杨桃树桩 */
 	{ "PlantTorchwoodZ",   94.00f,   96.00f,   1.00f,  -0.00f }, /* 僵尸火炬树桩 */
 	{ "PlantUpgradebean",   81.00f,   89.00f,   2.00f,  -2.00f }, /* 升值豆 */
+	{ "PlantGrowCoffeebean",   81.00f,   89.00f,   2.00f,  -2.00f }, /* 成长咖啡豆 */
 	{ "PlantWallnutHole",   73.00f,   77.00f,   3.00f,  -0.00f }, /* 坑洞坚果 */
 	{ "PlantWallnutQX",   98.00f,  115.00f,  17.00f,   4.50f }, /* 全息激光坚果 */
 	{ "PlantWallnutSale",   81.00f,   88.00f,   2.00f,   0.50f }, /* 促销坚果 */

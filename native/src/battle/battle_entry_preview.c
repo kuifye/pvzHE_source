@@ -37,11 +37,9 @@ static void add_preview_type(int type,int *types,int *weights,int *unique,int ma
 static uint32_t next_random(uint32_t *state) {
     *state=*state*1664525u+1013904223u;return *state;
 }
-/* challenge_wave_plan uses a callback. Keep preview picks isolated from gameplay RNG. */
-static uint32_t preview_wave_rng;
-static unsigned int preview_wave_random(void) {
-    return next_random(&preview_wave_rng) >> 8;
-}
+/* v394：预览不再抽动态池随机（改枚举全集），preview_wave_rng 连同
+ * preview_wave_random 一并移除；battle_entry_preview 自己的洗牌 RNG
+ * （决定展示格位）保留，仍由关卡名哈希驱动。 */
 
 static int may_fill_preview(int type) {
     const char *name=TD_ZOMBIE_DEFS[type].name;
@@ -67,18 +65,19 @@ void battle_entry_preview_sort(BattleEntryPreview *items,int count) {
 int battle_entry_roster(const TowerDefenseLevelConfig *level, int *types, int *weights, int max) {
     if (!level || max <= 0) return 0;
     int unique = 0;
-    uint32_t rng=2166136261u;
-    for(const char *p=level->name;p && *p;++p){rng^=(unsigned char)*p;rng*=16777619u;}
     int football_count = 0;
     int *night_count = battle_is_dave_chapter_six(level) ? &football_count : NULL;
     const TowerDefenseLevelWaveManagerConfig *manager = level_wave_manager(level);
-    preview_wave_rng = rng;
     for (int wave = 0; wave < manager->waveCount; ++wave) {
         WaveSpawnPolicy policy = battle_wave_spawn_policy(level, preview_type);
         int source = battle_wave_source_index(wave);
+        /* v394（用户报「展示栏僵尸与实际登场不符」）：动态池改枚举全集 ——
+         * 旧实现用关卡名哈希的固定种子抽一次，而实机是每场真随机抽，
+         * 池里有多种僵尸时两边必然偶发不一致。预览只关心「可能出什么」，
+         * 不需要只数/落点，也不该做挑战关的 chb_halve（减半只数不改变
+         * 种类全集）。 */
         ChallengeWaveSpawn extra[64];
-        int n = challenge_wave_plan(level->name, source, extra, 64, preview_wave_random);
-        if (chb_is_challenge(level->name)) n = chb_halve(n);
+        int n = challenge_wave_plan_possible(level->name, source, extra, 64);
         for (int i = 0; i < n; ++i) {
             int type = preview_type(extra[i].zombie);
             if (!extra[i].hypno && wave_spawn_policy_allow(&policy, type, 0))

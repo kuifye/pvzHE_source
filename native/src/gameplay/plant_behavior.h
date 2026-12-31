@@ -58,6 +58,9 @@ const TowerDefensePlantRow *pb_row_of(int type);
 /* 该植物是否漂浮（AIR 类：咖啡豆/咖啡伞等） */
 int pb_is_floating(int type);
 
+/* v378：生命重塑者（无视地形/门禁，叠种在任何植物上、无敌） */
+int pb_is_relife(int type);
+
 /* 该植物横向占几格地（原作 TowerDefensePlantConfig.extendGrid）。
  * 1 = 普通单格；2 = 玉米加农炮 / 热狗射手这类还占右邻一格。
  * 数据表：orig/td_plant_extend_grid.h（tools/gen_plant_extend_grid.py 生成）。
@@ -331,6 +334,8 @@ typedef struct {
 	 * 但**不带** fume 的 forward 线段范围、Fire 动画准备等副作用。
 	 * 6号路灯花 eventAttackList 的 TowerDefenseCharacterEventHurt 用这个值。 */
 	int   hit_body;
+	int   can_hit_aquatic; /* v371 大海菇：雾气可命中潜水/水下僵尸 */
+	int   squid_dot;       /* v371 章鱼忧郁菇：每发挂 2dps DOT 并累积减速 1% */
 } PbMelee;
 
 int pb_melee(int type, PbMelee *out);
@@ -1141,6 +1146,8 @@ int pb_bowling(int type, PbBowling *out);
 #define PB_DEATH_UPGRADE      13  /* 同格植物销毁，掉一张更贵的卡（升值豆） */
 #define PB_DEATH_WAKE_CELL    14  /* 同格所有角色 WakeUp（普通咖啡豆） */
 #define PB_DEATH_CRATER_CELL  15  /* v208 坑洞坚果：原地留弹坑 + 本格其它植物全毁 */
+#define PB_DEATH_GROW_CELL    17  /* v380 成长咖啡豆：同格唤醒 + 成长表植物立即长成 */
+#define PB_DEATH_TABOO_CELL   18  /* v382 禁忌咖啡豆：同格唤醒 + 每株套 BuffTabooBean（攻速×5/产速×3/35秒） */
 /* 16 曾用于 v310「黄金碎片」亡语，v313 整套关闭。编号留空不复用，
  * 免得旧存档里残留的事件号被解释成另一种语义。 */
 

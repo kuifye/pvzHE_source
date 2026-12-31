@@ -115,10 +115,10 @@ static const PlantIntro TD_PLANT_INTROS[] = {
 	{ "PlantStressShroom", "大喷菇多倍体，十字喷射，叠种增强。" },
 	{ "PlantSunBean", "阳光豆，不占位置的阳光作物，还会长大！" },
 	{ "PlantSunBomb", "能将僵尸转化为阳光！" },
-	{ "PlantSunCactus", "赞美太阳！" },
+	{ "PlantSunCactus", "赞美太阳！只有被天降阳光才能唤醒，小猫向日葵好像很喜欢他哦。" },
 	{ "PlantSunMine", "爆炸时提供阳光的免费地雷，需要一点时间来武装自己。" },
 	{ "PlantSunPad", "火焰类。每25秒产25阳光，点燃经过的豌豆。莲叶上的非火焰植物每秒受10点灼烧。" },
-	{ "PlantSunPeashooter", "骄阳豌豆射手可以发射骄阳火球。" },
+	{ "PlantSunPeashooter", "骄阳豌豆射手可以发射骄阳火球。只有被天降阳光才能唤醒，小猫向日葵好像很喜欢他哦。" },
 	{ "PlantSunPot", "阳光花盆可以让你在裸地上种植植物，并生产阳光。" },
 	{ "PlantSunShroom", "会长大的向日葵，阳光产量No.2！" },
 	{ "PlantSunflowerPea", "攻产兼备的植物，梦开始的地方！" },
@@ -374,6 +374,7 @@ static const PlantIntro TD_PLANT_INTROS[] = {
 	/* v316：辣椒小喷菇（原创植物）。25 阳光 / CD 比小喷菇长 5 秒，
 	 * 射程与小喷菇相同，能温暖周围九格（3x3），每发 5% 概率在落点炸出 50 点辣椒火。 */
 	{ "PlantJalaPuffShroom", "浑身冒着辣味的小喷菇。孢子有 5% 几率点着落点，还能暖住四周的同伴。" },
+	{ "PlantGrowCoffeebean", "唤醒同格的植物，并让它立刻成长！" },
 };
 
 /* 图鉴右侧 / 奖励页共用：saveName -> 一句话介绍，查不到返回 NULL。 */

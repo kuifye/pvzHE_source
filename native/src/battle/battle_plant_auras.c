@@ -132,7 +132,10 @@ void battle_plant_aura_sunpad(Game *world, const BattlePlantEffects *effects,
     Plant *rider = &world->plants[r][c][TD_SLOT_GROUND];
     if (rider->used && !rider->floating) {
         const TowerDefensePlantRow *rd = pdef(rider->type);
-        if (rd && !plant_is_fire_element(rd->saveName))
+        /* v380（用户）：礼物盒种在骄阳莲叶上只出冰火系植物，「就是不会被烧灼」——
+         * 冰系同样豁免本格灼烧（原先只豁免火系）。 */
+        if (rd && !plant_is_fire_element(rd->saveName) &&
+            !plant_is_ice_element(rd->saveName))
             plant_apply_damage(world,rider,10.0f,PLANT_HURT_SCORCH,effects);
     }
     float px = cell_cx(c);

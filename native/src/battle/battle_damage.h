@@ -29,6 +29,10 @@ void battle_damage_normal(Zombie *, float damage, BattleDamageRules, const Battl
  * 蹦极 Drop/Grab/Rise 的 invincible 仍然拦住，别连坐放开。 */
 void battle_damage_ash(Zombie *, float damage, BattleDamageRules, const BattleDamageEffects *);
 void battle_damage_body(Zombie *, float damage, BattleDamageRules, const BattleDamageEffects *);
+/* v371 大海菇：与 battle_damage_body 同口径，但放行水下潜水僵尸。 */
+void battle_damage_body_aquatic(Zombie *, float damage, BattleDamageRules, const BattleDamageEffects *);
+/* v371 大海菇：普通伤害通道，额外放行水下潜水僵尸。 */
+void battle_damage_normal_aquatic(Zombie *, float damage, BattleDamageRules, const BattleDamageEffects *);
 /* Returns one if the dying phase consumed the update. Parts advance before
  * recycling, including the last frame; the caller then skips living behavior. */
 int battle_damage_update_death(Zombie *, float dt, void (*update_parts)(Zombie *,float));
